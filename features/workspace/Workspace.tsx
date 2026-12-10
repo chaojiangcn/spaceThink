@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Canvas from '@/features/workspace/Canvas';
 import Landing from '@/features/landing/Landing';
 import SettingsModal from '@/features/settings/SettingsModal';
@@ -27,9 +27,14 @@ export default function App() {
   const [seed, setSeed] = useState<{ id: string; text: string } | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [entryDraft, setEntryDraft] = useState('');
-  const [entryStyle, setEntryStyle] = useState<React.CSSProperties | null>(null);
-  const entryTimer = useRef<number | null>(null);
+  const [entryStyle, setEntryStyle] = useState<CSSProperties | null>(null);
+  const entryInputRef = useRef<HTMLInputElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!entryStyle || window.matchMedia('(pointer: coarse)').matches) return;
+    entryInputRef.current?.focus({ preventScroll: true });
+  }, [entryStyle]);
 
   const refreshRoots = useCallback(async () => {
     const all = await db.conversations.toArray();
@@ -212,7 +217,7 @@ export default function App() {
     setSeed({ id, text });
 
     // 等画布节点完成布局后测量落点，再让同一个输入框连续变形到节点输入区。
-    entryTimer.current = window.setTimeout(() => {
+    window.setTimeout(() => {
       const target = document.querySelector(`.nc-entry-composer[data-composer-id="${id}"]`) as HTMLElement | null;
       const rect = target?.getBoundingClientRect();
       if (rect) {
@@ -337,11 +342,11 @@ export default function App() {
           }}
         >
           <input
+            ref={entryInputRef}
             className="landing-input"
             value={entryDraft}
             onChange={(e) => setEntryDraft(e.target.value)}
             placeholder="想研究什么？"
-            autoFocus={!window.matchMedia('(pointer: coarse)').matches}
             maxLength={120}
           />
           <button className="landing-btn" type="submit" disabled={!entryDraft.trim()}>开始研究</button>
