@@ -27,7 +27,6 @@ export default function App() {
   const [seed, setSeed] = useState<{ id: string; text: string } | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
-  const sendTimer = useRef<number | null>(null);
 
   const refreshRoots = useCallback(async () => {
     const all = await db.conversations.toArray();
@@ -57,15 +56,12 @@ export default function App() {
     (async () => {
       const list = await refreshRoots();
       if (!list.length) return;
+      setLandingVisible(false);
       const saved = localStorage.getItem(ROOT_KEY);
       const rid = list.find((r) => r.id === saved)?.id ?? list[0].id;
       setRootId(rid);
     })();
   }, [refreshRoots]);
-
-  useEffect(() => {
-    if (roots.length > 0) setLandingVisible(false);
-  }, [roots.length]);
 
   useEffect(() => {
     if (!rootId) return;
@@ -205,20 +201,10 @@ export default function App() {
     setRootId(id);
     setActiveId(id);
     setEditingId(id);
-
-    // 让首页淡出与节点真实输入框显现同时发生，避免复制 DOM 后再缩放飞行。
     setSeed({ id, text });
-    // 首页保留在 DOM 中完成淡出，与节点输入框的显现形成真正的交叉过渡。
-    window.setTimeout(() => setLandingVisible(false), 340);
 
-    // 输入框完成轻量显现后，再将内容作为第一条消息发送。
-    sendTimer.current = window.setTimeout(() => {
-      sendTimer.current = null;
-      setFocusId(null);
-      setEditingId(null);
-      setSeed(null);
-      send(id, text);
-    }, 480);
+    // 首页淡出后，首个会话输入框停留在画布中央，等待用户主动发送。
+    window.setTimeout(() => setLandingVisible(false), 360);
   };
 
   const activeConv = useMemo(() => convs.find((c) => c.id === activeId) ?? null, [convs, activeId]);
@@ -230,11 +216,9 @@ export default function App() {
   };
 
   const cancelEdit = () => {
-    if (sendTimer.current) {
-      window.clearTimeout(sendTimer.current);
-      sendTimer.current = null;
-    }
     setEditingId(null);
+    setSeed(null);
+    setFocusId(null);
   };
 
   const openLanding = () => {

@@ -1302,3 +1302,48 @@ button {
     animation: none;
   }
 }
+
+
+/* 首次进入会话：淡出首页，输入区在画布中心自然显现。 */
+.node-frame.focus-target .nc-composer:not(.pending) {
+  animation: entryComposerIn 420ms cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes entryComposerIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.node-frame.focus-target .nc-composer.pending { animation: none; }
+.node-frame.focus-target .nc-entry-mode {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+}
+.nc-entry-space { flex: 1; min-height: 18px; }
+.nc-entry-composer { flex: none; }
+.sl-node.nc {
+  height: auto;
+  min-height: 190px;
+  max-height: min(76dvh, 760px);
+  transition: height 260ms cubic-bezier(.2,.75,.25,1);
+}
+.nc-msgs {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.nc-msg-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: min-content;
+}
+.node-frame.focus-target .nc-composer:not(.pending) {
+  transform-origin: center;
+  will-change: opacity, transform;
+}
+@media (max-width: 700px) {
+  .sl-node.nc { max-height: min(76dvh, 760px); }
+  .node-frame.focus-target .nc-entry-mode { min-height: 190px; }
+}

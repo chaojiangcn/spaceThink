@@ -45,12 +45,28 @@ export default function NodeCard({
   const [quote, setQuote] = useState('');
   const [menu, setMenu] = useState<MenuState | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [cardHeight, setCardHeight] = useState(240);
 
   useEffect(() => {
     if (!active) return;
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, active]);
+
+  // 跟随消息内容增长会话高度；达到视口上限后由消息区接管内部滚动。
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    const update = () => {
+      const maxHeight = Math.max(220, Math.min(window.innerHeight * 0.76, 760));
+      setCardHeight(Math.min(maxHeight, Math.max(220, content.scrollHeight + 158)));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [active, editing]);
 
   // 输入框飞进节点后，把这句话放到编辑态输入框里
   useEffect(() => {
@@ -105,7 +121,8 @@ export default function NodeCard({
   return (
     <>
       <div
-        className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}`}
+        className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${editing && messages.length === 0 ? ' nc-entry-mode' : ''}`}
+        style={{ height: active ? (editing ? 190 : cardHeight) : '100%' }}
         data-node-id={conv.id}
         onClick={onSelect}
       >
@@ -130,15 +147,8 @@ export default function NodeCard({
 
         {editing ? (
           <>
-            <div className="nc-body nc-empty-body">
-              <div className="nc-skel">
-                <span style={{ width: '64%' }} />
-                <span style={{ width: '88%' }} />
-                <span style={{ width: '46%' }} />
-              </div>
-              <p className="nc-empty">这条会话会在这里展开。</p>
-            </div>
-            <div className={`nc-composer${pending ? ' pending' : ''}`} data-composer-id={conv.id}>
+            <div className="nc-entry-space" aria-hidden="true" />
+            <div className={`nc-composer nc-entry-composer${pending ? ' pending' : ''}`} data-composer-id={conv.id}>
               <div className="nc-input">
                 <textarea
                   rows={1}
@@ -172,14 +182,16 @@ export default function NodeCard({
         ) : active ? (
           <>
             <div className="nc-msgs" ref={listRef} onMouseUp={onMouseUp}>
-              {messages.length === 0 && (
-                <p className="nc-empty">这一支还没有对话，从下面开始问。</p>
-              )}
-              {messages.map((m) => (
-                <div key={m.id} className={`nc-msg ${m.role}`} data-msg-id={m.id}>
-                  <div className="nc-bubble">{m.content}</div>
-                </div>
-              ))}
+              <div className="nc-msg-content" ref={contentRef}>
+                {messages.length === 0 && (
+                  <p className="nc-empty">这一支还没有对话，从下面开始问。</p>
+                )}
+                {messages.map((m) => (
+                  <div key={m.id} className={`nc-msg ${m.role}`} data-msg-id={m.id}>
+                    <div className="nc-bubble">{m.content}</div>
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="nc-composer">

@@ -143,10 +143,11 @@ export default function Canvas({
     const p = pos.get(focusId);
     if (!el || !p) return;
     const rect = el.getBoundingClientRect();
-    const k = clamp(Math.min(1, (rect.height - 80) / cardH), 0.6, 1);
+    const entryHeight = 190;
+    const k = clamp(Math.min(1, (rect.height - 80) / entryHeight), 0.6, 1);
     setTf({
       x: (rect.width - cardW * k) / 2 - p.x * k,
-      y: (rect.height - cardH * k) / 2 - p.y * k,
+      y: (rect.height - entryHeight * k) / 2 - p.y * k,
       k,
     });
     centeredRef.current = focusId;
@@ -232,7 +233,7 @@ export default function Canvas({
             <div
               key={c.id}
               className={`node-frame${c.id === focusId ? ' focus-target' : ''}`}
-              style={{ left: p.x, top: p.y, width: cardW, height: cardH }}
+              style={{ left: p.x, top: p.y, width: cardW, height: c.id === activeId ? 'auto' : cardH }}
             >
               <NodeCard
                 conv={c}
