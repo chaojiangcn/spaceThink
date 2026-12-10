@@ -45,6 +45,7 @@ export default function NodeCard({
   const [quote, setQuote] = useState('');
   const [menu, setMenu] = useState<MenuState | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [cardHeight, setCardHeight] = useState(240);
 
@@ -70,7 +71,12 @@ export default function NodeCard({
 
   // 输入框飞进节点后，把这句话放到编辑态输入框里
   useEffect(() => {
-    if (editing && seed) setDraft(seed);
+    if (!editing || !seed) return;
+    setDraft(seed);
+    // 桌面端进入后聚焦但不触发页面滚动；触屏设备不主动弹出键盘。
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      entryInputRef.current?.focus({ preventScroll: true });
+    }
   }, [editing, seed]);
 
   // 点击别处收起选区菜单
@@ -151,6 +157,7 @@ export default function NodeCard({
             <div className={`nc-composer nc-entry-composer${pending ? ' pending' : ''}`} data-composer-id={conv.id}>
               <div className="nc-input">
                 <textarea
+                  ref={entryInputRef}
                   rows={1}
                   value={draft}
                   placeholder="写下你要研究的问题，Enter 开始"

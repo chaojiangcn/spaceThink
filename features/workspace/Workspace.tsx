@@ -205,6 +205,7 @@ export default function App() {
 
     // 首页淡出后，首个会话输入框停留在画布中央，等待用户主动发送。
     window.setTimeout(() => setLandingVisible(false), 360);
+    window.setTimeout(() => setFocusId(null), 680);
   };
 
   const activeConv = useMemo(() => convs.find((c) => c.id === activeId) ?? null, [convs, activeId]);
