@@ -1499,3 +1499,58 @@ button {
 
 
 /* 节点位置由 Motion 的 layout projection 驱动，避免与 CSS top transition 叠加。 */
+
+
+/* 首次输入阶段只呈现输入框；发送后再由 Motion 将它展开为完整会话节点。 */
+.sl-node.nc.nc-entry-shell {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: none;
+  padding: 0;
+  gap: 0;
+  overflow: visible;
+  cursor: text;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    border-radius 260ms cubic-bezier(.22, 1, .36, 1),
+    box-shadow 220ms ease,
+    padding 260ms cubic-bezier(.22, 1, .36, 1);
+}
+.sl-node.nc.nc-entry-shell:hover,
+.sl-node.nc.nc-entry-shell.active {
+  border-color: transparent;
+  box-shadow: none;
+}
+.nc-entry-shell .nc-head,
+.nc-entry-shell .nc-entry-space {
+  display: none;
+}
+.nc-entry-shell .nc-entry-composer {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.nc-entry-shell .nc-input {
+  background: var(--panel);
+  border-color: var(--border);
+  box-shadow: 0 10px 32px rgba(16, 24, 40, .10);
+}
+.sl-node.nc:not(.nc-entry-shell) {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    border-radius 260ms cubic-bezier(.22, 1, .36, 1),
+    box-shadow 220ms ease,
+    padding 260ms cubic-bezier(.22, 1, .36, 1);
+}
+.sl-node.nc.is-streaming {
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-node.nc,
+  .sl-node.nc.nc-entry-shell {
+    transition: none !important;
+  }
+}
