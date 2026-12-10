@@ -27,9 +27,23 @@ export default function App() {
   const [seed, setSeed] = useState<{ id: string; text: string } | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [entryDraft, setEntryDraft] = useState('');
+  const [entryActive, setEntryActive] = useState(false);
   const [entryStyle, setEntryStyle] = useState<CSSProperties | null>(null);
   const entryInputRef = useRef<HTMLInputElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!landingVisible || entryActive) return;
+    const frame = window.requestAnimationFrame(() => {
+      const placeholder = document.querySelector('.landing-form-placeholder') as HTMLElement | null;
+      const rect = placeholder?.getBoundingClientRect();
+      if (rect) setEntryStyle({
+        position: 'fixed', left: rect.left, top: rect.top,
+        width: rect.width, height: rect.height, zIndex: 60,
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [landingVisible, entryActive]);
 
   useEffect(() => {
     if (!entryStyle || window.matchMedia('(pointer: coarse)').matches) return;
@@ -185,15 +199,12 @@ export default function App() {
   };
 
   const startResearch = async (text: string) => {
-    const source = document.querySelector('.landing-form') as HTMLElement | null;
+    const source = document.querySelector('.shared-entry-composer') as HTMLElement | null;
     const sourceRect = source?.getBoundingClientRect();
     if (!sourceRect) return;
     setEntryDraft(text);
-    setEntryStyle({
-      position: 'fixed', left: sourceRect.left, top: sourceRect.top,
-      width: sourceRect.width, height: sourceRect.height, zIndex: 60,
-    });
-    // 输入框本体由 Workspace 持有，转场时只改变几何位置，不销毁/重建输入元素。
+    setEntryActive(true);
+    // 输入框本体从首页开始就由 Workspace 持有，转场时只改变几何位置。
     requestAnimationFrame(() => setLandingLeaving(true));
     const id = uid();
     const conv: Conversation = {
@@ -243,6 +254,7 @@ export default function App() {
   };
 
   const cancelEdit = () => {
+    setEntryActive(false);
     setEntryStyle(null);
     setEntryDraft('');
     setEditingId(null);
@@ -256,7 +268,7 @@ export default function App() {
   };
 
   return (
-    <div className={`app${entryStyle ? ' entry-transition-active' : ''}`}>
+    <div className={`app${entryActive ? ' entry-transition-active' : ''}`}>
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
         <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭学习树侧栏">×</button>
         <div className="brand">
@@ -328,7 +340,7 @@ export default function App() {
         {activeConv && <span className="main-hint">{activeConv.title}</span>}
       </main>
 
-      {entryStyle && (
+      {entryStyle && landingVisible && (
         <form
           className="landing-form shared-entry-composer"
           style={entryStyle}
@@ -336,6 +348,7 @@ export default function App() {
             e.preventDefault();
             const value = entryDraft.trim();
             if (!value || !activeId) return;
+            setEntryActive(false);
             setEntryStyle(null);
             setEntryDraft('');
             commitEdit(activeId, value, true);
@@ -360,7 +373,7 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
       />
 
-      {landingVisible && <Landing leaving={landingLeaving} onSubmit={(text) => startResearch(text)} />}
+      {landingVisible && <Landing leaving={landingLeaving} onSubmit={() => undefined} />}
     </div>
   );
 }
