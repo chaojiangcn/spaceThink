@@ -46,3 +46,8 @@ npm run dev
 - `src/llm.ts`: OpenAI 兼容 SSE 调用
 - `src/context.ts`: 分支上下文组装
 - `src/db.ts`: Dexie IndexedDB
+
+
+## Continuous integration
+
+GitHub Actions runs `npm install` and `npm run build` on pushes to `main` and `nextjs-vercel`, and can also be started manually.
