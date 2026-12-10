@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Canvas from './Canvas';
 import Landing from './Landing';
@@ -5,12 +7,12 @@ import SettingsModal from './SettingsModal';
 import { db } from './db';
 import { DEFAULT_TITLE, uid, type Conversation, type Message } from './types';
 import { buildContext } from './context';
-import { isConfigured, loadConfig, saveConfig, streamChat, type LLMConfig } from './llm';
+import { DEFAULT_CONFIG, isConfigured, loadConfig, saveConfig, streamChat, type LLMConfig } from './llm';
 
 const ROOT_KEY = 'spaceLearn.rootId';
 
 export default function App() {
-  const [config, setConfig] = useState<LLMConfig>(() => loadConfig());
+  const [config, setConfig] = useState<LLMConfig>(() => DEFAULT_CONFIG);
   const [roots, setRoots] = useState<Conversation[]>([]);
   const [rootId, setRootId] = useState<string | null>(null);
   const [convs, setConvs] = useState<Conversation[]>([]);
@@ -44,6 +46,10 @@ export default function App() {
     setMsgs(messagesByConv);
     setActiveId(rid);
     return list;
+  }, []);
+
+  useEffect(() => {
+    setConfig(loadConfig());
   }, []);
 
   useEffect(() => {
