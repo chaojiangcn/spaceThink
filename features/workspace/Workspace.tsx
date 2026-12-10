@@ -436,6 +436,11 @@ export default function App() {
 
             // 先让节点里的正式 composer 显现，再淡出浮层，避免同帧替换造成闪动。
             setEntryHandoff(true);
+            setEntryStyle((current) => current ? {
+              ...current,
+              opacity: 0,
+              transition: `${current.transition && current.transition !== 'none' ? current.transition + ', ' : ''}opacity 170ms cubic-bezier(.2,.75,.25,1)`,
+            } : current);
             void commitEdit(activeId, value, true);
             if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
             transitionTimerRef.current = window.setTimeout(() => {
