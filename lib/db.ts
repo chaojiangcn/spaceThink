@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { Conversation, Message } from './types';
+import type { Conversation, Message } from '@/types';
 
 export const db = new Dexie('spaceLearn') as Dexie & {
   conversations: Table<Conversation, string>;

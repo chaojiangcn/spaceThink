@@ -1,5 +1,5 @@
 import { db } from './db';
-import type { Conversation } from './types';
+import type { Conversation } from '@/types';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';

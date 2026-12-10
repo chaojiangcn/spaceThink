@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { DEFAULT_TITLE } from '@/lib/types';
-import type { Conversation, Message } from '@/lib/types';
+import { DEFAULT_TITLE } from '@/types';
+import type { Conversation, Message } from '@/types';
 
 interface Props {
   conv: Conversation;

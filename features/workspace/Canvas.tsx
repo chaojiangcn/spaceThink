@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import NodeCard from '@/features/workspace/NodeCard';
-import type { Conversation, Message } from '@/lib/types';
+import type { Conversation, Message } from '@/types';
 
 const CARD_W = 440;
 const CARD_H = 540;

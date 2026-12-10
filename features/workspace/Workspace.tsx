@@ -5,7 +5,7 @@ import Canvas from '@/features/workspace/Canvas';
 import Landing from '@/features/landing/Landing';
 import SettingsModal from '@/features/settings/SettingsModal';
 import { db } from '@/lib/db';
-import { DEFAULT_TITLE, uid, type Conversation, type Message } from '@/lib/types';
+import { DEFAULT_TITLE, uid, type Conversation, type Message } from '@/types';
 import { buildContext } from '@/lib/context';
 import { DEFAULT_CONFIG, isConfigured, loadConfig, saveConfig, streamChat, type LLMConfig } from '@/lib/llm';
 
