@@ -326,7 +326,7 @@ export default function App() {
         <div className="brand">
           <span className="logo" />
           <div>
-            <strong>spaceLearn</strong>
+            <strong>spaceThink</strong>
             <small>主干往下，枝往右</small>
           </div>
         </div>
