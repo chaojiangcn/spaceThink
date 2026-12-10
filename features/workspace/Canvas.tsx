@@ -85,7 +85,7 @@ export default function Canvas({
 }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [tf, setTf] = useState({ x: 48, y: 32, k: 0.85 });
-  const [cardSize, setCardSize] = useState({ width: cardW, height: cardH });
+  const [cardSize, setCardSize] = useState({ width: CARD_W, height: CARD_H });
   const drag = useRef({ active: false, sx: 0, sy: 0, ox: 0, oy: 0 });
 
   useEffect(() => {
@@ -146,7 +146,7 @@ export default function Canvas({
     const k = clamp(Math.min(1, (rect.height - 80) / cardH), 0.6, 1);
     setTf({
       x: (rect.width - cardW * k) / 2 - p.x * k,
-      y: (rect.height - CARD_H * k) / 2 - p.y * k,
+      y: (rect.height - cardH * k) / 2 - p.y * k,
       k,
     });
     centeredRef.current = focusId;
@@ -196,8 +196,8 @@ export default function Canvas({
       const q = pos.get(c.id)!;
       const sameCol = Math.abs(p.x - q.x) < 1;
       const d = sameCol
-        ? `M ${p.x + cardW / 2} ${p.y + cardH} C ${p.x + CARD_W / 2} ${p.y + CARD_H + 28}, ${q.x + cardW / 2} ${q.y - 28}, ${q.x + CARD_W / 2} ${q.y}`
-        : `M ${p.x + cardW} ${p.y + cardH / 2} C ${p.x + CARD_W + 40} ${p.y + CARD_H / 2}, ${q.x - 40} ${q.y + cardH / 2}, ${q.x} ${q.y + CARD_H / 2}`;
+        ? `M ${p.x + cardW / 2} ${p.y + cardH} C ${p.x + cardW / 2} ${p.y + cardH + 28}, ${q.x + cardW / 2} ${q.y - 28}, ${q.x + cardW / 2} ${q.y}`
+        : `M ${p.x + cardW} ${p.y + cardH / 2} C ${p.x + cardW + 40} ${p.y + cardH / 2}, ${q.x - 40} ${q.y + cardH / 2}, ${q.x} ${q.y + cardH / 2}`;
       return { id: c.id, d, branchPoint: Boolean(c.branchMessageId) };
     });
 
@@ -232,7 +232,7 @@ export default function Canvas({
             <div
               key={c.id}
               className="node-frame"
-              style={{ left: p.x, top: p.y, width: CARD_W, height: CARD_H }}
+              style={{ left: p.x, top: p.y, width: cardW, height: cardH }}
             >
               <NodeCard
                 conv={c}
