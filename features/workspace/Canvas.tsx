@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { Button } from '@/components/ui/button';
 import type { Conversation, Message } from '@/types';
@@ -94,6 +95,7 @@ export default function Canvas({
   onCancelEdit,
 }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion();
   const [tf, setTf] = useState({ x: 48, y: 32, k: 0.85 });
   const [cardSize, setCardSize] = useState({ width: CARD_W, height: CARD_H });
   const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({});
@@ -241,7 +243,13 @@ export default function Canvas({
       >
         <svg className="canvas-edges" width={width} height={height}>
           {edges.map((e) => (
-            <path key={e.id} d={e.d} className={e.branchPoint ? 'edge branch' : 'edge'} />
+            <motion.path
+            key={e.id}
+            d={e.d}
+            animate={{ d: e.d }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className={e.branchPoint ? 'edge branch' : 'edge'}
+          />
           ))}
         </svg>
 
@@ -249,8 +257,18 @@ export default function Canvas({
           const p = pos.get(c.id);
           if (!p) return null;
           return (
-            <div
+            <motion.div
               key={c.id}
+              layout="position"
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={reduceMotion
+                ? { duration: 0 }
+                : {
+                    layout: { type: 'spring', stiffness: 380, damping: 36, mass: 0.85 },
+                    opacity: { duration: 0.18, ease: 'easeOut' },
+                    y: { duration: 0.18, ease: 'easeOut' },
+                  }}
               className={`node-frame${c.id === focusId ? ' focus-target' : ''}`}
               style={{ left: p.x, top: p.y, width: cardW, height: c.id === activeId ? 'auto' : cardH }}
             >
@@ -270,7 +288,7 @@ export default function Canvas({
                 onCancelEdit={onCancelEdit}
                 onHeightChange={reportNodeHeight}
               />
-            </div>
+            </motion.div>
           );
         })}
       </div>

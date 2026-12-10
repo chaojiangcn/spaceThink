@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
@@ -53,6 +54,7 @@ export default function NodeCard({
   const shouldStickToBottomRef = useRef(true);
   const measureFrameRef = useRef<number | null>(null);
   const [cardHeight, setCardHeight] = useState(240);
+  const reduceMotion = useReducedMotion();
 
   // 仅在用户仍停留在底部时自动跟随；主动向上阅读时不抢滚动位置。
   useEffect(() => {
@@ -226,11 +228,21 @@ export default function NodeCard({
                 {messages.length === 0 && (
                   <p className="nc-empty">这一支还没有对话，从下面开始问。</p>
                 )}
-                {messages.map((m) => (
-                  <div key={m.id} className={`nc-msg ${m.role}`} data-msg-id={m.id}>
-                    <div className="nc-bubble">{m.content}</div>
-                  </div>
-                ))}
+                <AnimatePresence initial={false}>
+                  {messages.map((m) => (
+                    <motion.div
+                      key={m.id}
+                      className={`nc-msg ${m.role}`}
+                      data-msg-id={m.id}
+                      initial={reduceMotion ? false : { opacity: 0, y: 7 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <div className="nc-bubble">{m.content}</div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
               </div>
             </div>
 
@@ -271,7 +283,7 @@ export default function NodeCard({
             </div>
           </>
         )}
-      </div>
+      </motion.div>
 
       {menu &&
         createPortal(

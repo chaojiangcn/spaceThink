@@ -905,18 +905,7 @@ button {
 /* ---------- 会话节点 ---------- */
 .node-frame {
   position: absolute;
-  animation: nodeIn 0.26s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-@keyframes nodeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  /* Position and enter animations are coordinated by Motion. */
 }
 
 .nc-body {
@@ -1509,10 +1498,4 @@ button {
 }
 
 
-/* 活动节点尺寸变化时，后续节点平滑让位，避免内容增长后互相覆盖。 */
-.node-frame {
-  transition: top 220ms cubic-bezier(.2,.75,.25,1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .node-frame { transition: none; }
-}
+/* 节点位置由 Motion 的 layout projection 驱动，避免与 CSS top transition 叠加。 */
