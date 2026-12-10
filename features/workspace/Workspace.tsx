@@ -54,11 +54,11 @@ export default function App() {
   }, [landingVisible, entryActive]);
 
   useEffect(() => {
-    if (!entryStyle || window.matchMedia('(pointer: coarse)').matches) return;
+    if (!entryStyle || entryHandoff || window.matchMedia('(pointer: coarse)').matches) return;
     if (document.activeElement !== entryInputRef.current) {
       entryInputRef.current?.focus({ preventScroll: true });
     }
-  }, [entryStyle]);
+  }, [entryStyle, entryHandoff]);
 
   useEffect(() => () => {
     if (transitionFrameRef.current !== null) window.cancelAnimationFrame(transitionFrameRef.current);
