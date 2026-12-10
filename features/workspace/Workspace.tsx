@@ -166,10 +166,6 @@ export default function App() {
   };
 
   const commitEdit = async (convId: string, raw: string, ask: boolean) => {
-    if (sendTimer.current) {
-      window.clearTimeout(sendTimer.current);
-      sendTimer.current = null;
-    }
     const text = raw.replace(/\s+/g, ' ').trim();
     setEditingId(null);
     if (!text) return;
