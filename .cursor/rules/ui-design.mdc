@@ -1,0 +1,13 @@
+---
+description: 改界面时遵守 spaceThink 设计规范与 --st-* 语义变量
+globs: "**/*.{tsx,css}"
+alwaysApply: false
+---
+
+# UI
+
+改样式、布局或组件前，先读 `.agents/skills/ui/SKILL.md`，并按 `DESIGN.md` / `DESIGN.dark.md` 使用 `app/globals.css` 里的 `--st-*` 变量。
+
+- 颜色、间距、圆角、控件高度都走语义变量，不把设计文档里的色值写进组件。
+- 首页输入条和画布节点保持项目自己的结构；已有外框的输入框不加第二层边框和阴影。
+---

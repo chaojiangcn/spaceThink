@@ -1,59 +1,168 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: var(--bg);
-  --color-foreground: var(--text);
-  --color-card: var(--panel);
-  --color-card-foreground: var(--text);
-  --color-popover: var(--panel);
-  --color-popover-foreground: var(--text);
-  --color-primary: var(--accent);
+  --color-background: var(--st-color-bg-layout);
+  --color-foreground: var(--st-color-text);
+  --color-card: var(--st-color-bg-container);
+  --color-card-foreground: var(--st-color-text);
+  --color-popover: var(--st-color-bg-elevated);
+  --color-popover-foreground: var(--st-color-text);
+  --color-primary: var(--st-color-accent);
   --color-primary-foreground: #ffffff;
-  --color-secondary: var(--panel-2);
-  --color-secondary-foreground: var(--text);
-  --color-muted: var(--panel-2);
-  --color-muted-foreground: var(--muted);
-  --color-accent: var(--accent-soft);
-  --color-accent-foreground: var(--text);
-  --color-border: var(--border);
-  --color-input: var(--border-strong);
-  --color-ring: var(--accent);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --color-secondary: var(--st-color-bg-container-secondary);
+  --color-secondary-foreground: var(--st-color-text);
+  --color-muted: var(--st-color-bg-container-secondary);
+  --color-muted-foreground: var(--st-color-text-secondary);
+  --color-accent: var(--st-color-fill-tertiary);
+  --color-accent-foreground: var(--st-color-text);
+  --color-destructive: var(--st-color-error);
+  --color-border: var(--st-color-border-secondary);
+  --color-input: var(--st-color-border);
+  --color-ring: var(--st-color-accent);
+  --radius-sm: var(--st-radius-sm);
+  --radius-md: var(--st-radius);
+  --radius-lg: var(--st-radius-lg);
 }
 
 :root {
-  --bg: #f7f8fa;
-  --panel: #ffffff;
-  --panel-2: #fbfbfc;
-  --text: #1c1e21;
-  --muted: #8a8f98;
-  --border: rgba(0, 0, 0, 0.07);
-  --border-strong: rgba(0, 0, 0, 0.12);
-  --accent: #2f6bff;
-  --accent-soft: rgba(47, 107, 255, 0.08);
+  /* spaceThink Design Tokens (Light) — 详见 DESIGN.md */
+  --st-color-primary: #222222;
+  --st-color-accent: #2f6bff;
+  --st-color-accent-soft: rgba(47, 107, 255, 0.08);
+  --st-color-success: #379d4a;
+  --st-color-warning: #ee9e0b;
+  --st-color-error: #ec5e41;
+  --st-color-info: #0072f5;
+
+  --st-color-text: #080808;
+  --st-color-text-secondary: #666666;
+  --st-color-text-tertiary: #999999;
+  --st-color-text-quaternary: #bbbbbb;
+
+  --st-color-bg-layout: #f8f8f8;
+  --st-color-bg-container: #ffffff;
+  --st-color-bg-container-secondary: #fbfbfb;
+  --st-color-bg-elevated: #ffffff;
+  --st-color-bg-spotlight: #dddddd;
+
+  --st-color-border: #e3e3e3;
+  --st-color-border-secondary: #eeeeee;
+  --st-color-fill: rgba(0, 0, 0, 0.12);
+  --st-color-fill-secondary: rgba(0, 0, 0, 0.06);
+  --st-color-fill-tertiary: rgba(0, 0, 0, 0.03);
+  --st-color-fill-quaternary: rgba(0, 0, 0, 0.015);
+
+  --st-shadow-tertiary: 0 3px 1px -1px rgba(26, 26, 26, 0.06);
+  --st-shadow-secondary: 0 8px 16px -4px rgba(0, 0, 0, 0.2);
+  --st-shadow: 0 20px 20px -8px rgba(0, 0, 0, 0.24);
+
+  --st-font-family: Geist, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'HarmonyOS Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --st-font-family-code: 'Geist Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, 'Cascadia Code', Consolas, 'HarmonyOS Sans SC', monospace;
+  --st-font-size-sm: 12px;
+  --st-font-size: 14px;
+  --st-font-size-lg: 16px;
+  --st-font-size-xl: 20px;
+  --st-line-height: 1.5714;
+  --st-line-height-sm: 1.6667;
+
+  --st-space-xxs: 4px;
+  --st-space-xs: 8px;
+  --st-space-sm: 12px;
+  --st-space-base: 16px;
+  --st-space-md: 20px;
+  --st-space-lg: 24px;
+  --st-space-xl: 32px;
+
+  --st-radius-xs: 4px;
+  --st-radius-sm: 6px;
+  --st-radius: 8px;
+  --st-radius-lg: 12px;
+
+  --st-control-height-sm: 28px;
+  --st-control-height: 36px;
+  --st-control-height-lg: 40px;
+
+  /* 兼容层：现有业务样式变量映射到语义 Token */
+  --bg: var(--st-color-bg-layout);
+  --panel: var(--st-color-bg-container);
+  --panel-2: var(--st-color-bg-container-secondary);
+  --text: var(--st-color-text);
+  --muted: var(--st-color-text-secondary);
+  --border: var(--st-color-border-secondary);
+  --border-strong: var(--st-color-border);
+  --accent: var(--st-color-accent);
+  --accent-soft: var(--st-color-accent-soft);
   --grid: rgba(0, 0, 0, 0.055);
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
-  --radius: 14px;
+  --shadow: var(--st-shadow-tertiary), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --radius: var(--st-radius-lg);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d0f14;
-    --panel: #14171d;
-    --panel-2: #191d24;
-    --text: #e6e8ec;
-    --muted: #8b929c;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --accent: #6b8dff;
-    --accent-soft: rgba(107, 141, 255, 0.14);
+  :root:not([data-theme='light']) {
+    /* spaceThink Design Tokens (Dark) — 详见 DESIGN.dark.md */
+    --st-color-primary: #eeeeee;
+    --st-color-accent: #6b8dff;
+    --st-color-accent-soft: rgba(107, 141, 255, 0.14);
+    --st-color-success: #c4f042;
+    --st-color-warning: #ffb224;
+    --st-color-error: #f4416c;
+    --st-color-info: #60b1ff;
+
+    --st-color-text: #ffffff;
+    --st-color-text-secondary: #aaaaaa;
+    --st-color-text-tertiary: #6f6f6f;
+    --st-color-text-quaternary: #555555;
+
+    --st-color-bg-layout: #000000;
+    --st-color-bg-container: #0d0d0d;
+    --st-color-bg-container-secondary: #070707;
+    --st-color-bg-elevated: #1a1a1a;
+    --st-color-bg-spotlight: #2d2d2d;
+
+    --st-color-border: #202020;
+    --st-color-border-secondary: #1a1a1a;
+    --st-color-fill: rgba(255, 255, 255, 0.16);
+    --st-color-fill-secondary: rgba(255, 255, 255, 0.1);
+    --st-color-fill-tertiary: rgba(255, 255, 255, 0.06);
+    --st-color-fill-quaternary: rgba(255, 255, 255, 0.02);
+
     --grid: rgba(255, 255, 255, 0.05);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
     color-scheme: dark;
   }
+}
+
+:root[data-theme='dark'] {
+  --st-color-primary: #eeeeee;
+  --st-color-accent: #6b8dff;
+  --st-color-accent-soft: rgba(107, 141, 255, 0.14);
+  --st-color-success: #c4f042;
+  --st-color-warning: #ffb224;
+  --st-color-error: #f4416c;
+  --st-color-info: #60b1ff;
+
+  --st-color-text: #ffffff;
+  --st-color-text-secondary: #aaaaaa;
+  --st-color-text-tertiary: #6f6f6f;
+  --st-color-text-quaternary: #555555;
+
+  --st-color-bg-layout: #000000;
+  --st-color-bg-container: #0d0d0d;
+  --st-color-bg-container-secondary: #070707;
+  --st-color-bg-elevated: #1a1a1a;
+  --st-color-bg-spotlight: #2d2d2d;
+
+  --st-color-border: #202020;
+  --st-color-border-secondary: #1a1a1a;
+  --st-color-fill: rgba(255, 255, 255, 0.16);
+  --st-color-fill-secondary: rgba(255, 255, 255, 0.1);
+  --st-color-fill-tertiary: rgba(255, 255, 255, 0.06);
+  --st-color-fill-quaternary: rgba(255, 255, 255, 0.02);
+
+  --grid: rgba(255, 255, 255, 0.05);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
 }
 
 * {
@@ -67,11 +176,11 @@ body {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC',
-    'Segoe UI', 'Microsoft YaHei', sans-serif;
+  font-family: var(--st-font-family);
   background: var(--bg);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--st-font-size);
+  line-height: var(--st-line-height);
   -webkit-font-smoothing: antialiased;
 }
 

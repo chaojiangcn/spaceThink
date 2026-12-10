@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Canvas from '@/features/workspace/Canvas';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import Landing from '@/features/landing/Landing';
 import SettingsModal from '@/features/settings/SettingsModal';
 import { db } from '@/lib/db';
@@ -459,7 +458,7 @@ export default function App() {
             }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 190);
           }}
         >
-          <Input
+          <input
             ref={entryInputRef}
             className="landing-input"
             value={entryDraft}
