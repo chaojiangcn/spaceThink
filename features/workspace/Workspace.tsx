@@ -26,6 +26,9 @@ export default function App() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [seed, setSeed] = useState<{ id: string; text: string } | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [entryDraft, setEntryDraft] = useState('');
+  const [entryStyle, setEntryStyle] = useState<React.CSSProperties | null>(null);
+  const entryTimer = useRef<number | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
 
   const refreshRoots = useCallback(async () => {
@@ -177,7 +180,16 @@ export default function App() {
   };
 
   const startResearch = async (text: string) => {
-    setLandingLeaving(true);
+    const source = document.querySelector('.landing-form') as HTMLElement | null;
+    const sourceRect = source?.getBoundingClientRect();
+    if (!sourceRect) return;
+    setEntryDraft(text);
+    setEntryStyle({
+      position: 'fixed', left: sourceRect.left, top: sourceRect.top,
+      width: sourceRect.width, height: sourceRect.height, zIndex: 60,
+    });
+    // 输入框本体由 Workspace 持有，转场时只改变几何位置，不销毁/重建输入元素。
+    requestAnimationFrame(() => setLandingLeaving(true));
     const id = uid();
     const conv: Conversation = {
       id,
@@ -199,9 +211,22 @@ export default function App() {
     setEditingId(id);
     setSeed({ id, text });
 
-    // 首页淡出后，首个会话输入框停留在画布中央，等待用户主动发送。
-    window.setTimeout(() => setLandingVisible(false), 360);
-    window.setTimeout(() => setFocusId(null), 680);
+    // 等画布节点完成布局后测量落点，再让同一个输入框连续变形到节点输入区。
+    entryTimer.current = window.setTimeout(() => {
+      const target = document.querySelector(`.nc-entry-composer[data-composer-id="${id}"]`) as HTMLElement | null;
+      const rect = target?.getBoundingClientRect();
+      if (rect) {
+        setEntryStyle({
+          position: 'fixed', left: rect.left, top: rect.top,
+          width: rect.width, height: rect.height, zIndex: 60,
+          transition: 'left 560ms cubic-bezier(.22,1,.36,1), top 560ms cubic-bezier(.22,1,.36,1), width 560ms cubic-bezier(.22,1,.36,1), height 560ms cubic-bezier(.22,1,.36,1), border-radius 560ms cubic-bezier(.22,1,.36,1)',
+        });
+      }
+      window.setTimeout(() => {
+        setLandingVisible(false);
+        setFocusId(null);
+      }, 620);
+    }, 80);
   };
 
   const activeConv = useMemo(() => convs.find((c) => c.id === activeId) ?? null, [convs, activeId]);
@@ -213,6 +238,8 @@ export default function App() {
   };
 
   const cancelEdit = () => {
+    setEntryStyle(null);
+    setEntryDraft('');
     setEditingId(null);
     setSeed(null);
     setFocusId(null);
@@ -224,7 +251,7 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className={`app${entryStyle ? ' entry-transition-active' : ''}`}>
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
         <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭学习树侧栏">×</button>
         <div className="brand">
@@ -295,6 +322,31 @@ export default function App() {
         )}
         {activeConv && <span className="main-hint">{activeConv.title}</span>}
       </main>
+
+      {entryStyle && (
+        <form
+          className="landing-form shared-entry-composer"
+          style={entryStyle}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const value = entryDraft.trim();
+            if (!value || !activeId) return;
+            setEntryStyle(null);
+            setEntryDraft('');
+            commitEdit(activeId, value, true);
+          }}
+        >
+          <input
+            className="landing-input"
+            value={entryDraft}
+            onChange={(e) => setEntryDraft(e.target.value)}
+            placeholder="想研究什么？"
+            autoFocus={!window.matchMedia('(pointer: coarse)').matches}
+            maxLength={120}
+          />
+          <button className="landing-btn" type="submit" disabled={!entryDraft.trim()}>开始研究</button>
+        </form>
+      )}
 
       <SettingsModal
         open={settingsOpen}

@@ -1347,3 +1347,43 @@ button {
   .sl-node.nc { max-height: min(76dvh, 760px); }
   .node-frame.focus-target .nc-entry-mode { min-height: 190px; }
 }
+
+
+/* Shared composer: one live input element morphs from landing into the canvas node. */
+.landing-form-placeholder { visibility: hidden; }
+.shared-entry-composer {
+  margin: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  box-shadow: 0 18px 54px rgba(20, 28, 48, .18);
+  border-radius: 18px;
+  will-change: left, top, width, height, border-radius;
+  overflow: hidden;
+}
+.shared-entry-composer .landing-input {
+  min-width: 0;
+  font-size: 14px;
+}
+.shared-entry-composer .landing-btn {
+  height: 40px;
+  white-space: nowrap;
+}
+.app.entry-transition-active .nc-entry-composer {
+  visibility: hidden;
+}
+@media (max-width: 700px) {
+  .shared-entry-composer {
+    gap: 6px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+  .shared-entry-composer .landing-input {
+    font-size: 16px;
+  }
+  .shared-entry-composer .landing-btn {
+    height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-entry-composer { transition: none !important; }
+}

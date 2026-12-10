@@ -1,20 +1,9 @@
-import { useState } from 'react';
-
 interface Props {
   leaving: boolean;
   onSubmit: (text: string) => void;
 }
 
 export default function Landing({ leaving, onSubmit }: Props) {
-  const [text, setText] = useState('');
-
-  const submit = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const t = text.trim();
-    if (!t || leaving) return;
-    onSubmit(t);
-  };
-
   return (
     <div className={`landing${leaving ? ' leaving' : ''}`}>
       <div className="landing-glow" />
@@ -35,20 +24,10 @@ export default function Landing({ leaving, onSubmit }: Props) {
           追问一个新概念，不会弄丢主线，也不会污染上下文。
         </p>
 
-        <form className="landing-form" onSubmit={submit}>
-          <input
-            id="landing-input"
-            className="landing-input"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="想研究什么？例如：Transformer 的注意力机制到底怎么算"
-            autoFocus
-            maxLength={120}
-          />
-          <button className="landing-btn" type="submit" disabled={!text.trim()}>
-            开始研究
-          </button>
-        </form>
+        <div className="landing-form landing-form-placeholder" aria-hidden="true">
+          <span>想研究什么？例如：Transformer 的注意力机制到底怎么算</span>
+          <span className="landing-btn">开始研究</span>
+        </div>
 
         <div className="landing-meta">
           <span>数据只存在本机</span>
