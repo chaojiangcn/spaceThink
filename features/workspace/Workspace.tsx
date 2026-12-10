@@ -28,6 +28,7 @@ export default function App() {
   const [focusId, setFocusId] = useState<string | null>(null);
   const [entryDraft, setEntryDraft] = useState('');
   const [entryActive, setEntryActive] = useState(false);
+  const [entryInCanvas, setEntryInCanvas] = useState(false);
   const [entryStyle, setEntryStyle] = useState<CSSProperties | null>(null);
   const entryInputRef = useRef<HTMLInputElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
@@ -229,12 +230,13 @@ export default function App() {
 
     // 等画布节点完成布局后测量落点，再让同一个输入框连续变形到节点输入区。
     window.setTimeout(() => {
-      const target = document.querySelector(`.nc-entry-composer[data-composer-id="${id}"]`) as HTMLElement | null;
+      const target = document.querySelector(`.nc-entry-composer[data-composer-id="${id}"] .nc-input`) as HTMLElement | null;
       const rect = target?.getBoundingClientRect();
       if (rect) {
+        setEntryInCanvas(true);
         setEntryStyle({
           position: 'fixed', left: rect.left, top: rect.top,
-          width: rect.width, height: rect.height, zIndex: 60,
+          width: rect.width, height: rect.height, zIndex: 60, borderRadius: 10,
           transition: 'left 560ms cubic-bezier(.22,1,.36,1), top 560ms cubic-bezier(.22,1,.36,1), width 560ms cubic-bezier(.22,1,.36,1), height 560ms cubic-bezier(.22,1,.36,1), border-radius 560ms cubic-bezier(.22,1,.36,1)',
         });
       }
@@ -255,6 +257,7 @@ export default function App() {
 
   const cancelEdit = () => {
     setEntryActive(false);
+    setEntryInCanvas(false);
     setEntryStyle(null);
     setEntryDraft('');
     setEditingId(null);
@@ -342,13 +345,14 @@ export default function App() {
 
       {entryStyle && (landingVisible || entryActive) && (
         <form
-          className="landing-form shared-entry-composer"
+          className={`landing-form shared-entry-composer${entryInCanvas ? " in-canvas" : ""}`}
           style={entryStyle}
           onSubmit={(e) => {
             e.preventDefault();
             const value = entryDraft.trim();
             if (!value || !activeId) return;
             setEntryActive(false);
+            setEntryInCanvas(false);
             setEntryStyle(null);
             setEntryDraft('');
             commitEdit(activeId, value, true);
