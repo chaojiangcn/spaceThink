@@ -1,3 +1,28 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--panel);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--panel);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--panel-2);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--panel-2);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--accent-soft);
+  --color-accent-foreground: var(--text);
+  --color-border: var(--border);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
 :root {
   --bg: #f7f8fa;
   --panel: #ffffff;
@@ -1417,4 +1442,34 @@ button {
     min-height: 32px;
     font-size: 16px;
   }
+}
+
+
+/* Tailwind / shadcn foundation: keep the entry morph on the compositor. */
+.shared-entry-composer {
+  transform-origin: top left;
+  backface-visibility: hidden;
+  contain: layout paint;
+}
+.shared-entry-composer.in-canvas {
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+}
+.landing,
+.landing-title,
+.landing-sub,
+.landing-tag,
+.landing-meta {
+  backface-visibility: hidden;
+}
+.landing.leaving {
+  transition: opacity 260ms cubic-bezier(.22, 1, .36, 1);
+}
+.landing.leaving .landing-title,
+.landing.leaving .landing-sub,
+.landing.leaving .landing-tag,
+.landing.leaving .landing-meta {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-entry-composer { transition: none !important; }
 }
