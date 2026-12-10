@@ -263,7 +263,7 @@ export default function App() {
       // 等待节点完成布局后测量真实输入区，不再依赖固定延时。
       const locateTarget = (attempt: number) => {
         const target = document.querySelector(
-          \`.nc-entry-composer[data-composer-id="\${id}"] .nc-input\`,
+          `.nc-entry-composer[data-composer-id="${id}"] .nc-input`,
         ) as HTMLElement | null;
         const rect = target?.getBoundingClientRect();
 
@@ -291,7 +291,7 @@ export default function App() {
             width: rect.width,
             height: rect.height,
             zIndex: 60,
-            transform: \`translate3d(\${dx}px, \${dy}px, 0)\`,
+            transform: `translate3d(${dx}px, ${dy}px, 0)`,
             transition: reducedMotion
               ? 'none'
               : 'transform 560ms cubic-bezier(.16, 1, .3, 1), width 560ms cubic-bezier(.16, 1, .3, 1), height 560ms cubic-bezier(.16, 1, .3, 1), border-radius 560ms cubic-bezier(.16, 1, .3, 1)',
