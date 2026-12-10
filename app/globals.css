@@ -1498,3 +1498,12 @@ button {
     animation: none !important;
   }
 }
+
+
+/* 会话内容扩展：缩短高度跟随的滞后，流式输出时避免卡片追赶内容。 */
+.sl-node.nc {
+  transition: height 180ms cubic-bezier(.2,.75,.25,1);
+}
+.sl-node.nc.is-streaming {
+  transition-duration: 120ms;
+}
