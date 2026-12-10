@@ -74,8 +74,10 @@ export default function NodeCard({
       const list = listRef.current;
       const target = list?.querySelector<HTMLElement>(`[data-msg-id="${focusMessageId}"]`);
       if (!list || !target) return;
+      const listRect = list.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
       list.scrollTo({
-        top: Math.max(0, target.offsetTop - list.offsetTop - (list.clientHeight - target.offsetHeight) / 2),
+        top: Math.max(0, list.scrollTop + targetRect.top - listRect.top - (list.clientHeight - targetRect.height) / 2),
         behavior: reduceMotion ? 'auto' : 'smooth',
       });
     });
