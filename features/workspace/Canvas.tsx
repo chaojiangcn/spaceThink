@@ -34,7 +34,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 /**
  * 第一个子节点沿同一列向下（主干继续），其余子节点另起一列向右（旁枝深入）。
  */
-function layoutTree(convs: Conversation[]): { pos: Map<string, Pos>; width: number; height: number } {
+function layoutTree(convs: Conversation[], cardW: number, cardH: number): { pos: Map<string, Pos>; width: number; height: number } {
   const pos = new Map<string, Pos>();
   const byParent = new Map<string | null, Conversation[]>();
   for (const c of convs) {
@@ -48,8 +48,8 @@ function layoutTree(convs: Conversation[]): { pos: Map<string, Pos>; width: numb
 
   const visit = (node: Conversation, col: number) => {
     const y = cursorY[col] ?? 0;
-    pos.set(node.id, { x: col * (CARD_W + GAP_X), y });
-    cursorY[col] = y + CARD_H + GAP_Y;
+    pos.set(node.id, { x: col * (cardW + GAP_X), y });
+    cursorY[col] = y + cardH + GAP_Y;
 
     const kids = byParent.get(node.id) ?? [];
     kids.forEach((kid, i) => visit(kid, i === 0 ? col : col + 1));
@@ -61,8 +61,8 @@ function layoutTree(convs: Conversation[]): { pos: Map<string, Pos>; width: numb
   let maxX = 0;
   let maxY = 0;
   for (const p of pos.values()) {
-    maxX = Math.max(maxX, p.x + CARD_W);
-    maxY = Math.max(maxY, p.y + CARD_H);
+    maxX = Math.max(maxX, p.x + cardW);
+    maxY = Math.max(maxY, p.y + cardH);
   }
   return { pos, width: maxX, height: maxY };
 }
@@ -85,9 +85,28 @@ export default function Canvas({
 }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [tf, setTf] = useState({ x: 48, y: 32, k: 0.85 });
+  const [cardSize, setCardSize] = useState({ width: cardW, height: cardH });
   const drag = useRef({ active: false, sx: 0, sy: 0, ox: 0, oy: 0 });
 
-  const { pos, width, height } = useMemo(() => layoutTree(convs), [convs]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const rect = el.getBoundingClientRect();
+      const compact = rect.width < 700;
+      setCardSize({
+        width: compact ? Math.max(300, Math.min(360, rect.width - 28)) : CARD_W,
+        height: compact ? Math.max(420, Math.min(520, rect.height - 132)) : CARD_H,
+      });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const cardW = cardSize.width;
+  const cardH = cardSize.height;
+  const { pos, width, height } = useMemo(() => layoutTree(convs, cardW, cardH), [convs, cardW, cardH]);
 
   const fit = () => {
     const el = ref.current;
@@ -124,9 +143,9 @@ export default function Canvas({
     const p = pos.get(focusId);
     if (!el || !p) return;
     const rect = el.getBoundingClientRect();
-    const k = clamp(Math.min(1, (rect.height - 80) / CARD_H), 0.6, 1);
+    const k = clamp(Math.min(1, (rect.height - 80) / cardH), 0.6, 1);
     setTf({
-      x: (rect.width - CARD_W * k) / 2 - p.x * k,
+      x: (rect.width - cardW * k) / 2 - p.x * k,
       y: (rect.height - CARD_H * k) / 2 - p.y * k,
       k,
     });
@@ -177,8 +196,8 @@ export default function Canvas({
       const q = pos.get(c.id)!;
       const sameCol = Math.abs(p.x - q.x) < 1;
       const d = sameCol
-        ? `M ${p.x + CARD_W / 2} ${p.y + CARD_H} C ${p.x + CARD_W / 2} ${p.y + CARD_H + 28}, ${q.x + CARD_W / 2} ${q.y - 28}, ${q.x + CARD_W / 2} ${q.y}`
-        : `M ${p.x + CARD_W} ${p.y + CARD_H / 2} C ${p.x + CARD_W + 40} ${p.y + CARD_H / 2}, ${q.x - 40} ${q.y + CARD_H / 2}, ${q.x} ${q.y + CARD_H / 2}`;
+        ? `M ${p.x + cardW / 2} ${p.y + cardH} C ${p.x + CARD_W / 2} ${p.y + CARD_H + 28}, ${q.x + cardW / 2} ${q.y - 28}, ${q.x + CARD_W / 2} ${q.y}`
+        : `M ${p.x + cardW} ${p.y + cardH / 2} C ${p.x + CARD_W + 40} ${p.y + CARD_H / 2}, ${q.x - 40} ${q.y + cardH / 2}, ${q.x} ${q.y + CARD_H / 2}`;
       return { id: c.id, d, branchPoint: Boolean(c.branchMessageId) };
     });
 

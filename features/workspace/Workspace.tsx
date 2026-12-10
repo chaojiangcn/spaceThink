@@ -20,6 +20,7 @@ export default function App() {
   const [msgs, setMsgs] = useState<Record<string, Message[]>>({});
   const [streamingIds, setStreamingIds] = useState<Record<string, boolean>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [landingVisible, setLandingVisible] = useState(true);
   const [landingLeaving, setLandingLeaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -202,62 +203,22 @@ export default function App() {
       const ghost = document.createElement('div');
       ghost.className = 'morph-card';
       ghost.textContent = text;
-
-      const fromCx = from.left + from.width / 2;
-      const fromCy = from.top + from.height / 2;
-      const toCx = to.left + to.width / 2;
-      const toCy = to.top + to.height / 2;
-      const midCx = (fromCx + toCx) / 2;
-      const midCy = (fromCy + toCy) / 2 - Math.min(160, Math.abs(toCy - fromCy) * 0.42 + 60);
-      const midW = (from.width + to.width) / 2;
-      const midH = (from.height + to.height) / 2;
-
-      ghost.style.left = `${from.left}px`;
-      ghost.style.top = `${from.top}px`;
-      ghost.style.width = `${from.width}px`;
-      ghost.style.height = `${from.height}px`;
+      ghost.style.left = from.left + 'px';
+      ghost.style.top = from.top + 'px';
+      ghost.style.width = from.width + 'px';
+      ghost.style.height = from.height + 'px';
       document.body.appendChild(ghost);
-
-      const anim = ghost.animate(
-        [
-          {
-            left: `${from.left}px`,
-            top: `${from.top}px`,
-            width: `${from.width}px`,
-            height: `${from.height}px`,
-            borderRadius: '10px',
-            padding: '10px 0',
-            fontSize: '15px',
-            opacity: 0.96,
-          },
-          {
-            left: `${midCx - midW / 2}px`,
-            top: `${midCy - midH / 2}px`,
-            width: `${midW}px`,
-            height: `${midH}px`,
-            borderRadius: '12px',
-            padding: '9px 6px',
-            fontSize: '14px',
-            opacity: 1,
-          },
-          {
-            left: `${to.left}px`,
-            top: `${to.top}px`,
-            width: `${to.width}px`,
-            height: `${to.height}px`,
-            borderRadius: '10px',
-            padding: '8px 12px',
-            fontSize: '13px',
-            opacity: 1,
-          },
-        ],
-        { duration: 560, easing: 'cubic-bezier(.22,.61,.36,1)' },
-      );
-
-      anim.onfinish = () => {
-        ghost.remove();
-        resolve();
-      };
+      const dx = to.left - from.left;
+      const dy = to.top - from.top;
+      const sx = to.width / from.width;
+      const sy = to.height / from.height;
+      const anim = ghost.animate([
+        { transform: 'translate3d(0,0,0) scale(1,1)', opacity: 1, borderRadius: '16px' },
+        { transform: 'translate3d(' + (dx * 0.42) + 'px,' + (dy * 0.34 - 12) + 'px,0) scale(' + (1 + (sx - 1) * 0.42) + ',' + (1 + (sy - 1) * 0.34) + ')', opacity: 1, borderRadius: '13px', offset: 0.42 },
+        { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')', opacity: 0.98, borderRadius: '10px' },
+      ], { duration: 620, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'forwards' });
+      anim.onfinish = () => { ghost.remove(); resolve(); };
+      anim.oncancel = () => { ghost.remove(); resolve(); };
     });
 
   const startResearch = async (text: string, from: DOMRect) => {
@@ -322,7 +283,8 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
+        <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭学习树侧栏">×</button>
         <div className="brand">
           <span className="logo" />
           <div>
@@ -346,6 +308,7 @@ export default function App() {
                 onClick={() => {
                   setFocusId(null);
                   setRootId(r.id);
+                  setSidebarOpen(false);
                 }}
               >
                 <span className="root-title">{r.title}</span>
@@ -365,6 +328,8 @@ export default function App() {
       </aside>
 
       <main className="main" ref={mainRef}>
+        <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="打开学习树">☰</button>
+        {sidebarOpen && <button className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="关闭侧栏" />}
         <Canvas
           convs={convs}
           msgs={msgs}
