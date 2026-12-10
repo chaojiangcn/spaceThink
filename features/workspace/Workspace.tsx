@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Canvas from '@/features/workspace/Canvas';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import Landing from '@/features/landing/Landing';
 import SettingsModal from '@/features/settings/SettingsModal';
 import { db } from '@/lib/db';
@@ -32,6 +34,8 @@ export default function App() {
   const [entryStyle, setEntryStyle] = useState<CSSProperties | null>(null);
   const entryInputRef = useRef<HTMLInputElement | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
+  const transitionFrameRef = useRef<number | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!landingVisible || entryActive) return;
@@ -41,6 +45,8 @@ export default function App() {
       if (rect) setEntryStyle({
         position: 'fixed', left: rect.left, top: rect.top,
         width: rect.width, height: rect.height, zIndex: 60,
+        transform: 'translate3d(0, 0, 0)',
+        transition: 'none',
       });
     });
     return () => window.cancelAnimationFrame(frame);
@@ -48,8 +54,15 @@ export default function App() {
 
   useEffect(() => {
     if (!entryStyle || window.matchMedia('(pointer: coarse)').matches) return;
-    entryInputRef.current?.focus({ preventScroll: true });
+    if (document.activeElement !== entryInputRef.current) {
+      entryInputRef.current?.focus({ preventScroll: true });
+    }
   }, [entryStyle]);
+
+  useEffect(() => () => {
+    if (transitionFrameRef.current !== null) window.cancelAnimationFrame(transitionFrameRef.current);
+    if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
+  }, []);
 
   const refreshRoots = useCallback(async () => {
     const all = await db.conversations.toArray();
@@ -202,11 +215,29 @@ export default function App() {
   const startResearch = async (text: string) => {
     const source = document.querySelector('.shared-entry-composer') as HTMLElement | null;
     const sourceRect = source?.getBoundingClientRect();
-    if (!sourceRect) return;
+    if (!sourceRect || entryActive) return;
+
+    const origin = {
+      left: sourceRect.left,
+      top: sourceRect.top,
+      width: sourceRect.width,
+      height: sourceRect.height,
+    };
     setEntryDraft(text);
     setEntryActive(true);
-    // 输入框本体从首页开始就由 Workspace 持有，转场时只改变几何位置。
+    setEntryStyle({
+      position: 'fixed',
+      left: origin.left,
+      top: origin.top,
+      width: origin.width,
+      height: origin.height,
+      zIndex: 60,
+      transform: 'translate3d(0, 0, 0)',
+      transition: 'none',
+      borderRadius: '18px',
+    });
     requestAnimationFrame(() => setLandingLeaving(true));
+
     const id = uid();
     const conv: Conversation = {
       id,
@@ -219,32 +250,73 @@ export default function App() {
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
-    await db.conversations.add(conv);
 
-    setFocusId(id);
-    setRoots((prev) => [conv, ...prev.filter((r) => r.id !== id)]);
-    setRootId(id);
-    setActiveId(id);
-    setEditingId(id);
-    setSeed({ id, text });
+    try {
+      await db.conversations.add(conv);
+      setFocusId(id);
+      setRoots((prev) => [conv, ...prev.filter((r) => r.id !== id)]);
+      setRootId(id);
+      setActiveId(id);
+      setEditingId(id);
+      setSeed({ id, text });
 
-    // 等画布节点完成布局后测量落点，再让同一个输入框连续变形到节点输入区。
-    window.setTimeout(() => {
-      const target = document.querySelector(`.nc-entry-composer[data-composer-id="${id}"] .nc-input`) as HTMLElement | null;
-      const rect = target?.getBoundingClientRect();
-      if (rect) {
+      // 等待节点完成布局后测量真实输入区，不再依赖固定延时。
+      const locateTarget = (attempt: number) => {
+        const target = document.querySelector(
+          \`.nc-entry-composer[data-composer-id="\${id}"] .nc-input\`,
+        ) as HTMLElement | null;
+        const rect = target?.getBoundingClientRect();
+
+        if (!rect || rect.width <= 0 || rect.height <= 0) {
+          if (attempt < 60) {
+            transitionFrameRef.current = window.requestAnimationFrame(() => locateTarget(attempt + 1));
+          } else {
+            // 目标节点未及时挂载时，保留可操作入口，避免首页退场后输入框消失。
+            setLandingVisible(false);
+            setFocusId(null);
+          }
+          return;
+        }
+
         setEntryInCanvas(true);
-        setEntryStyle({
-          position: 'fixed', left: rect.left, top: rect.top,
-          width: rect.width, height: rect.height, zIndex: 60, borderRadius: 10,
-          transition: 'left 560ms cubic-bezier(.22,1,.36,1), top 560ms cubic-bezier(.22,1,.36,1), width 560ms cubic-bezier(.22,1,.36,1), height 560ms cubic-bezier(.22,1,.36,1), border-radius 560ms cubic-bezier(.22,1,.36,1)',
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const dx = rect.left - origin.left;
+        const dy = rect.top - origin.top;
+
+        window.requestAnimationFrame(() => {
+          setEntryStyle({
+            position: 'fixed',
+            left: origin.left,
+            top: origin.top,
+            width: rect.width,
+            height: rect.height,
+            zIndex: 60,
+            transform: \`translate3d(\${dx}px, \${dy}px, 0)\`,
+            transition: reducedMotion
+              ? 'none'
+              : 'transform 560ms cubic-bezier(.16, 1, .3, 1), width 560ms cubic-bezier(.16, 1, .3, 1), height 560ms cubic-bezier(.16, 1, .3, 1), border-radius 560ms cubic-bezier(.16, 1, .3, 1)',
+            borderRadius: '10px',
+          });
         });
-      }
-      window.setTimeout(() => {
-        setLandingVisible(false);
-        setFocusId(null);
-      }, 620);
-    }, 80);
+
+        if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
+        transitionTimerRef.current = window.setTimeout(() => {
+          setLandingVisible(false);
+          setFocusId(null);
+        }, reducedMotion ? 0 : 600);
+      };
+
+      transitionFrameRef.current = window.requestAnimationFrame(() => {
+        transitionFrameRef.current = window.requestAnimationFrame(() => locateTarget(0));
+      });
+    } catch (error) {
+      setEntryActive(false);
+      setEntryInCanvas(false);
+      setEntryStyle(null);
+      setEntryDraft('');
+      setLandingLeaving(false);
+      console.error('Failed to create research conversation:', error);
+    }
   };
 
   const activeConv = useMemo(() => convs.find((c) => c.id === activeId) ?? null, [convs, activeId]);
@@ -363,7 +435,7 @@ export default function App() {
             commitEdit(activeId, value, true);
           }}
         >
-          <input
+          <Input
             ref={entryInputRef}
             className="landing-input"
             value={entryDraft}
@@ -371,7 +443,7 @@ export default function App() {
             placeholder="想研究什么？"
             maxLength={120}
           />
-          <button className="landing-btn" type="submit" disabled={!entryDraft.trim()}>开始研究</button>
+          <Button className="landing-btn" type="submit" disabled={!entryDraft.trim()}>开始研究</Button>
         </form>
       )}
 

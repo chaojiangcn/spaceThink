@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import NodeCard from '@/features/workspace/NodeCard';
+import { Button } from '@/components/ui/button';
 import type { Conversation, Message } from '@/types';
 
 const CARD_W = 440;
@@ -213,7 +214,7 @@ export default function Canvas({
     >
       <div className="canvas-hint">滚轮缩放 · 空白处拖拽平移 · 选中文字可「引用 / 深入了解」</div>
       <div className="canvas-tools">
-        <button onClick={fit}>适应视图</button>
+        <Button variant="outline" size="sm" onClick={fit}>适应视图</Button>
       </div>
 
       <div

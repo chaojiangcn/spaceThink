@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
 import type { Conversation, Message } from '@/types';
 
@@ -175,14 +176,16 @@ export default function NodeCard({
                     if (!draft.trim()) onCancelEdit();
                   }}
                 />
-                <button
+                <Button
+                  type="button"
+                  size="sm"
                   className="nc-send"
                   disabled={!draft.trim()}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => onCommitEdit(draft.trim())}
                 >
                   开始
-                </button>
+                </Button>
               </div>
             </div>
           </>
@@ -224,9 +227,9 @@ export default function NodeCard({
                     }
                   }}
                 />
-                <button className="nc-send" onClick={submit} disabled={!draft.trim() || streaming}>
+                <Button type="button" size="sm" className="nc-send" onClick={submit} disabled={!draft.trim() || streaming}>
                   {streaming ? '…' : '发送'}
-                </button>
+                </Button>
               </div>
             </div>
           </>
