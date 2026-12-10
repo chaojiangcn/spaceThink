@@ -18,7 +18,7 @@ npm run dev
 ## Vercel 部署
 
 1. 在 Vercel 选择 Add New → Project，导入 `chaojiangcn/spaceThink`。
-2. 选择分支 `nextjs-vercel`（迁移完成并验证后再合并至 main）。
+2. 选择生产分支 `main`。
 3. Framework Preset 选择 Next.js；Install/Build 命令保持默认（`npm install` / `next build`）。Output Directory 保持默认。
 4. Deploy。部署后可在 Project Settings → Domains 绑定域名；Analytics 已接入根布局，需在 Vercel 项目中启用 Web Analytics 才能查看数据。
 
@@ -39,13 +39,10 @@ npm run dev
 
 ## 目录
 
-- `app/`: Next.js App Router 页面、根布局与全局样式
-- `src/App.tsx`: 客户端状态编排
-- `src/Canvas.tsx`: 树布局、缩放和平移
-- `src/NodeCard.tsx`: 节点会话与选区交互
-- `src/llm.ts`: OpenAI 兼容 SSE 调用
-- `src/context.ts`: 分支上下文组装
-- `src/db.ts`: Dexie IndexedDB
+- `src/app/`: Next.js App Router 页面、根布局与全局样式
+- `src/App.tsx`: 客户端状态编排入口
+- `src/components/`: Canvas、节点卡片、首页与设置弹窗
+- `src/lib/`: LLM 调用、分支上下文、Dexie IndexedDB 与类型定义
 
 
 ## Continuous integration

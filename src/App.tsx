@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Canvas from './Canvas';
-import Landing from './Landing';
-import SettingsModal from './SettingsModal';
-import { db } from './db';
-import { DEFAULT_TITLE, uid, type Conversation, type Message } from './types';
-import { buildContext } from './context';
-import { DEFAULT_CONFIG, isConfigured, loadConfig, saveConfig, streamChat, type LLMConfig } from './llm';
+import Canvas from '@/components/Canvas';
+import Landing from '@/components/Landing';
+import SettingsModal from '@/components/SettingsModal';
+import { db } from '@/lib/db';
+import { DEFAULT_TITLE, uid, type Conversation, type Message } from '@/lib/types';
+import { buildContext } from '@/lib/context';
+import { DEFAULT_CONFIG, isConfigured, loadConfig, saveConfig, streamChat, type LLMConfig } from '@/lib/llm';
 
 const ROOT_KEY = 'spaceLearn.rootId';
 
