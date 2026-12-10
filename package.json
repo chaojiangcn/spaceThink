@@ -1,23 +1,26 @@
 {
-  "name": "spaceLearn",
+  "name": "spacethink",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.1.0",
-  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
   },
   "dependencies": {
+    "@vercel/analytics": "^1.5.0",
     "dexie": "^4.0.10",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "next": "^15.5.9",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.7.2",
-    "vite": "^6.0.5"
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.7",
+    "eslint": "^9.29.0",
+    "eslint-config-next": "^15.5.9",
+    "typescript": "^5.8.3"
   }
 }
