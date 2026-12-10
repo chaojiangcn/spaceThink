@@ -208,12 +208,13 @@ export default function App() {
 
     // 让首页淡出与节点真实输入框显现同时发生，避免复制 DOM 后再缩放飞行。
     setSeed({ id, text });
-    setLandingVisible(false);
-    setLandingLeaving(false);
+    // 首页保留在 DOM 中完成淡出，与节点输入框的显现形成真正的交叉过渡。
+    window.setTimeout(() => setLandingVisible(false), 340);
 
     // 输入框完成轻量显现后，再将内容作为第一条消息发送。
     sendTimer.current = window.setTimeout(() => {
       sendTimer.current = null;
+      setFocusId(null);
       setEditingId(null);
       setSeed(null);
       send(id, text);
