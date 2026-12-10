@@ -151,7 +151,7 @@ export default function NodeCard({
 
   return (
     <>
-      <div
+      <motion.div
         className={`sl-node nc${active ? ' active' : ''}${streaming ? ' is-streaming' : ''}${editing ? ' editing' : ''}${editing && messages.length === 0 ? ' nc-entry-mode' : ''}`}
         style={{ height: active ? (editing ? 190 : cardHeight) : '100%' }}
         data-node-id={conv.id}
