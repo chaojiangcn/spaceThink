@@ -13,7 +13,9 @@ interface Props {
   editing: boolean;
   pending?: boolean;
   seed?: string;
+  focusMessageId?: string | null;
   onSelect: () => void;
+  onReturnToParent: () => void;
   onSend: (text: string) => void;
   onDiveIn: (msgId: string | null, text: string) => void;
   onBranch: () => void;
@@ -37,7 +39,9 @@ export default function NodeCard({
   editing,
   pending,
   seed,
+  focusMessageId,
   onSelect,
+  onReturnToParent,
   onSend,
   onDiveIn,
   onBranch,
@@ -62,6 +66,21 @@ export default function NodeCard({
     const list = listRef.current;
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, active]);
+
+  // 从分支返回时，恢复到父会话中发起分支的那条消息，而不是跳回对话末尾。
+  useEffect(() => {
+    if (!active || !focusMessageId) return;
+    const frame = window.requestAnimationFrame(() => {
+      const list = listRef.current;
+      const target = list?.querySelector<HTMLElement>(`[data-msg-id="${focusMessageId}"]`);
+      if (!list || !target) return;
+      list.scrollTo({
+        top: Math.max(0, target.offsetTop - list.offsetTop - (list.clientHeight - target.offsetHeight) / 2),
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [active, focusMessageId, messages, reduceMotion]);
 
   // ResizeObserver 可能在流式输出时连续触发，用 RAF 合并同一帧的测量，
   // 并按实际内容高度扩展卡片；达到视口上限后由消息区内部滚动。
@@ -166,6 +185,18 @@ export default function NodeCard({
             {conv.depth === 0 ? '主干' : `第 ${conv.depth} 层枝`} · {messages.length} 条
           </span>
           {streaming && <span className="nc-live">生成中</span>}
+          {active && conv.parentId && (
+            <button
+              className="nc-branch"
+              onClick={(e) => {
+                e.stopPropagation();
+                onReturnToParent();
+              }}
+              title="返回上一级，并定位到发起这条分支的位置"
+            >
+              返回上级 ↩
+            </button>
+          )}
           {!streaming && active && messages.length > 0 && (
             <button
               className="nc-branch"

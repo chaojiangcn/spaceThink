@@ -27,6 +27,7 @@ export default function App() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [seed, setSeed] = useState<{ id: string; text: string } | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [focusMessage, setFocusMessage] = useState<{ convId: string; msgId: string } | null>(null);
   const [entryDraft, setEntryDraft] = useState('');
   const [entryActive, setEntryActive] = useState(false);
   const [entryHandoff, setEntryHandoff] = useState(false);
@@ -203,6 +204,14 @@ export default function App() {
     await createChild(parent, lastAssistant?.id ?? null);
   };
 
+  const returnToParent = (child: Conversation) => {
+    if (!child.parentId) return;
+    setActiveId(child.parentId);
+    setFocusMessage(child.branchMessageId
+      ? { convId: child.parentId, msgId: child.branchMessageId }
+      : null);
+  };
+
   const commitEdit = async (convId: string, raw: string, ask: boolean) => {
     const text = raw.replace(/\s+/g, ' ').trim();
     setEditingId(null);
@@ -375,6 +384,7 @@ export default function App() {
                 className={`root-item${r.id === rootId ? ' on' : ''}`}
                 onClick={() => {
                   setFocusId(null);
+                  setFocusMessage(null);
                   setRootId(r.id);
                   setSidebarOpen(false);
                 }}
@@ -406,8 +416,10 @@ export default function App() {
           fitKey={rootId}
           editingId={editingId}
           focusId={focusId}
+          focusMessage={focusMessage}
           seed={seed}
-          onSelect={setActiveId}
+          onSelect={(id) => { setFocusMessage(null); setActiveId(id); }}
+          onReturnToParent={returnToParent}
           onSend={send}
           onDiveIn={diveIn}
           onBranch={branchLast}

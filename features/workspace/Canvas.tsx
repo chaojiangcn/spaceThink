@@ -17,8 +17,10 @@ interface Props {
   fitKey: string | null;
   editingId: string | null;
   focusId: string | null;
+  focusMessage: { convId: string; msgId: string } | null;
   seed: { id: string; text: string } | null;
   onSelect: (id: string) => void;
+  onReturnToParent: (conv: Conversation) => void;
   onSend: (convId: string, text: string) => void;
   onDiveIn: (conv: Conversation, msgId: string | null, text: string) => void;
   onBranch: (conv: Conversation) => void;
@@ -86,8 +88,10 @@ export default function Canvas({
   fitKey,
   editingId,
   focusId,
+  focusMessage,
   seed,
   onSelect,
+  onReturnToParent,
   onSend,
   onDiveIn,
   onBranch,
@@ -278,9 +282,11 @@ export default function Canvas({
                 active={c.id === activeId}
                 streaming={c.id === streamingId}
                 editing={c.id === editingId}
+                focusMessageId={focusMessage?.convId === c.id ? focusMessage.msgId : null}
                 pending={c.id === editingId && !(seed && seed.id === c.id)}
                 seed={seed && seed.id === c.id ? seed.text : undefined}
                 onSelect={() => onSelect(c.id)}
+                onReturnToParent={() => onReturnToParent(c)}
                 onSend={(text) => onSend(c.id, text)}
                 onDiveIn={(msgId, text) => onDiveIn(c, msgId, text)}
                 onBranch={() => onBranch(c)}
