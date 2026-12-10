@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Canvas from '@/components/Canvas';
-import Landing from '@/components/Landing';
-import SettingsModal from '@/components/SettingsModal';
+import Canvas from '@/features/workspace/Canvas';
+import Landing from '@/features/landing/Landing';
+import SettingsModal from '@/features/settings/SettingsModal';
 import { db } from '@/lib/db';
 import { DEFAULT_TITLE, uid, type Conversation, type Message } from '@/lib/types';
 import { buildContext } from '@/lib/context';

@@ -37,12 +37,19 @@ npm run dev
 
 目前仍是单设备本地数据，不包含账号、多端同步、云端会话存储、服务端模型代理。后续可增加 Markdown/JSON 导出、概念卡片、上下文预算、子树管理、搜索和多端同步。
 
-## 目录
+## 项目结构
 
-- `src/app/`: Next.js App Router 页面、根布局与全局样式
-- `src/App.tsx`: 客户端状态编排入口
-- `src/components/`: Canvas、节点卡片、首页与设置弹窗
-- `src/lib/`: LLM 调用、分支上下文、Dexie IndexedDB 与类型定义
+```text
+app/                         # Next.js App Router：页面、布局与全局样式
+features/
+  workspace/                 # 学习树工作区、画布与节点
+  landing/                   # 首页主题输入
+  settings/                  # 模型接口设置
+lib/                         # LLM 调用、分支上下文、Dexie IndexedDB 与领域类型
+public/                      # 静态资源
+```
+
+业务代码按功能归入 `features/`；`app/` 只负责路由和页面入口。通用 UI 组件后续放在 `components/`，跨业务复用的 React Hooks 放在 `hooks/`。
 
 
 ## Continuous integration

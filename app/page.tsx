@@ -1,5 +1,5 @@
-import App from '../App';
+import Workspace from '@/features/workspace/Workspace';
 
 export default function HomePage() {
-  return <App />;
+  return <Workspace />;
 }
