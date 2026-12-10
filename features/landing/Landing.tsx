@@ -1,9 +1,8 @@
 interface Props {
   leaving: boolean;
-  onSubmit: (text: string) => void;
 }
 
-export default function Landing({ leaving, onSubmit }: Props) {
+export default function Landing({ leaving }: Props) {
   return (
     <div className={`landing${leaving ? ' leaving' : ''}`}>
       <div className="landing-glow" />

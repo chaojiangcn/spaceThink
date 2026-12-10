@@ -340,7 +340,7 @@ export default function App() {
         {activeConv && <span className="main-hint">{activeConv.title}</span>}
       </main>
 
-      {entryStyle && landingVisible && (
+      {entryStyle && (landingVisible || entryActive) && (
         <form
           className="landing-form shared-entry-composer"
           style={entryStyle}
@@ -373,7 +373,7 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
       />
 
-      {landingVisible && <Landing leaving={landingLeaving} onSubmit={() => undefined} />}
+      {landingVisible && <Landing leaving={landingLeaving} />}
     </div>
   );
 }
