@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { Button } from '@/components/ui/button';
 import type { Conversation, Message } from '@/types';
@@ -35,7 +35,10 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 /**
  * 第一个子节点沿同一列向下（主干继续），其余子节点另起一列向右（旁枝深入）。
  */
-function layoutTree(convs: Conversation[], cardW: number, cardH: number): { pos: Map<string, Pos>; width: number; height: number } {
+function layoutTree(
+  convs: Conversation[], cardW: number, cardH: number,
+  activeId: string | null, editingId: string | null, measuredHeights: Record<string, number>,
+): { pos: Map<string, Pos>; width: number; height: number; nodeHeights: Map<string, number> } {
   const pos = new Map<string, Pos>();
   const byParent = new Map<string | null, Conversation[]>();
   for (const c of convs) {
@@ -46,11 +49,17 @@ function layoutTree(convs: Conversation[], cardW: number, cardH: number): { pos:
   for (const arr of byParent.values()) arr.sort((a, b) => a.createdAt - b.createdAt);
 
   const cursorY: number[] = [];
+  const nodeHeights = new Map<string, number>();
+  const heightOf = (id: string) => id === activeId
+    ? (id === editingId ? 190 : measuredHeights[id] ?? 240)
+    : cardH;
 
   const visit = (node: Conversation, col: number) => {
     const y = cursorY[col] ?? 0;
+    const nodeHeight = heightOf(node.id);
+    nodeHeights.set(node.id, nodeHeight);
     pos.set(node.id, { x: col * (cardW + GAP_X), y });
-    cursorY[col] = y + cardH + GAP_Y;
+    cursorY[col] = y + nodeHeight + GAP_Y;
 
     const kids = byParent.get(node.id) ?? [];
     kids.forEach((kid, i) => visit(kid, i === 0 ? col : col + 1));
@@ -61,11 +70,11 @@ function layoutTree(convs: Conversation[], cardW: number, cardH: number): { pos:
 
   let maxX = 0;
   let maxY = 0;
-  for (const p of pos.values()) {
+  for (const [id, p] of pos.entries()) {
     maxX = Math.max(maxX, p.x + cardW);
-    maxY = Math.max(maxY, p.y + cardH);
+    maxY = Math.max(maxY, p.y + (nodeHeights.get(id) ?? cardH));
   }
-  return { pos, width: maxX, height: maxY };
+  return { pos, width: maxX, height: maxY, nodeHeights };
 }
 
 export default function Canvas({
@@ -87,6 +96,10 @@ export default function Canvas({
   const ref = useRef<HTMLDivElement | null>(null);
   const [tf, setTf] = useState({ x: 48, y: 32, k: 0.85 });
   const [cardSize, setCardSize] = useState({ width: CARD_W, height: CARD_H });
+  const [measuredHeights, setMeasuredHeights] = useState<Record<string, number>>({});
+  const reportNodeHeight = useCallback((id: string, height: number) => {
+    setMeasuredHeights((current) => current[id] === height ? current : { ...current, [id]: height });
+  }, []);
   const drag = useRef({ active: false, sx: 0, sy: 0, ox: 0, oy: 0 });
 
   useEffect(() => {
@@ -107,7 +120,10 @@ export default function Canvas({
   }, []);
   const cardW = cardSize.width;
   const cardH = cardSize.height;
-  const { pos, width, height } = useMemo(() => layoutTree(convs, cardW, cardH), [convs, cardW, cardH]);
+  const { pos, width, height, nodeHeights } = useMemo(
+    () => layoutTree(convs, cardW, cardH, activeId, editingId, measuredHeights),
+    [convs, cardW, cardH, activeId, editingId, measuredHeights],
+  );
 
   const fit = () => {
     const el = ref.current;
@@ -197,9 +213,11 @@ export default function Canvas({
       const p = pos.get(c.parentId!)!;
       const q = pos.get(c.id)!;
       const sameCol = Math.abs(p.x - q.x) < 1;
+      const parentHeight = nodeHeights.get(c.parentId!) ?? cardH;
+      const childHeight = nodeHeights.get(c.id) ?? cardH;
       const d = sameCol
-        ? `M ${p.x + cardW / 2} ${p.y + cardH} C ${p.x + cardW / 2} ${p.y + cardH + 28}, ${q.x + cardW / 2} ${q.y - 28}, ${q.x + cardW / 2} ${q.y}`
-        : `M ${p.x + cardW} ${p.y + cardH / 2} C ${p.x + cardW + 40} ${p.y + cardH / 2}, ${q.x - 40} ${q.y + cardH / 2}, ${q.x} ${q.y + cardH / 2}`;
+        ? `M ${p.x + cardW / 2} ${p.y + parentHeight} C ${p.x + cardW / 2} ${p.y + parentHeight + 28}, ${q.x + cardW / 2} ${q.y - 28}, ${q.x + cardW / 2} ${q.y}`
+        : `M ${p.x + cardW} ${p.y + parentHeight / 2} C ${p.x + cardW + 40} ${p.y + parentHeight / 2}, ${q.x - 40} ${q.y + childHeight / 2}, ${q.x} ${q.y + childHeight / 2}`;
       return { id: c.id, d, branchPoint: Boolean(c.branchMessageId) };
     });
 
@@ -250,6 +268,7 @@ export default function Canvas({
                 onBranch={() => onBranch(c)}
                 onCommitEdit={(text) => onCommitEdit(c.id, text, true)}
                 onCancelEdit={onCancelEdit}
+                onHeightChange={reportNodeHeight}
               />
             </div>
           );

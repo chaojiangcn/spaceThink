@@ -18,6 +18,7 @@ interface Props {
   onBranch: () => void;
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
+  onHeightChange: (id: string, height: number) => void;
 }
 
 interface MenuState {
@@ -41,6 +42,7 @@ export default function NodeCard({
   onBranch,
   onCommitEdit,
   onCancelEdit,
+  onHeightChange,
 }: Props) {
   const [draft, setDraft] = useState('');
   const [quote, setQuote] = useState('');
@@ -72,6 +74,7 @@ export default function NodeCard({
         const maxHeight = Math.max(220, Math.min(window.innerHeight * 0.76, 760));
         const nextHeight = Math.min(maxHeight, Math.max(220, Math.ceil(content.scrollHeight + 158)));
         setCardHeight((current) => (Math.abs(current - nextHeight) < 2 ? current : nextHeight));
+        onHeightChange(conv.id, nextHeight);
       });
     };
 
@@ -87,7 +90,7 @@ export default function NodeCard({
         measureFrameRef.current = null;
       }
     };
-  }, [active, editing]);
+  }, [active, editing, conv.id, onHeightChange]);
 
   // 输入框飞进节点后，把这句话放到编辑态输入框里
   useEffect(() => {

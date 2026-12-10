@@ -1507,3 +1507,12 @@ button {
 .sl-node.nc.is-streaming {
   transition-duration: 120ms;
 }
+
+
+/* 活动节点尺寸变化时，后续节点平滑让位，避免内容增长后互相覆盖。 */
+.node-frame {
+  transition: top 220ms cubic-bezier(.2,.75,.25,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .node-frame { transition: none; }
+}

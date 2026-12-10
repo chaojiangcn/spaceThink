@@ -37,6 +37,7 @@ export default function App() {
   const mainRef = useRef<HTMLElement | null>(null);
   const transitionFrameRef = useRef<number | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
+  const entryConversationIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!landingVisible || entryActive) return;
@@ -117,14 +118,15 @@ export default function App() {
 
   const send = useCallback(
     async (convId: string, text: string) => {
-      if (!isConfigured(config)) {
-        setSettingsOpen(true);
-        return;
-      }
       const userMsg: Message = { id: uid(), convId, role: 'user', content: text, createdAt: Date.now() };
       await db.messages.add(userMsg);
       setMsgs((prev) => ({ ...prev, [convId]: [...(prev[convId] ?? []), userMsg] }));
       await setTitleIfDefault(convId, text);
+      // 即使模型尚未配置，也先把用户输入保存在对应节点，避免首次提问无声丢失。
+      if (!isConfigured(config)) {
+        setSettingsOpen(true);
+        return;
+      }
 
       const conv = await db.conversations.get(convId);
       if (!conv) return;
@@ -241,6 +243,7 @@ export default function App() {
     requestAnimationFrame(() => setLandingLeaving(true));
 
     const id = uid();
+    entryConversationIdRef.current = id;
     const conv: Conversation = {
       id,
       rootId: id,
@@ -339,6 +342,7 @@ export default function App() {
     setEditingId(null);
     setSeed(null);
     setFocusId(null);
+    entryConversationIdRef.current = null;
   };
 
   const openLanding = () => {
@@ -432,7 +436,10 @@ export default function App() {
               void startResearch(value);
               return;
             }
-            if (!activeId) return;
+            const targetId = entryConversationIdRef.current ?? activeId;
+            if (!targetId) return;
+            // 以创建时绑定的会话 ID 为准，不依赖交接瞬间可能尚未刷新的 activeId。
+            setActiveId(targetId);
 
             // 先让节点里的正式 composer 显现，再淡出浮层，避免同帧替换造成闪动。
             setEntryHandoff(true);
@@ -441,7 +448,7 @@ export default function App() {
               opacity: 0,
               transition: `${current.transition && current.transition !== 'none' ? current.transition + ', ' : ''}opacity 170ms cubic-bezier(.2,.75,.25,1)`,
             } : current);
-            void commitEdit(activeId, value, true);
+            void commitEdit(targetId, value, true);
             if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
             transitionTimerRef.current = window.setTimeout(() => {
               setEntryHandoff(false);
