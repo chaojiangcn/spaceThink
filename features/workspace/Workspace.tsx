@@ -350,7 +350,12 @@ export default function App() {
           onSubmit={(e) => {
             e.preventDefault();
             const value = entryDraft.trim();
-            if (!value || !activeId) return;
+            if (!value) return;
+            if (!entryActive) {
+              void startResearch(value);
+              return;
+            }
+            if (!activeId) return;
             setEntryActive(false);
             setEntryInCanvas(false);
             setEntryStyle(null);
