@@ -231,7 +231,7 @@ export default function Canvas({
           return (
             <div
               key={c.id}
-              className="node-frame"
+              className={`node-frame${c.id === focusId ? ' focus-target' : ''}`}
               style={{ left: p.x, top: p.y, width: cardW, height: cardH }}
             >
               <NodeCard

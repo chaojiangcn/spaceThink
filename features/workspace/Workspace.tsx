@@ -190,7 +190,13 @@ export default function App() {
       const el = document.querySelector(`[data-composer-id="${id}"] .nc-input`);
       if (el) {
         const r = el.getBoundingClientRect();
-        if (r.width > 0) return r;
+        if (r.width > 0) {
+          // 等节点定位与尺寸连续两帧保持稳定，再锁定动画终点。
+          await new Promise<void>((res) => requestAnimationFrame(() => res()));
+          await new Promise<void>((res) => requestAnimationFrame(() => res()));
+          const stable = el.getBoundingClientRect();
+          if (Math.abs(stable.left - r.left) < 0.5 && Math.abs(stable.top - r.top) < 0.5) return stable;
+        }
       }
       await new Promise<void>((res) => requestAnimationFrame(() => res()));
     }
@@ -212,11 +218,16 @@ export default function App() {
       const dy = to.top - from.top;
       const sx = to.width / from.width;
       const sy = to.height / from.height;
-      const anim = ghost.animate([
-        { transform: 'translate3d(0,0,0) scale(1,1)', opacity: 1, borderRadius: '16px' },
-        { transform: 'translate3d(' + (dx * 0.42) + 'px,' + (dy * 0.34 - 12) + 'px,0) scale(' + (1 + (sx - 1) * 0.42) + ',' + (1 + (sy - 1) * 0.34) + ')', opacity: 1, borderRadius: '13px', offset: 0.42 },
-        { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')', opacity: 0.98, borderRadius: '10px' },
-      ], { duration: 620, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'forwards' });
+      ghost.style.transformOrigin = 'top left';
+      ghost.style.willChange = 'transform';
+      // 单段动画，没有中间关键帧速度切换；目标矩形在动画开始前已稳定。
+      const anim = ghost.animate(
+        [
+          { transform: 'translate3d(0,0,0) scale(1,1)' },
+          { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')' },
+        ],
+        { duration: 560, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' },
+      );
       anim.onfinish = () => { ghost.remove(); resolve(); };
       anim.oncancel = () => { ghost.remove(); resolve(); };
     });

@@ -143,7 +143,6 @@ export default function NodeCard({
                 <textarea
                   rows={1}
                   value={draft}
-                  autoFocus
                   placeholder="写下你要研究的问题，Enter 开始"
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => e.stopPropagation()}
