@@ -1473,3 +1473,29 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .shared-entry-composer { transition: none !important; }
 }
+
+
+/* Cross-fade the floating entry into the node's persistent conversation composer. */
+.shared-entry-composer.handoff {
+  pointer-events: none;
+  transition: opacity 170ms cubic-bezier(.2,.75,.25,1), transform 170ms cubic-bezier(.2,.75,.25,1);
+}
+.app.entry-handoff-active .shared-entry-composer {
+  opacity: 0;
+  transform: translate3d(0, 2px, 0);
+}
+.app.entry-handoff-active .node-frame.focus-target .nc-composer {
+  opacity: 1;
+  animation: handoffComposerIn 190ms cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes handoffComposerIn {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-entry-composer.handoff,
+  .app.entry-handoff-active .node-frame.focus-target .nc-composer {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -30,6 +30,7 @@ export default function App() {
   const [focusId, setFocusId] = useState<string | null>(null);
   const [entryDraft, setEntryDraft] = useState('');
   const [entryActive, setEntryActive] = useState(false);
+  const [entryHandoff, setEntryHandoff] = useState(false);
   const [entryInCanvas, setEntryInCanvas] = useState(false);
   const [entryStyle, setEntryStyle] = useState<CSSProperties | null>(null);
   const entryInputRef = useRef<HTMLInputElement | null>(null);
@@ -224,6 +225,7 @@ export default function App() {
       height: sourceRect.height,
     };
     setEntryDraft(text);
+    setEntryHandoff(false);
     setEntryActive(true);
     setEntryStyle({
       position: 'fixed',
@@ -328,6 +330,8 @@ export default function App() {
   };
 
   const cancelEdit = () => {
+    if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
+    setEntryHandoff(false);
     setEntryActive(false);
     setEntryInCanvas(false);
     setEntryStyle(null);
@@ -343,7 +347,7 @@ export default function App() {
   };
 
   return (
-    <div className={`app${entryActive ? ' entry-transition-active' : ''}`}>
+    <div className={`app${entryActive ? ' entry-transition-active' : ''}${entryHandoff ? ' entry-handoff-active' : ''}`}>
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
         <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭学习树侧栏">×</button>
         <div className="brand">
@@ -417,22 +421,30 @@ export default function App() {
 
       {entryStyle && (landingVisible || entryActive) && (
         <form
-          className={`landing-form shared-entry-composer${entryInCanvas ? " in-canvas" : ""}`}
+          className={`landing-form shared-entry-composer${entryInCanvas ? " in-canvas" : ""}${entryHandoff ? " handoff" : ""}`}
           style={entryStyle}
           onSubmit={(e) => {
             e.preventDefault();
             const value = entryDraft.trim();
             if (!value) return;
+            if (entryHandoff) return;
             if (!entryActive) {
               void startResearch(value);
               return;
             }
             if (!activeId) return;
-            setEntryActive(false);
-            setEntryInCanvas(false);
-            setEntryStyle(null);
-            setEntryDraft('');
-            commitEdit(activeId, value, true);
+
+            // 先让节点里的正式 composer 显现，再淡出浮层，避免同帧替换造成闪动。
+            setEntryHandoff(true);
+            void commitEdit(activeId, value, true);
+            if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
+            transitionTimerRef.current = window.setTimeout(() => {
+              setEntryHandoff(false);
+              setEntryActive(false);
+              setEntryInCanvas(false);
+              setEntryStyle(null);
+              setEntryDraft('');
+            }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 190);
           }}
         >
           <Input
@@ -443,7 +455,7 @@ export default function App() {
             placeholder="想研究什么？"
             maxLength={120}
           />
-          <Button className="landing-btn" type="submit" disabled={!entryDraft.trim()}>开始研究</Button>
+          <Button className="landing-btn" type="submit" disabled={entryHandoff || !entryDraft.trim()}>开始研究</Button>
         </form>
       )}
 
