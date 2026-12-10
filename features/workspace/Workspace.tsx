@@ -184,55 +184,7 @@ export default function App() {
     if (ask) await send(convId, text);
   };
 
-  /** 等节点真正挂到画布上、布局稳定后，拿到它的视口矩形 */
-  const waitNodeRect = async (id: string): Promise<DOMRect | null> => {
-    for (let i = 0; i < 40; i++) {
-      const el = document.querySelector(`[data-composer-id="${id}"] .nc-input`);
-      if (el) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0) {
-          // 等节点定位与尺寸连续两帧保持稳定，再锁定动画终点。
-          await new Promise<void>((res) => requestAnimationFrame(() => res()));
-          await new Promise<void>((res) => requestAnimationFrame(() => res()));
-          const stable = el.getBoundingClientRect();
-          if (Math.abs(stable.left - r.left) < 0.5 && Math.abs(stable.top - r.top) < 0.5) return stable;
-        }
-      }
-      await new Promise<void>((res) => requestAnimationFrame(() => res()));
-    }
-    return null;
-  };
-
-  /** 首页输入框缩成一条、沿弧线飞进新节点底部，最后落进它的输入框 */
-  const morphCard = (text: string, from: DOMRect, to: DOMRect) =>
-    new Promise<void>((resolve) => {
-      const ghost = document.createElement('div');
-      ghost.className = 'morph-card';
-      ghost.textContent = text;
-      ghost.style.left = from.left + 'px';
-      ghost.style.top = from.top + 'px';
-      ghost.style.width = from.width + 'px';
-      ghost.style.height = from.height + 'px';
-      document.body.appendChild(ghost);
-      const dx = to.left - from.left;
-      const dy = to.top - from.top;
-      const sx = to.width / from.width;
-      const sy = to.height / from.height;
-      ghost.style.transformOrigin = 'top left';
-      ghost.style.willChange = 'transform';
-      // 单段动画，没有中间关键帧速度切换；目标矩形在动画开始前已稳定。
-      const anim = ghost.animate(
-        [
-          { transform: 'translate3d(0,0,0) scale(1,1)' },
-          { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')' },
-        ],
-        { duration: 560, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' },
-      );
-      anim.onfinish = () => { ghost.remove(); resolve(); };
-      anim.oncancel = () => { ghost.remove(); resolve(); };
-    });
-
-  const startResearch = async (text: string, from: DOMRect) => {
+  const startResearch = async (text: string) => {
     setLandingLeaving(true);
     const id = uid();
     const conv: Conversation = {
@@ -254,15 +206,12 @@ export default function App() {
     setActiveId(id);
     setEditingId(id);
 
-    const to = await waitNodeRect(id);
-    if (to) await morphCard(text, from, to);
-
-    setFocusId(null);
+    // 让首页淡出与节点真实输入框显现同时发生，避免复制 DOM 后再缩放飞行。
     setSeed({ id, text });
     setLandingVisible(false);
     setLandingLeaving(false);
 
-    // 文字落进输入框，停一拍，再作为第一条消息发出去
+    // 输入框完成轻量显现后，再将内容作为第一条消息发送。
     sendTimer.current = window.setTimeout(() => {
       sendTimer.current = null;
       setEditingId(null);
@@ -372,7 +321,7 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
       />
 
-      {landingVisible && <Landing leaving={landingLeaving} onSubmit={startResearch} />}
+      {landingVisible && <Landing leaving={landingLeaving} onSubmit={(text) => startResearch(text)} />}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 interface Props {
   leaving: boolean;
-  onSubmit: (text: string, rect: DOMRect) => void;
+  onSubmit: (text: string) => void;
 }
 
 export default function Landing({ leaving, onSubmit }: Props) {
@@ -12,9 +12,7 @@ export default function Landing({ leaving, onSubmit }: Props) {
     e?.preventDefault();
     const t = text.trim();
     if (!t || leaving) return;
-    const el = document.getElementById('landing-input');
-    const rect = el?.getBoundingClientRect();
-    if (rect) onSubmit(t, rect);
+    onSubmit(t);
   };
 
   return (
