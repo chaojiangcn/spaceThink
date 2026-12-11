@@ -110,6 +110,13 @@ export default function NodeCard({
     return () => document.removeEventListener('mousedown', close);
   }, [menu]);
 
+  const firstUserMessage = messages.find((message) => message.role === 'user');
+  const isDivePrompt = conv.title.startsWith('请就下面这段内容展开深入讲解');
+  const inferredDiveTitle = isDivePrompt
+    ? firstUserMessage?.content.split('\n\n').slice(1).join(' ').replace(/\s+/g, ' ').trim()
+    : '';
+  const nodeTitle = (inferredDiveTitle || conv.title || DEFAULT_TITLE).slice(0, 48);
+
   const onMouseUp = () => {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed) {
@@ -165,7 +172,7 @@ export default function NodeCard({
       >
         <div className="nc-head">
           <span className="nc-meta">
-            {conv.depth === 0 ? '主干' : `第 ${conv.depth} 层枝`} · {messages.length} 条
+            {conv.depth === 0 ? '主体会话' : `分支探索 · 第 ${conv.depth} 层`} · {messages.length} 条消息
           </span>
           {streaming && <span className="nc-live">生成中</span>}
           {descendantCount > 0 && (
@@ -217,6 +224,17 @@ export default function NodeCard({
             >
               分支
             </button>
+          )}
+        </div>
+
+        <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
+          <div style={{ color: 'var(--text)', fontSize: 14, fontWeight: 650, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
+            {nodeTitle}
+          </div>
+          {conv.parentId && conv.branchMessageId && (
+            <div style={{ marginTop: 4, color: 'var(--muted)', fontSize: 11, lineHeight: 1.4 }}>
+              从上级会话中的具体消息继续探索
+            </div>
           )}
         </div>
 
