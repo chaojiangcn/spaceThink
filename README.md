@@ -110,7 +110,7 @@ pnpm dev
 ```text
 app/                         # Next.js App Router：页面、布局与全局样式
 features/
-  workspace/                 # 学习树工作区、画布与节点
+  workspace/                 # 知识探索工作区、画布与会话节点
   landing/                   # 首页主题输入
   settings/                  # 模型接口设置
 lib/                         # LLM 调用、分支上下文、Dexie IndexedDB 与领域类型
