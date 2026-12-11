@@ -1796,3 +1796,15 @@ button {
   .canvas-search-wrap { margin-right: auto; }
   .canvas-search { width: min(130px, 28vw); }
 }
+
+.canvas-search-status {
+  max-width: 190px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .canvas-search-status { display: none; }
+}
