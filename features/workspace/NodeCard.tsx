@@ -24,6 +24,7 @@ interface Props {
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
   onDelete: () => void;
+  onRename: (title: string) => void;
   collapsed: boolean;
   descendantCount: number;
   onToggleCollapse: () => void;
@@ -54,11 +55,14 @@ export default function NodeCard({
   onCommitEdit,
   onCancelEdit,
   onDelete,
+  onRename,
   collapsed,
   descendantCount,
   onToggleCollapse,
 }: Props) {
   const [draft, setDraft] = useState('');
+  const [renaming, setRenaming] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
   const [quote, setQuote] = useState('');
   const [menu, setMenu] = useState<MenuState | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -230,9 +234,43 @@ export default function NodeCard({
         </div>
 
         <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0, display: editing && messages.length === 0 ? 'none' : undefined }}>
-          <div style={{ color: 'var(--text)', fontSize: 14, fontWeight: 650, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
-            {nodeTitle}
-          </div>
+          {renaming ? (
+            <form
+              className="nc-title-form nodrag"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const nextTitle = titleDraft.replace(/\\s+/g, ' ').trim();
+                if (nextTitle && nextTitle !== nodeTitle) onRename(nextTitle);
+                setRenaming(false);
+              }}
+            >
+              <input
+                autoFocus
+                aria-label="探索主题名称"
+                value={titleDraft}
+                maxLength={48}
+                onChange={(event) => setTitleDraft(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Escape') setRenaming(false); }}
+                onBlur={() => setRenaming(false)}
+              />
+              <button type="submit" aria-label="保存主题名称">保存</button>
+            </form>
+          ) : (
+            <div className="nc-title-row">
+              <div className="nc-title-text">{nodeTitle}</div>
+              <button
+                type="button"
+                className="nc-title-edit nodrag"
+                aria-label="编辑探索主题名称"
+                title="编辑探索主题名称"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setTitleDraft(nodeTitle);
+                  setRenaming(true);
+                }}
+              >编辑</button>
+            </div>
+          )}
           {sourcePreview && (
             <div style={{ marginTop: 5, color: 'var(--muted)', fontSize: 11, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
               <span style={{ color: 'var(--accent)', fontWeight: 600 }}>来源</span>
