@@ -341,20 +341,23 @@ export default function Canvas({
     return hidden;
   }, [collapsedNodeIds, descendantsById]);
 
-  const toggleCollapse = useCallback((id: string) => {
-    setCollapsedNodeIds((current) => {
-      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
-      if (layoutRootId && layoutRootId === fitKey) {
-        void db.canvasLayouts.put({
-          rootId: layoutRootId,
-          nodeOffsets: nodeOffsetsRef.current,
-          collapsedNodeIds: next,
-          updatedAt: Date.now(),
-        }).catch((error) => console.error('Failed to save canvas collapse state:', error));
-      }
-      return next;
-    });
+  const persistCollapsedState = useCallback((next: string[]) => {
+    if (!layoutRootId || layoutRootId !== fitKey) return;
+    void db.canvasLayouts.put({
+      rootId: layoutRootId,
+      nodeOffsets: nodeOffsetsRef.current,
+      collapsedNodeIds: next,
+      updatedAt: Date.now(),
+    }).catch((error) => console.error('Failed to save canvas collapse state:', error));
   }, [layoutRootId, fitKey]);
+
+  const toggleCollapse = useCallback((id: string) => {
+    const next = collapsedNodeIds.includes(id)
+      ? collapsedNodeIds.filter((item) => item !== id)
+      : [...collapsedNodeIds, id];
+    setCollapsedNodeIds(next);
+    persistCollapsedState(next);
+  }, [collapsedNodeIds, persistCollapsedState]);
 
   const nodeData = useCallback((conv: Conversation): CanvasNodeData => ({
     conv,
@@ -528,7 +531,11 @@ export default function Canvas({
       ancestors.add(parentId);
       parentId = convs.find((item) => item.id === parentId)?.parentId ?? null;
     }
-    setCollapsedNodeIds((current) => current.filter((id) => !ancestors.has(id)));
+    const expanded = collapsedNodeIds.filter((id) => !ancestors.has(id));
+    if (expanded.length !== collapsedNodeIds.length) {
+      setCollapsedNodeIds(expanded);
+      persistCollapsedState(expanded);
+    }
     setSearchStatus(`已定位：${match.title}`);
     onSelect(match.id);
     setSelectedNodeIds([match.id]);
@@ -541,7 +548,7 @@ export default function Canvas({
         { zoom: 0.85, duration: 420 },
       );
     }
-  }, [searchQuery, convs, msgs, onSelect, pos, cardW, cardH]);
+  }, [searchQuery, convs, msgs, onSelect, pos, cardW, cardH, collapsedNodeIds, persistCollapsedState]);
 
   const onSelectionChange = useCallback(({ nodes: selected }: { nodes: CanvasNode[] }) => {
     setSelectedNodeIds(selected.map((node) => node.id));
