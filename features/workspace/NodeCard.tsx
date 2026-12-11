@@ -270,7 +270,7 @@ export default function NodeCard({
                   {messages.map((m) => (
                     <motion.div
                       key={m.id}
-                      className={`nc-msg ${m.role}`}
+                      className={`nc-msg ${m.role}${m.status === 'error' ? ' is-error' : ''}`}
                       data-msg-id={m.id}
                       initial={reduceMotion ? false : { opacity: 0, y: 7 }}
                       animate={{ opacity: 1, y: 0 }}
