@@ -111,7 +111,8 @@ export default function Canvas({
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
   const [isDraggingNode, setIsDraggingNode] = useState(false);
-  const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, sx: 0, sy: 0, ox: 0, oy: 0 });
+  const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
+  const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; ids: string[]; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, ids: [], sx: 0, sy: 0, ox: 0, oy: 0 });
 
   useEffect(() => {
     const el = ref.current;
@@ -313,9 +314,27 @@ export default function Canvas({
     if (nodeHeader && nodeId && !target.closest('button, input, textarea, a, [data-no-drag]')) {
       const point = pos.get(nodeId);
       if (!point) return;
+      if (e.shiftKey) {
+        // Shift + 点击标题栏可增减多选，不启动拖动。
+        setSelectedNodeIds((current) => current.includes(nodeId)
+          ? current.filter((id) => id !== nodeId)
+          : [...current, nodeId]);
+        e.preventDefault();
+        return;
+      }
+      const groupIds = selectedNodeIds.includes(nodeId) ? selectedNodeIds : [nodeId];
+      if (!selectedNodeIds.includes(nodeId)) setSelectedNodeIds([nodeId]);
       onSelect(nodeId);
       setIsDraggingNode(true);
-      drag.current = { mode: 'node', id: nodeId, sx: e.clientX, sy: e.clientY, ox: nodeOffsets[nodeId]?.x ?? 0, oy: nodeOffsets[nodeId]?.y ?? 0 };
+      drag.current = {
+        mode: 'node',
+        id: nodeId,
+        ids: groupIds,
+        sx: e.clientX,
+        sy: e.clientY,
+        ox: nodeOffsets[nodeId]?.x ?? 0,
+        oy: nodeOffsets[nodeId]?.y ?? 0,
+      };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
       return;
@@ -329,11 +348,14 @@ export default function Canvas({
     const current = drag.current;
     if (!current.mode) return;
     if (current.mode === 'node' && current.id) {
-      const id = current.id;
       const dx = (e.clientX - current.sx) / tf.k;
       const dy = (e.clientY - current.sy) / tf.k;
       setNodeOffsets((all) => {
-        const next = { ...all, [id]: { x: current.ox + dx, y: current.oy + dy } };
+        const next = { ...all };
+        for (const id of current.ids) {
+          const origin = all[id] ?? { x: 0, y: 0 };
+          next[id] = { x: origin.x + dx, y: origin.y + dy };
+        }
         nodeOffsetsRef.current = next;
         return next;
       });
@@ -353,6 +375,7 @@ export default function Canvas({
     }
     drag.current.mode = null;
     drag.current.id = null;
+    drag.current.ids = [];
     setIsDraggingNode(false);
   };
 
@@ -405,6 +428,7 @@ export default function Canvas({
     >
       <div className="canvas-hint">滚轮缩放 · 空白处拖拽平移 · 选中文字可「引用 / 深入了解」</div>
       <div className="canvas-tools">
+        {selectedNodeIds.length > 1 && <Button variant="outline" size="sm" onClick={() => setSelectedNodeIds([])}>清除多选 · {selectedNodeIds.length}</Button>}
         <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}>定位当前</Button>
         <Button variant="outline" size="sm" onClick={fit}>适应视图</Button>
       </div>
@@ -441,7 +465,7 @@ export default function Canvas({
                     opacity: { duration: 0.18, ease: 'easeOut' },
                     y: { duration: 0.18, ease: 'easeOut' },
                   }}
-              className={`node-frame${c.id === focusId ? ' focus-target' : ''}`}
+              className={`node-frame${c.id === focusId ? ' focus-target' : ''}${selectedNodeIds.includes(c.id) ? ' is-selected' : ''}`}
               style={{ left: p.x, top: p.y, width: cardW, height: c.id === activeId ? 'auto' : cardH }}
             >
               <NodeCard
