@@ -119,7 +119,7 @@ function renderBlocks(source: string, prefix = 'b'): React.ReactNode[] {
 
     const paragraph: string[] = [];
     while (i < lines.length && lines[i].trim() &&
-      !/^\s*(#{1,6}\s|>|[-+*]\s+|\d+[.)]\s+|(\`{3,}|~{3,})).test(lines[i]) &&
+      !/^\s*(#{1,6}\s|>|[-+*]\s+|\d+[.)]\s+|(\`{3,}|~{3,}))/.test(lines[i]) &&
       !/^\s*(---+|\*\*\*+|___+)\s*$/.test(lines[i]) &&
       !(i + 1 < lines.length && lines[i].includes('|') && isTableDivider(lines[i + 1]))) {
       paragraph.push(lines[i++]);
