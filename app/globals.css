@@ -351,8 +351,6 @@ button {
   position: absolute;
   inset: 0;
   background-color: var(--bg);
-  background-image: radial-gradient(var(--grid) 1px, transparent 1px);
-  background-size: 18px 18px;
   cursor: grab;
   overflow: hidden;
 }
@@ -387,32 +385,6 @@ button {
   background: var(--panel);
   color: var(--text);
   box-shadow: var(--shadow);
-}
-
-.canvas-world {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-}
-
-.canvas-edges {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.edge {
-  fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 1.5;
-}
-
-.edge.branch {
-  stroke: rgba(47, 107, 255, 0.4);
-  stroke-dasharray: 4 4;
 }
 
 .sl-node {
@@ -1682,28 +1654,6 @@ button {
 .modal { position: relative; z-index: 1; }
 
 
-/* 拖动时关闭布局缓动，节点与连接线保持指针级同步。 */
-.canvas.is-dragging-node,
-.canvas.is-dragging-node .nc-head { cursor: grabbing; }
-.canvas.is-dragging-node .node-frame,
-.canvas.is-dragging-node .sl-node { transition: none !important; }
-
-/* 画布多选：Shift 点击节点标题栏切换选择，拖动任一已选节点可整体移动。 */
-.node-frame.is-selected .sl-node {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-.node-frame.is-selected .nc-head {
-  background: var(--accent-soft);
-}
-
-
-/* 聚焦或适应视图时平滑移动镜头；节点拖动与空白画布平移仍保持即时响应。 */
-.canvas-world.is-camera-animating {
-  transition: transform 480ms cubic-bezier(.22, 1, .36, 1);
-  will-change: transform;
-}
-
 /* 节点内容在固定布局槽位内伸缩，避免切换激活会话时推动其他节点。 */
 .node-frame {
   overflow: visible;
@@ -1760,15 +1710,6 @@ button {
 .md-image-alt { color: var(--muted); font-style: italic; }
 .md-content del { opacity: .75; }
 
-
-/* 拖动时优先使用合成层，减少节点位置更新引起的布局与绘制开销。 */
-.canvas.is-dragging-node .node-frame {
-  will-change: left, top;
-  backface-visibility: hidden;
-}
-.canvas.is-dragging-node .canvas-edges {
-  will-change: contents;
-}
 
 
 /* React Flow canvas foundation */
