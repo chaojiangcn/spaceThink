@@ -68,7 +68,7 @@ interface CanvasNodeData {
   onBranch: () => void;
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
-  onDelete: (conv: Conversation) => void;
+  onDelete: () => void;
 }
 
 type CanvasNode = Node<CanvasNodeData, 'conversation'>;
