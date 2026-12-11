@@ -361,12 +361,35 @@ export default function Canvas({
     .map((c) => {
       const p = pos.get(c.parentId!)!;
       const q = pos.get(c.id)!;
-      const sameCol = Math.abs(p.x - q.x) < 1;
       const parentHeight = nodeHeights.get(c.parentId!) ?? cardH;
       const childHeight = nodeHeights.get(c.id) ?? cardH;
-      const d = sameCol
-        ? `M ${p.x + cardW / 2} ${p.y + parentHeight} C ${p.x + cardW / 2} ${p.y + parentHeight + 28}, ${q.x + cardW / 2} ${q.y - 28}, ${q.x + cardW / 2} ${q.y}`
-        : `M ${p.x + cardW} ${p.y + parentHeight / 2} C ${p.x + cardW + 40} ${p.y + parentHeight / 2}, ${q.x - 40} ${q.y + childHeight / 2}, ${q.x} ${q.y + childHeight / 2}`;
+      const parentCenterX = p.x + cardW / 2;
+      const childCenterX = q.x + cardW / 2;
+      const sameColumn = Math.abs(parentCenterX - childCenterX) < 1;
+
+      let d: string;
+      if (sameColumn && q.y >= p.y + parentHeight) {
+        // 主干连接：从父节点底部进入子节点顶部，保持路径在节点列内。
+        const sx = parentCenterX;
+        const sy = p.y + parentHeight;
+        const tx = childCenterX;
+        const ty = q.y;
+        const bend = Math.min(48, Math.max(24, (ty - sy) * 0.35));
+        d = `M ${sx} ${sy} C ${sx} ${sy + bend}, ${tx} ${ty - bend}, ${tx} ${ty}`;
+      } else {
+        // 分支连接：先从相对的节点侧边离开，再经两列之间的通道进入目标节点。
+        // 控制点始终落在节点间隙，避免旧式大弧线横穿其他节点内容。
+        const goesRight = childCenterX >= parentCenterX;
+        const sx = goesRight ? p.x + cardW : p.x;
+        const tx = goesRight ? q.x : q.x + cardW;
+        const sy = p.y + parentHeight / 2;
+        const ty = q.y + childHeight / 2;
+        const laneX = (sx + tx) / 2;
+        const bend = Math.max(32, Math.abs(tx - sx) * 0.42);
+        const c1x = goesRight ? Math.min(laneX, sx + bend) : Math.max(laneX, sx - bend);
+        const c2x = goesRight ? Math.max(laneX, tx - bend) : Math.min(laneX, tx + bend);
+        d = `M ${sx} ${sy} C ${c1x} ${sy}, ${c2x} ${ty}, ${tx} ${ty}`;
+      }
       return { id: c.id, d, branchPoint: Boolean(c.branchMessageId) };
     });
 
