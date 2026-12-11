@@ -111,21 +111,70 @@ const nodeTypes = { conversation: ConversationNode };
 function layoutTree(convs: Conversation[], cardW: number, cardH: number) {
   const pos = new Map<string, Pos>();
   const byParent = new Map<string | null, Conversation[]>();
+  const byId = new Map(convs.map((conv) => [conv.id, conv]));
+
   for (const conv of convs) {
     const siblings = byParent.get(conv.parentId) ?? [];
     siblings.push(conv);
     byParent.set(conv.parentId, siblings);
   }
-  for (const siblings of byParent.values()) siblings.sort((a, b) => a.createdAt - b.createdAt);
+  for (const siblings of byParent.values()) {
+    siblings.sort((a, b) => a.createdAt - b.createdAt);
+  }
 
-  const cursorY: number[] = [];
-  const visit = (node: Conversation, column: number) => {
-    const y = cursorY[column] ?? 0;
-    pos.set(node.id, { x: column * (cardW + GAP_X), y });
-    cursorY[column] = y + cardH + GAP_Y;
-    for (const child of byParent.get(node.id) ?? []) visit(child, column + 1);
+  // 先计算每棵子树占用的垂直空间，再把父节点放在所有子节点组的中心。
+  // 这样同一分支的后代会作为整体占位，不会被其他分支插入列间空隙。
+  const subtreeHeights = new Map<string, number>();
+  const measure = (node: Conversation): number => {
+    const children = byParent.get(node.id) ?? [];
+    if (!children.length) {
+      subtreeHeights.set(node.id, cardH);
+      return cardH;
+    }
+    const childrenHeight = children.reduce((total, child) => total + measure(child), 0)
+      + GAP_Y * (children.length - 1);
+    const height = Math.max(cardH, childrenHeight);
+    subtreeHeights.set(node.id, height);
+    return height;
   };
-  for (const root of byParent.get(null) ?? []) visit(root, 0);
+
+  const place = (node: Conversation, depth: number, top: number) => {
+    const subtreeHeight = subtreeHeights.get(node.id) ?? cardH;
+    pos.set(node.id, {
+      x: depth * (cardW + GAP_X),
+      y: top + (subtreeHeight - cardH) / 2,
+    });
+
+    const children = byParent.get(node.id) ?? [];
+    const childrenHeight = children.reduce(
+      (total, child) => total + (subtreeHeights.get(child.id) ?? cardH),
+      0,
+    ) + GAP_Y * Math.max(0, children.length - 1);
+    let childTop = top + (subtreeHeight - childrenHeight) / 2;
+    for (const child of children) {
+      place(child, depth + 1, childTop);
+      childTop += (subtreeHeights.get(child.id) ?? cardH) + GAP_Y;
+    }
+  };
+
+  let rootTop = 0;
+  for (const root of byParent.get(null) ?? []) {
+    const height = measure(root);
+    place(root, 0, rootTop);
+    rootTop += height + GAP_Y;
+  }
+
+  // 兼容历史数据中缺少父节点的孤立节点，避免节点从画布中消失。
+  for (const conv of convs) {
+    if (pos.has(conv.id)) continue;
+    const parent = conv.parentId ? byId.get(conv.parentId) : undefined;
+    const parentPos = parent ? pos.get(parent.id) : undefined;
+    pos.set(conv.id, {
+      x: parentPos ? parentPos.x + cardW + GAP_X : 0,
+      y: rootTop,
+    });
+    rootTop += cardH + GAP_Y;
+  }
   return pos;
 }
 
@@ -386,7 +435,22 @@ export default function Canvas({
   const locateNode = useCallback(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
     if (!query) return;
-    const match = convs.find((conv) => conv.title.toLocaleLowerCase().includes(query));
+    const ranked = convs
+      .map((conv) => {
+        const title = conv.title.toLocaleLowerCase();
+        const content = (msgs[conv.id] ?? [])
+          .map((message) => message.content.toLocaleLowerCase())
+          .join('\\n');
+        const score = title === query ? 0
+          : title.startsWith(query) ? 1
+          : title.includes(query) ? 2
+          : content.includes(query) ? 3
+          : Number.POSITIVE_INFINITY;
+        return { conv, score };
+      })
+      .filter((item) => Number.isFinite(item.score))
+      .sort((a, b) => a.score - b.score || b.conv.updatedAt - a.conv.updatedAt);
+    const match = ranked[0]?.conv;
     if (!match) return;
     onSelect(match.id);
     setSelectedNodeIds([match.id]);
@@ -399,7 +463,7 @@ export default function Canvas({
         { zoom: 0.85, duration: 420 },
       );
     }
-  }, [searchQuery, convs, onSelect, pos, cardW, cardH]);
+  }, [searchQuery, convs, msgs, onSelect, pos, cardW, cardH]);
 
   const onSelectionChange = useCallback(({ nodes: selected }: { nodes: CanvasNode[] }) => {
     setSelectedNodeIds(selected.map((node) => node.id));
