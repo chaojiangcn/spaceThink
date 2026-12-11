@@ -5,7 +5,9 @@ import {
   applyNodeChanges,
   Background,
   BackgroundVariant,
+  Controls,
   Handle,
+  MiniMap,
   Position,
   ReactFlow,
   SelectionMode,
@@ -427,6 +429,8 @@ export default function Canvas({
         className="canvas-flow"
       >
         <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--grid)" />
+        <MiniMap pannable zoomable nodeColor="var(--st-color-accent)" maskColor="rgba(248, 248, 248, 0.72)" />
+        <Controls showInteractive={false} />
       </ReactFlow>
     </div>
   );
