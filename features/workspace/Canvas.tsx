@@ -372,7 +372,7 @@ export default function Canvas({
     editing: conv.id === editingId,
     focusMessageId: focusMessage?.convId === conv.id ? focusMessage.msgId : null,
     sourcePreview: conv.parentId && conv.branchMessageId
-      ? msgs[conv.parentId]?.find((message) => message.id === conv.branchMessageId)?.content?.replace(/\\s+/g, ' ').trim().slice(0, 160)
+      ? msgs[conv.parentId]?.find((message) => message.id === conv.branchMessageId)?.content?.replace(/\s+/g, ' ').trim().slice(0, 160)
       : undefined,
     pending: conv.id === editingId && !(seed && seed.id === conv.id),
     seed: seed?.id === conv.id ? seed.text : undefined,
