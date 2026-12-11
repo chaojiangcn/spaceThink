@@ -106,7 +106,8 @@ export default function Canvas({
   const reportNodeHeight = useCallback((id: string, height: number) => {
     setMeasuredHeights((current) => current[id] === height ? current : { ...current, [id]: height });
   }, []);
-  const drag = useRef({ active: false, sx: 0, sy: 0, ox: 0, oy: 0 });
+  const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
+  const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, sx: 0, sy: 0, ox: 0, oy: 0 });
 
   useEffect(() => {
     const el = ref.current;
@@ -126,10 +127,18 @@ export default function Canvas({
   }, []);
   const cardW = cardSize.width;
   const cardH = cardSize.height;
-  const { pos, width, height, nodeHeights } = useMemo(
+  const { pos: basePos, width, height, nodeHeights } = useMemo(
     () => layoutTree(convs, cardW, cardH, activeId, editingId, measuredHeights),
     [convs, cardW, cardH, activeId, editingId, measuredHeights],
   );
+  const pos = useMemo(() => {
+    const next = new Map<string, Pos>();
+    for (const [id, point] of basePos) {
+      const offset = nodeOffsets[id];
+      next.set(id, offset ? { x: point.x + offset.x, y: point.y + offset.y } : point);
+    }
+    return next;
+  }, [basePos, nodeOffsets]);
 
   const fit = () => {
     const el = ref.current;
@@ -195,25 +204,41 @@ export default function Canvas({
   }, []);
 
   const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
     const target = e.target as HTMLElement;
-    // Interactive controls should keep their own pointer behavior; all other
-    // empty canvas surfaces remain available for panning.
-    if (e.button !== 0 || target.closest('.sl-node, button, input, textarea, a, [data-no-pan]')) return;
-    drag.current = { active: true, sx: e.clientX, sy: e.clientY, ox: tf.x, oy: tf.y };
+    const nodeHeader = target.closest<HTMLElement>('.nc-head');
+    const nodeFrame = nodeHeader?.closest<HTMLElement>('.node-frame');
+    const nodeId = nodeFrame?.querySelector<HTMLElement>('[data-node-id]')?.dataset.nodeId;
+    if (nodeHeader && nodeId && !target.closest('button, input, textarea, a, [data-no-drag]')) {
+      const point = pos.get(nodeId);
+      if (!point) return;
+      onSelect(nodeId);
+      drag.current = { mode: 'node', id: nodeId, sx: e.clientX, sy: e.clientY, ox: nodeOffsets[nodeId]?.x ?? 0, oy: nodeOffsets[nodeId]?.y ?? 0 };
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
+    if (target.closest('.sl-node, button, input, textarea, a, [data-no-pan]')) return;
+    drag.current = { mode: 'pan', id: null, sx: e.clientX, sy: e.clientY, ox: tf.x, oy: tf.y };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
-    if (!drag.current.active) return;
-    setTf((t) => ({
-      ...t,
-      x: drag.current.ox + (e.clientX - drag.current.sx),
-      y: drag.current.oy + (e.clientY - drag.current.sy),
-    }));
+    const current = drag.current;
+    if (!current.mode) return;
+    if (current.mode === 'node' && current.id) {
+      const id = current.id;
+      const dx = (e.clientX - current.sx) / tf.k;
+      const dy = (e.clientY - current.sy) / tf.k;
+      setNodeOffsets((all) => ({ ...all, [id]: { x: current.ox + dx, y: current.oy + dy } }));
+      return;
+    }
+    setTf((t) => ({ ...t, x: current.ox + (e.clientX - current.sx), y: current.oy + (e.clientY - current.sy) }));
   };
 
   const endDrag = () => {
-    drag.current.active = false;
+    drag.current.mode = null;
+    drag.current.id = null;
   };
 
   const edges = convs
