@@ -112,6 +112,8 @@ export default function Canvas({
   const cameraAnimationTimer = useRef<number | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
   const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; ids: string[]; origins: Record<string, Pos>; sx: number; sy: number; ox: number; oy: number; scale: number }>({ mode: null, id: null, ids: [], origins: {}, sx: 0, sy: 0, ox: 0, oy: 0, scale: 1 });
+  const dragFrame = useRef<number | null>(null);
+  const pendingOffsets = useRef<Record<string, Pos> | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -387,15 +389,24 @@ export default function Canvas({
     if (current.mode === 'node' && current.id) {
       const dx = (e.clientX - current.sx) / current.scale;
       const dy = (e.clientY - current.sy) / current.scale;
-      setNodeOffsets((all) => {
-        const next = { ...all };
-        for (const id of current.ids) {
-          const origin = current.origins[id] ?? { x: 0, y: 0 };
-          next[id] = { x: origin.x + dx, y: origin.y + dy };
-        }
-        nodeOffsetsRef.current = next;
-        return next;
-      });
+      const next = { ...nodeOffsetsRef.current };
+      for (const id of current.ids) {
+        const origin = current.origins[id] ?? { x: 0, y: 0 };
+        next[id] = { x: origin.x + dx, y: origin.y + dy };
+      }
+      // Pointer events can arrive faster than the display refresh rate. Keep only
+      // the latest position and commit once per animation frame.
+      pendingOffsets.current = next;
+      if (dragFrame.current === null) {
+        dragFrame.current = window.requestAnimationFrame(() => {
+          dragFrame.current = null;
+          const pending = pendingOffsets.current;
+          if (!pending) return;
+          nodeOffsetsRef.current = pending;
+          setNodeOffsets(pending);
+          pendingOffsets.current = null;
+        });
+      }
       return;
     }
     setTf((t) => ({ ...t, x: current.ox + (e.clientX - current.sx), y: current.oy + (e.clientY - current.sy) }));
@@ -403,6 +414,15 @@ export default function Canvas({
 
   const endDrag = () => {
     const current = drag.current;
+    if (dragFrame.current !== null) {
+      window.cancelAnimationFrame(dragFrame.current);
+      dragFrame.current = null;
+    }
+    if (pendingOffsets.current) {
+      nodeOffsetsRef.current = pendingOffsets.current;
+      setNodeOffsets(pendingOffsets.current);
+      pendingOffsets.current = null;
+    }
     if (current.mode === 'node' && layoutRootId && layoutRootId === fitKey) {
       void db.canvasLayouts.put({
         rootId: layoutRootId,
@@ -476,14 +496,16 @@ export default function Canvas({
         style={{ transform: `translate(${tf.x}px, ${tf.y}px) scale(${tf.k})`, width: worldWidth, height: worldHeight }}
       >
         <svg className="canvas-edges" width={worldWidth} height={worldHeight}>
-          {edges.map((e) => (
+          {edges.map((e) => isDraggingNode ? (
+            <path key={e.id} d={e.d} className={e.branchPoint ? 'edge branch' : 'edge'} />
+          ) : (
             <motion.path
-            key={e.id}
-            d={e.d}
-            animate={{ d: e.d }}
-            transition={reduceMotion || isDraggingNode ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className={e.branchPoint ? 'edge branch' : 'edge'}
-          />
+              key={e.id}
+              d={e.d}
+              animate={{ d: e.d }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className={e.branchPoint ? 'edge branch' : 'edge'}
+            />
           ))}
         </svg>
 
