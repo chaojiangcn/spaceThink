@@ -533,7 +533,7 @@ export default function Canvas({
   }, [activeId, nodes, cardW, cardH]);
 
   useEffect(() => {
-    if (!fitKey || !convs.length || layoutRootId !== fitKey || fitRootRef.current === fitKey) return;
+    if (!fitKey || !convs.length || !nodes.length || layoutRootId !== fitKey || fitRootRef.current === fitKey) return;
     if (savedViewport?.rootId === fitKey) {
       const frame = window.requestAnimationFrame(() => {
         fitRootRef.current = fitKey;
