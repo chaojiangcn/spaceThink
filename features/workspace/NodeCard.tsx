@@ -15,6 +15,7 @@ interface Props {
   pending?: boolean;
   seed?: string;
   focusMessageId?: string | null;
+  sourcePreview?: string;
   onSelect: () => void;
   onReturnToParent: () => void;
   onSend: (text: string) => void;
@@ -44,6 +45,7 @@ export default function NodeCard({
   pending,
   seed,
   focusMessageId,
+  sourcePreview,
   onSelect,
   onReturnToParent,
   onSend,
@@ -231,9 +233,10 @@ export default function NodeCard({
           <div style={{ color: 'var(--text)', fontSize: 14, fontWeight: 650, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
             {nodeTitle}
           </div>
-          {conv.parentId && conv.branchMessageId && (
-            <div style={{ marginTop: 4, color: 'var(--muted)', fontSize: 11, lineHeight: 1.4 }}>
-              从上级会话中的具体消息继续探索
+          {sourcePreview && (
+            <div style={{ marginTop: 5, color: 'var(--muted)', fontSize: 11, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+              <span style={{ color: 'var(--accent)', fontWeight: 600 }}>来源</span>
+              {' · '}{sourcePreview}
             </div>
           )}
         </div>
