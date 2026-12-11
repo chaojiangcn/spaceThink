@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
 import Canvas from '@/features/workspace/Canvas';
 import { Button } from '@/components/ui/button';
 import Landing from '@/features/landing/Landing';
@@ -459,21 +460,21 @@ export default function App() {
   return (
     <div className={`app${sidebarCollapsed ? ' sidebar-collapsed' : ''}${entryActive ? ' entry-transition-active' : ''}${entryHandoff ? ' entry-handoff-active' : ''}`}>
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
-        <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭探索空间侧栏">×</button>
+        <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭探索空间侧栏"><X size={18} strokeWidth={1.8} /></button>
         <div className="brand">
           <span className="logo" />
           <div className="brand-copy">
             <strong>spaceThink</strong>
             <small>让知识探索自然展开</small>
           </div>
-          <button className="sidebar-collapse-btn" onClick={toggleSidebarCollapsed} title="收起侧边栏" aria-label="收起侧边栏">‹</button>
+          <button className="sidebar-collapse-btn" onClick={toggleSidebarCollapsed} title="收起侧边栏" aria-label="收起侧边栏"><PanelLeftClose size={17} strokeWidth={1.8} /></button>
         </div>
 
         <div className="side-section">
           <div className="side-head">
             <span>探索空间</span>
             <button className="icon-btn" onClick={openLanding} title="新建探索主题">
-              ＋
+              <Plus size={16} strokeWidth={1.9} />
             </button>
           </div>
           <div className="root-list">
@@ -495,21 +496,21 @@ export default function App() {
                 <span className="root-sub">{new Date(r.createdAt).toLocaleDateString('zh-CN')}</span>
               </button>
             ))}
-            {!roots.length && <p className="side-empty">还没有探索主题，点击右上角 ＋ 开始。</p>}
+            {!roots.length && <p className="side-empty">还没有探索主题，点击右上角加号开始。</p>}
           </div>
         </div>
 
         <div className="side-foot">
           <button className="ghost-btn" onClick={() => setSettingsOpen(true)} title="模型接口">
-            <span className="settings-icon" aria-hidden="true">⚙</span><span className="settings-label">模型接口</span>
+            <span className="settings-icon" aria-hidden="true"><Settings2 size={17} strokeWidth={1.8} /></span><span className="settings-label">模型接口</span>
           </button>
           <p className="side-note">数据只存在这台设备的浏览器里</p>
         </div>
       </aside>
 
       <main className="main" ref={mainRef}>
-        <button className="desktop-sidebar-expand" onClick={toggleSidebarCollapsed} title="展开侧边栏" aria-label="展开侧边栏">›</button>
-        <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="打开探索空间">☰</button>
+        <button className="desktop-sidebar-expand" onClick={toggleSidebarCollapsed} title="展开侧边栏" aria-label="展开侧边栏"><PanelLeftOpen size={17} strokeWidth={1.8} /></button>
+        <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="打开探索空间"><Menu size={19} strokeWidth={1.8} /></button>
         {sidebarOpen && <button className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="关闭侧栏" />}
         <Canvas
           convs={convs}
