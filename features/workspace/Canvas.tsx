@@ -157,14 +157,64 @@ export default function Canvas({
     () => layoutTree(convs, cardW, cardH, activeId, editingId, measuredHeights),
     [convs, cardW, cardH, activeId, editingId, measuredHeights],
   );
+
+  // 用户手动摆放的节点视为固定障碍；新节点自动寻找同列的空闲位置。
+  // 只调整自动布局节点的纵向位置，不改变父子关系和列级分支结构。
   const pos = useMemo(() => {
     const next = new Map<string, Pos>();
-    for (const [id, point] of basePos) {
+    const occupied: Array<{ id: string; x: number; y: number; width: number; height: number }> = [];
+    const ordered = [...basePos.entries()].sort((a, b) => {
+      const dy = a[1].y - b[1].y;
+      return Math.abs(dy) > 1 ? dy : a[1].x - b[1].x;
+    });
+
+    // 先登记手动移动的节点，确保自动布局不会覆盖用户已经整理好的位置。
+    for (const [id, point] of ordered) {
       const offset = nodeOffsets[id];
-      next.set(id, offset ? { x: point.x + offset.x, y: point.y + offset.y } : point);
+      if (!offset) continue;
+      const fixed = { x: point.x + offset.x, y: point.y + offset.y };
+      next.set(id, fixed);
+      occupied.push({
+        id,
+        x: fixed.x,
+        y: fixed.y,
+        width: cardW,
+        height: nodeHeights.get(id) ?? cardH,
+      });
+    }
+
+    for (const [id, point] of ordered) {
+      if (nodeOffsets[id]) continue;
+      const nodeHeight = nodeHeights.get(id) ?? cardH;
+      let candidate = { x: point.x, y: point.y };
+      let attempts = 0;
+      while (attempts++ < 1000) {
+        const collisions = occupied.filter((other) =>
+          candidate.x < other.x + other.width &&
+          candidate.x + cardW > other.x &&
+          candidate.y < other.y + other.height &&
+          candidate.y + nodeHeight > other.y
+        );
+        if (!collisions.length) break;
+        candidate = {
+          x: candidate.x,
+          y: Math.max(...collisions.map((item) => item.y + item.height)) + GAP_Y,
+        };
+      }
+      next.set(id, candidate);
+      occupied.push({
+        id,
+        x: candidate.x,
+        y: candidate.y,
+        width: cardW,
+        height: nodeHeight,
+      });
     }
     return next;
-  }, [basePos, nodeOffsets]);
+  }, [basePos, nodeOffsets, nodeHeights, cardW, cardH]);
+
+  const worldWidth = Math.max(width, ...[...pos.entries()].map(([id, point]) => point.x + cardW));
+  const worldHeight = Math.max(height, ...[...pos.entries()].map(([id, point]) => point.y + (nodeHeights.get(id) ?? cardH)));
 
   const fit = () => {
     const el = ref.current;
@@ -338,9 +388,9 @@ export default function Canvas({
 
       <div
         className="canvas-world"
-        style={{ transform: `translate(${tf.x}px, ${tf.y}px) scale(${tf.k})`, width, height }}
+        style={{ transform: `translate(${tf.x}px, ${tf.y}px) scale(${tf.k})`, width: worldWidth, height: worldHeight }}
       >
-        <svg className="canvas-edges" width={width} height={height}>
+        <svg className="canvas-edges" width={worldWidth} height={worldHeight}>
           {edges.map((e) => (
             <motion.path
             key={e.id}
