@@ -204,7 +204,7 @@ export default function Canvas({
 
   // 切换学习树：等这棵树的数据真正加载进来，再适应视图
   useEffect(() => {
-    if (!fitKey || !convs.length) return;
+    if (!fitKey || !convs.length || layoutRootId !== fitKey) return;
     if (convs.some((c) => c.rootId !== fitKey)) return;
     if (fitRootRef.current === fitKey) return;
     if (focusId === fitKey) {
@@ -213,7 +213,7 @@ export default function Canvas({
     }
     fit();
     fitRootRef.current = fitKey;
-  }, [fitKey, convs, focusId]);
+  }, [fitKey, convs, focusId, layoutRootId, pos, nodeHeights]);
 
   // 新建的会话落位：把它摆到画布正中间，输入框的飞行终点就在屏幕中央
   useLayoutEffect(() => {
@@ -322,7 +322,6 @@ export default function Canvas({
 
   return (
     <div
-      className="canvas"
       ref={ref}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
