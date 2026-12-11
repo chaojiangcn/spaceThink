@@ -195,7 +195,10 @@ export default function Canvas({
   }, []);
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('.sl-node')) return;
+    const target = e.target as HTMLElement;
+    // Interactive controls should keep their own pointer behavior; all other
+    // empty canvas surfaces remain available for panning.
+    if (e.button !== 0 || target.closest('.sl-node, button, input, textarea, a, [data-no-pan]')) return;
     drag.current = { active: true, sx: e.clientX, sy: e.clientY, ox: tf.x, oy: tf.y };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
