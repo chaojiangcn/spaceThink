@@ -41,7 +41,6 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
  */
 function layoutTree(
   convs: Conversation[], cardW: number, cardH: number,
-  activeId: string | null, editingId: string | null, measuredHeights: Record<string, number>,
 ): { pos: Map<string, Pos>; width: number; height: number; nodeHeights: Map<string, number> } {
   const pos = new Map<string, Pos>();
   const byParent = new Map<string | null, Conversation[]>();
@@ -54,13 +53,10 @@ function layoutTree(
 
   const cursorY: number[] = [];
   const nodeHeights = new Map<string, number>();
-  const heightOf = (id: string) => id === activeId
-    ? (id === editingId ? 190 : measuredHeights[id] ?? 240)
-    : cardH;
-
+  // 每个节点使用固定布局槽位。激活会话只改变卡片内部内容，不推动整棵树重新排位。
   const visit = (node: Conversation, col: number) => {
     const y = cursorY[col] ?? 0;
-    const nodeHeight = heightOf(node.id);
+    const nodeHeight = cardH;
     nodeHeights.set(node.id, nodeHeight);
     pos.set(node.id, { x: col * (cardW + GAP_X), y });
     cursorY[col] = y + nodeHeight + GAP_Y;
@@ -111,6 +107,8 @@ export default function Canvas({
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
   const [isDraggingNode, setIsDraggingNode] = useState(false);
+  const [isCameraAnimating, setIsCameraAnimating] = useState(false);
+  const cameraAnimationTimer = useRef<number | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
   const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; ids: string[]; origins: Record<string, Pos>; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, ids: [], origins: {}, sx: 0, sy: 0, ox: 0, oy: 0 });
 
@@ -156,8 +154,8 @@ export default function Canvas({
   const cardW = cardSize.width;
   const cardH = cardSize.height;
   const { pos: basePos, width, height, nodeHeights } = useMemo(
-    () => layoutTree(convs, cardW, cardH, activeId, editingId, measuredHeights),
-    [convs, cardW, cardH, activeId, editingId, measuredHeights],
+    () => layoutTree(convs, cardW, cardH),
+    [convs, cardW, cardH],
   );
 
   // 用户手动摆放的节点视为固定障碍；新节点自动寻找同列的空闲位置。
@@ -218,7 +216,30 @@ export default function Canvas({
   const worldWidth = Math.max(width, ...[...pos.entries()].map(([id, point]) => point.x + cardW));
   const worldHeight = Math.max(height, ...[...pos.entries()].map(([id, point]) => point.y + (nodeHeights.get(id) ?? cardH)));
 
-  const fit = () => {
+  const updateCamera = (next: { x: number; y: number; k: number }, animated = false) => {
+    if (!animated || reduceMotion) {
+      setIsCameraAnimating(false);
+      if (cameraAnimationTimer.current !== null) {
+        window.clearTimeout(cameraAnimationTimer.current);
+        cameraAnimationTimer.current = null;
+      }
+      setTf(next);
+      return;
+    }
+    if (cameraAnimationTimer.current !== null) window.clearTimeout(cameraAnimationTimer.current);
+    setIsCameraAnimating(true);
+    setTf(next);
+    cameraAnimationTimer.current = window.setTimeout(() => {
+      setIsCameraAnimating(false);
+      cameraAnimationTimer.current = null;
+    }, 520);
+  };
+
+  useEffect(() => () => {
+    if (cameraAnimationTimer.current !== null) window.clearTimeout(cameraAnimationTimer.current);
+  }, []);
+
+  const fit = (animated = false) => {
     const el = ref.current;
     if (!el || !pos.size) return;
     const rect = el.getBoundingClientRect();
@@ -231,11 +252,11 @@ export default function Canvas({
     const boundsH = Math.max(cardH, maxY - minY);
     const padding = 96;
     const k = clamp(Math.min((rect.width - padding * 2) / boundsW, (rect.height - padding * 2) / boundsH), 0.2, 1);
-    setTf({
+    updateCamera({
       x: (rect.width - boundsW * k) / 2 - minX * k,
       y: (rect.height - boundsH * k) / 2 - minY * k,
       k,
-    });
+    }, animated);
   };
 
   const centerActive = () => {
@@ -244,11 +265,11 @@ export default function Canvas({
     if (!el || !point) return;
     const rect = el.getBoundingClientRect();
     const nodeHeight = nodeHeights.get(activeId!) ?? cardH;
-    setTf((current) => ({
-      ...current,
-      x: rect.width / 2 - (point.x + cardW / 2) * current.k,
-      y: rect.height / 2 - (point.y + nodeHeight / 2) * current.k,
-    }));
+    updateCamera({
+      ...tf,
+      x: rect.width / 2 - (point.x + cardW / 2) * tf.k,
+      y: rect.height / 2 - (point.y + nodeHeight / 2) * tf.k,
+    }, true);
   };
 
   const fitRootRef = useRef<string | null>(null);
@@ -294,6 +315,7 @@ export default function Canvas({
     const onWheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement)?.closest('.sl-node')) return;
       e.preventDefault();
+      setIsCameraAnimating(false);
       const rect = el.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
@@ -308,6 +330,7 @@ export default function Canvas({
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
+    setIsCameraAnimating(false);
     const target = e.target as HTMLElement;
     const nodeHeader = target.closest<HTMLElement>('.nc-head');
     const nodeFrame = nodeHeader?.closest<HTMLElement>('.node-frame');
@@ -433,11 +456,11 @@ export default function Canvas({
       <div className="canvas-tools">
         {selectedNodeIds.length > 1 && <Button variant="outline" size="sm" onClick={() => setSelectedNodeIds([])}>清除多选 · {selectedNodeIds.length}</Button>}
         <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}>定位当前</Button>
-        <Button variant="outline" size="sm" onClick={fit}>适应视图</Button>
+        <Button variant="outline" size="sm" onClick={() => fit(true)}>适应视图</Button>
       </div>
 
       <div
-        className="canvas-world"
+        className={`canvas-world${isCameraAnimating ? ' is-camera-animating' : ''}`}
         style={{ transform: `translate(${tf.x}px, ${tf.y}px) scale(${tf.k})`, width: worldWidth, height: worldHeight }}
       >
         <svg className="canvas-edges" width={worldWidth} height={worldHeight}>
@@ -469,7 +492,7 @@ export default function Canvas({
                     y: { duration: 0.18, ease: 'easeOut' },
                   }}
               className={`node-frame${c.id === focusId ? ' focus-target' : ''}${selectedNodeIds.includes(c.id) ? ' is-selected' : ''}`}
-              style={{ left: p.x, top: p.y, width: cardW, height: c.id === activeId ? 'auto' : cardH }}
+              style={{ left: p.x, top: p.y, width: cardW, height: cardH }}
             >
               <NodeCard
                 conv={c}
