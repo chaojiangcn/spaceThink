@@ -276,7 +276,7 @@ export default function Canvas({
         return [{
           id: conv.id,
           type: 'conversation' as const,
-          position: existing?.position ?? point ?? { x: 0, y: 0 },
+          position: nodeOffsets[conv.id] && existing ? existing.position : point ?? existing?.position ?? { x: 0, y: 0 },
           width: cardW,
           height: cardH,
           dragHandle: '.nc-head',
@@ -285,7 +285,7 @@ export default function Canvas({
         }];
       });
     });
-  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, selectedNodeIds]);
+  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, selectedNodeIds, nodeOffsets]);
 
   const edges = useMemo<Edge[]>(() => convs
     .filter((conv) => conv.parentId && pos.has(conv.id) && pos.has(conv.parentId))
