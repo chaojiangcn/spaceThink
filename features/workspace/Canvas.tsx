@@ -206,6 +206,7 @@ export default function Canvas({
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchStatus, setSearchStatus] = useState('');
   const fitRootRef = useRef<string | null>(null);
   const centeredRef = useRef<string | null>(null);
 
@@ -434,7 +435,10 @@ export default function Canvas({
 
   const locateNode = useCallback(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
-    if (!query) return;
+    if (!query) {
+      setSearchStatus('请输入要查找的内容');
+      return;
+    }
     const ranked = convs
       .map((conv) => {
         const title = conv.title.toLocaleLowerCase();
@@ -451,7 +455,11 @@ export default function Canvas({
       .filter((item) => Number.isFinite(item.score))
       .sort((a, b) => a.score - b.score || b.conv.updatedAt - a.conv.updatedAt);
     const match = ranked[0]?.conv;
-    if (!match) return;
+    if (!match) {
+      setSearchStatus('没有找到匹配的节点或对话内容');
+      return;
+    }
+    setSearchStatus(`已定位：${match.title}`);
     onSelect(match.id);
     setSelectedNodeIds([match.id]);
     setNodes((current) => current.map((node) => ({ ...node, selected: node.id === match.id })));
@@ -478,14 +486,15 @@ export default function Canvas({
             className="canvas-search"
             type="search"
             value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
+            onChange={(event) => { setSearchQuery(event.target.value); setSearchStatus(''); }}
             onKeyDown={(event) => { if (event.key === 'Enter') locateNode(); }}
-            placeholder="搜索节点标题"
-            aria-label="搜索节点标题"
+            placeholder="搜索节点或对话内容"
+            aria-label="搜索节点或对话内容"
           />
           <Button variant="outline" size="sm" onClick={locateNode} disabled={!searchQuery.trim()}>
             定位
           </Button>
+          {searchStatus && <span className="canvas-search-status" role="status">{searchStatus}</span>}
         </div>
         {selectedNodeIds.length > 1 && (
           <Button variant="outline" size="sm" onClick={() => {
