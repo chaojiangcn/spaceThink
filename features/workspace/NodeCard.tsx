@@ -22,6 +22,7 @@ interface Props {
   onBranch: () => void;
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
+  onDelete: () => void;
   onHeightChange: (id: string, height: number) => void;
 }
 
@@ -48,6 +49,7 @@ export default function NodeCard({
   onBranch,
   onCommitEdit,
   onCancelEdit,
+  onDelete,
   onHeightChange,
 }: Props) {
   const [draft, setDraft] = useState('');
@@ -204,6 +206,18 @@ export default function NodeCard({
               title="返回上一级，并定位到发起这条分支的位置"
             >
               返回上级 ↩
+            </button>
+          )}
+          {active && conv.parentId && (
+            <button
+              className="nc-branch nodrag nc-delete"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete();
+              }}
+              title="删除此分支及其所有下级节点"
+            >
+              删除分支
             </button>
           )}
           {!streaming && active && messages.length > 0 && (
