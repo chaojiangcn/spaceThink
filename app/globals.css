@@ -1758,3 +1758,13 @@ button {
 .md-content tr:last-child td { border-bottom: 0; }
 .md-image-alt { color: var(--muted); font-style: italic; }
 .md-content del { opacity: .75; }
+
+
+/* 拖动时优先使用合成层，减少节点位置更新引起的布局与绘制开销。 */
+.canvas.is-dragging-node .node-frame {
+  will-change: left, top;
+  backface-visibility: hidden;
+}
+.canvas.is-dragging-node .canvas-edges {
+  will-change: contents;
+}
