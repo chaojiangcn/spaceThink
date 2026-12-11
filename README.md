@@ -55,8 +55,8 @@ spaceThink 将探索过程组织为一个可视化的知识空间：**主体会�
 需要 Node.js 20.9+。
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 访问 http://localhost:3000。首次使用点击「模型接口」，配置 OpenAI 兼容服务商的 Base URL、模型名和 API Key。预设支持 DeepSeek、智谱 GLM、OpenAI、OpenRouter。
@@ -69,6 +69,10 @@ npm run dev
 4. Deploy。部署后可在 Project Settings → Domains 绑定域名；Analytics 已接入根布局，需在 Vercel 项目中启用 Web Analytics 才能查看数据。
 
 当前不需要服务端环境变量或数据库。模型请求仍由浏览器直连用户选择的服务商，Key 不经过本项目服务器。请注意浏览器本地 Key 的 XSS/扩展风险。未来如增加服务端代理，必须加入身份认证、限流和目标地址白名单/SSRF 防护。
+
+## 画布技术
+
+画布基于 **React Flow（`@xyflow/react`）** 构建，复用成熟的节点编辑器基础能力，包括节点拖拽、多选、画布平移与缩放、视口适配和节点连接线。业务层保留自定义会话节点（`NodeCard`）、父子分支关系、IndexedDB 节点位置持久化和 AI 会话逻辑，不再自行维护底层画布事件与 SVG 连线引擎。
 
 ## 当前实现能力
 
