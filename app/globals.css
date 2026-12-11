@@ -1679,3 +1679,10 @@ button {
 /* 模型配置脱离画布层叠上下文，始终覆盖浮动输入框。 */
 .modal-mask { z-index: 1000; isolation: isolate; }
 .modal { position: relative; z-index: 1; }
+
+
+/* 拖动时关闭布局缓动，节点与连接线保持指针级同步。 */
+.canvas.is-dragging-node,
+.canvas.is-dragging-node .nc-head { cursor: grabbing; }
+.canvas.is-dragging-node .node-frame,
+.canvas.is-dragging-node .sl-node { transition: none !important; }
