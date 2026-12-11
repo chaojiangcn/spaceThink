@@ -227,7 +227,7 @@ export default function NodeCard({
           )}
         </div>
 
-        <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
+        <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0, display: editing && messages.length === 0 ? 'none' : undefined }}>
           <div style={{ color: 'var(--text)', fontSize: 14, fontWeight: 650, lineHeight: 1.45, overflowWrap: 'anywhere' }}>
             {nodeTitle}
           </div>
