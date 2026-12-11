@@ -168,8 +168,6 @@ export default function NodeCard({
     onSend(payload);
   };
 
-  const lastAssistant = [...messages].reverse().find((m) => m.role === 'assistant');
-
   return (
     <>
       <motion.div
@@ -250,7 +248,7 @@ export default function NodeCard({
               </div>
             </div>
           </>
-        ) : active ? (
+        ) : (
           <>
             <div
               className="nc-msgs"
@@ -283,43 +281,37 @@ export default function NodeCard({
               </div>
             </div>
 
-            <div className="nc-composer">
-              {quote && (
-                <div className="nc-quote">
-                  <span>{quote.length > 46 ? `${quote.slice(0, 46)}…` : quote}</span>
-                  <button onClick={() => setQuote('')} title="取消引用">
-                    ×
-                  </button>
+            {active && (
+              <div className="nc-composer">
+                {quote && (
+                  <div className="nc-quote">
+                    <span>{quote.length > 46 ? `${quote.slice(0, 46)}…` : quote}</span>
+                    <button onClick={() => setQuote('')} title="取消引用">
+                      ×
+                    </button>
+                  </div>
+                )}
+                <div className="nc-input">
+                  <textarea
+                    rows={1}
+                    value={draft}
+                    placeholder="继续追问，Enter 发送"
+                    onChange={(e) => setDraft(e.target.value)}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        submit();
+                      }
+                    }}
+                  />
+                  <Button type="button" size="sm" className="nc-send" onClick={submit} disabled={!draft.trim() || streaming}>
+                    {streaming ? '…' : '发送'}
+                  </Button>
                 </div>
-              )}
-              <div className="nc-input">
-                <textarea
-                  rows={1}
-                  value={draft}
-                  placeholder="继续追问，Enter 发送"
-                  onChange={(e) => setDraft(e.target.value)}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      submit();
-                    }
-                  }}
-                />
-                <Button type="button" size="sm" className="nc-send" onClick={submit} disabled={!draft.trim() || streaming}>
-                  {streaming ? '…' : '发送'}
-                </Button>
               </div>
-            </div>
+            )}
           </>
-        ) : (
-          <>
-            <div className="nc-title">{conv.title}</div>
-            <div className="nc-preview">
-              {lastAssistant?.content || messages[0]?.content || '还没有内容'}
-            </div>
-          </>
-        )}
       </motion.div>
 
       {menu &&
