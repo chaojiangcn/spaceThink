@@ -19,11 +19,13 @@ const PRESETS: { name: string; baseUrl: string; model: string }[] = [
 export default function SettingsModal({ open, config, onSave, onClose }: Props) {
   const [form, setForm] = useState<LLMConfig>(config);
   const [keyDraft, setKeyDraft] = useState('');
+  const [keyEditing, setKeyEditing] = useState(false);
 
   useEffect(() => {
     if (open) {
       setForm(config);
       setKeyDraft('');
+      setKeyEditing(false);
     }
   }, [open, config]);
 
@@ -56,6 +58,7 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
               onClick={() => {
                 update({ baseUrl: p.baseUrl, model: p.model, apiKey: '' });
                 setKeyDraft('');
+                setKeyEditing(false);
               }}
             >
               {p.name}
@@ -79,6 +82,8 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
             type="password"
             name="spacethink-api-key-entry"
             value={keyDraft}
+            readOnly={!keyEditing}
+            onFocus={() => setKeyEditing(true)}
             onChange={(e) => setKeyDraft(e.target.value)}
             placeholder="输入服务商 API Key"
             autoComplete="new-password"
