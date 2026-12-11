@@ -98,7 +98,7 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
         onBranch={data.onBranch}
         onCommitEdit={data.onCommitEdit}
         onCancelEdit={data.onCancelEdit}
-        onDelete={data.onDelete}
+        onDelete={() => data.onDelete()}
         onHeightChange={() => undefined}
       />
       <Handle type="source" position={Position.Right} className="canvas-handle" isConnectable={false} />
