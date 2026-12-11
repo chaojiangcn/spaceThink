@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
+import MarkdownContent from '@/features/workspace/MarkdownContent';
 import type { Conversation, Message } from '@/types';
 
 interface Props {
@@ -282,7 +283,7 @@ export default function NodeCard({
                       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
                       transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                     >
-                      <div className="nc-bubble">{m.content}</div>
+                      <div className="nc-bubble">{m.role === 'assistant' ? <MarkdownContent content={m.content} /> : m.content}</div>
                     </motion.div>
                   ))}
                 </AnimatePresence>
