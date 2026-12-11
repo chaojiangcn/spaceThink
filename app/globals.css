@@ -1686,3 +1686,12 @@ button {
 .canvas.is-dragging-node .nc-head { cursor: grabbing; }
 .canvas.is-dragging-node .node-frame,
 .canvas.is-dragging-node .sl-node { transition: none !important; }
+
+/* 画布多选：Shift 点击节点标题栏切换选择，拖动任一已选节点可整体移动。 */
+.node-frame.is-selected .sl-node {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.node-frame.is-selected .nc-head {
+  background: var(--accent-soft);
+}
