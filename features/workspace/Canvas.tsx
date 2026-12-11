@@ -156,6 +156,7 @@ export default function Canvas({
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const fitRootRef = useRef<string | null>(null);
   const centeredRef = useRef<string | null>(null);
 
@@ -382,6 +383,24 @@ export default function Canvas({
     );
   }, [focusId, pos, cardW]);
 
+  const locateNode = useCallback(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    if (!query) return;
+    const match = convs.find((conv) => conv.title.toLocaleLowerCase().includes(query));
+    if (!match) return;
+    onSelect(match.id);
+    setSelectedNodeIds([match.id]);
+    setNodes((current) => current.map((node) => ({ ...node, selected: node.id === match.id })));
+    const point = pos.get(match.id);
+    if (point) {
+      void flowRef.current?.setCenter(
+        point.x + cardW / 2,
+        point.y + cardH / 2,
+        { zoom: 0.85, duration: 420 },
+      );
+    }
+  }, [searchQuery, convs, onSelect, pos, cardW, cardH]);
+
   const onSelectionChange = useCallback(({ nodes: selected }: { nodes: CanvasNode[] }) => {
     setSelectedNodeIds(selected.map((node) => node.id));
   }, []);
@@ -390,6 +409,20 @@ export default function Canvas({
     <div ref={hostRef} className="canvas">
       <div className="canvas-hint">滚轮缩放 · 空白处拖拽平移 · Shift 多选节点 · 选中文字可「引用 / 深入了解」</div>
       <div className="canvas-tools">
+        <div className="canvas-search-wrap">
+          <input
+            className="canvas-search"
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') locateNode(); }}
+            placeholder="搜索节点标题"
+            aria-label="搜索节点标题"
+          />
+          <Button variant="outline" size="sm" onClick={locateNode} disabled={!searchQuery.trim()}>
+            定位
+          </Button>
+        </div>
         {selectedNodeIds.length > 1 && (
           <Button variant="outline" size="sm" onClick={() => {
             setSelectedNodeIds([]);
