@@ -63,6 +63,9 @@ interface CanvasNodeData {
   seed?: string;
   pending: boolean;
   focusTarget: boolean;
+  collapsed: boolean;
+  descendantCount: number;
+  onToggleCollapse: () => void;
   onSelect: () => void;
   onReturnToParent: () => void;
   onSend: (text: string) => void;
@@ -99,6 +102,9 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
         onCommitEdit={data.onCommitEdit}
         onCancelEdit={data.onCancelEdit}
         onDelete={() => data.onDelete()}
+        collapsed={data.collapsed}
+        descendantCount={data.descendantCount}
+        onToggleCollapse={data.onToggleCollapse}
         onHeightChange={() => undefined}
       />
       <Handle type="source" position={Position.Right} className="canvas-handle" isConnectable={false} />
@@ -203,6 +209,7 @@ export default function Canvas({
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
+  const [collapsedNodeIds, setCollapsedNodeIds] = useState<string[]>([]);
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -274,6 +281,7 @@ export default function Canvas({
     setSelectedNodeIds([]);
     setLayoutRootId(null);
     setNodeOffsets({});
+    setCollapsedNodeIds([]);
     nodeOffsetsRef.current = {};
     fitRootRef.current = null;
     centeredRef.current = null;
@@ -292,6 +300,8 @@ export default function Canvas({
       );
       nodeOffsetsRef.current = restored;
       setNodeOffsets(restored);
+      const restoredCollapsed = (saved?.collapsedNodeIds ?? []).filter((id) => validIds.has(id));
+      setCollapsedNodeIds(restoredCollapsed);
       setLayoutRootId(fitKey);
     }).catch((error) => {
       console.error('Failed to restore canvas layout:', error);
@@ -300,6 +310,51 @@ export default function Canvas({
 
     return () => { cancelled = true; };
   }, [fitKey, convs, layoutRootId]);
+
+  const descendantsById = useMemo(() => {
+    const children = new Map<string, string[]>();
+    for (const conv of convs) {
+      if (!conv.parentId) continue;
+      const siblings = children.get(conv.parentId) ?? [];
+      siblings.push(conv.id);
+      children.set(conv.parentId, siblings);
+    }
+    const result = new Map<string, string[]>();
+    for (const conv of convs) {
+      const descendants: string[] = [];
+      const stack = [...(children.get(conv.id) ?? [])];
+      while (stack.length) {
+        const id = stack.pop()!;
+        descendants.push(id);
+        stack.push(...(children.get(id) ?? []));
+      }
+      result.set(conv.id, descendants);
+    }
+    return result;
+  }, [convs]);
+
+  const hiddenNodeIds = useMemo(() => {
+    const hidden = new Set<string>();
+    for (const id of collapsedNodeIds) {
+      for (const descendantId of descendantsById.get(id) ?? []) hidden.add(descendantId);
+    }
+    return hidden;
+  }, [collapsedNodeIds, descendantsById]);
+
+  const toggleCollapse = useCallback((id: string) => {
+    setCollapsedNodeIds((current) => {
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+      if (layoutRootId && layoutRootId === fitKey) {
+        void db.canvasLayouts.put({
+          rootId: layoutRootId,
+          nodeOffsets: nodeOffsetsRef.current,
+          collapsedNodeIds: next,
+          updatedAt: Date.now(),
+        }).catch((error) => console.error('Failed to save canvas collapse state:', error));
+      }
+      return next;
+    });
+  }, [layoutRootId, fitKey]);
 
   const nodeData = useCallback((conv: Conversation): CanvasNodeData => ({
     conv,
@@ -311,6 +366,9 @@ export default function Canvas({
     pending: conv.id === editingId && !(seed && seed.id === conv.id),
     seed: seed?.id === conv.id ? seed.text : undefined,
     focusTarget: conv.id === focusId,
+    collapsed: collapsedNodeIds.includes(conv.id),
+    descendantCount: descendantsById.get(conv.id)?.length ?? 0,
+    onToggleCollapse: () => toggleCollapse(conv.id),
     onSelect: () => onSelect(conv.id),
     onReturnToParent: () => onReturnToParent(conv),
     onSend: (text) => onSend(conv.id, text),
@@ -321,6 +379,7 @@ export default function Canvas({
     onDelete: () => onDelete(conv),
   }), [
     msgs, activeId, streamingId, editingId, focusMessage, seed, focusId,
+    collapsedNodeIds, descendantsById, toggleCollapse,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete,
   ]);
 
@@ -341,10 +400,11 @@ export default function Canvas({
           dragHandle: '.nc-head',
           data: nodeData(conv),
           selected: selectedNodeIds.includes(conv.id),
+          hidden: hiddenNodeIds.has(conv.id),
         }];
       });
     });
-  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, selectedNodeIds, nodeOffsets]);
+  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, selectedNodeIds, nodeOffsets, hiddenNodeIds]);
 
   const edges = useMemo<Edge[]>(() => convs
     .filter((conv) => conv.parentId && pos.has(conv.id) && pos.has(conv.parentId))
@@ -358,7 +418,8 @@ export default function Canvas({
       className: conv.branchMessageId ? 'edge branch' : 'edge',
       selectable: false,
       focusable: false,
-    })), [convs, pos]);
+      hidden: hiddenNodeIds.has(conv.id) || hiddenNodeIds.has(conv.parentId!),
+    })), [convs, pos, hiddenNodeIds]);
 
   const onNodesChange = useCallback((changes: NodeChange<CanvasNode>[]) => {
     setNodes((current) => applyNodeChanges(changes, current) as CanvasNode[]);
@@ -380,9 +441,10 @@ export default function Canvas({
     void db.canvasLayouts.put({
       rootId: layoutRootId,
       nodeOffsets: next,
+      collapsedNodeIds,
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save canvas layout:', error));
-  }, [layoutRootId, fitKey, basePos]);
+  }, [layoutRootId, fitKey, basePos, collapsedNodeIds]);
 
   const fit = useCallback((animated = true) => {
     void flowRef.current?.fitView({
@@ -459,6 +521,14 @@ export default function Canvas({
       setSearchStatus('没有找到匹配的节点或对话内容');
       return;
     }
+    // 搜索命中被折叠的节点时，自动展开其折叠祖先，确保目标可见。
+    const ancestors = new Set<string>();
+    let parentId = match.parentId;
+    while (parentId) {
+      ancestors.add(parentId);
+      parentId = convs.find((item) => item.id === parentId)?.parentId ?? null;
+    }
+    setCollapsedNodeIds((current) => current.filter((id) => !ancestors.has(id)));
     setSearchStatus(`已定位：${match.title}`);
     onSelect(match.id);
     setSelectedNodeIds([match.id]);
