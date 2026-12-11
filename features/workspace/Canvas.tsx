@@ -16,6 +16,7 @@ import {
   type NodeChange,
   type NodeProps,
   type ReactFlowInstance,
+  type Viewport,
 } from '@xyflow/react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { Button } from '@/components/ui/button';
@@ -222,6 +223,8 @@ export default function Canvas({
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchStatus, setSearchStatus] = useState('');
+  const [savedViewport, setSavedViewport] = useState<{ rootId: string; viewport: Viewport } | null>(null);
+  const viewportRef = useRef<{ rootId: string; viewport: Viewport } | null>(null);
   const fitRootRef = useRef<string | null>(null);
   const centeredRef = useRef<string | null>(null);
 
@@ -296,6 +299,8 @@ export default function Canvas({
     nodeOffsetsRef.current = {};
     fitRootRef.current = null;
     centeredRef.current = null;
+    viewportRef.current = null;
+    setSavedViewport(null);
   }, [fitKey]);
 
   useEffect(() => {
@@ -313,6 +318,9 @@ export default function Canvas({
       setNodeOffsets(restored);
       const restoredCollapsed = (saved?.collapsedNodeIds ?? []).filter((id) => validIds.has(id));
       setCollapsedNodeIds(restoredCollapsed);
+      const restoredViewport = saved?.viewport ? { rootId: fitKey, viewport: saved.viewport } : null;
+      viewportRef.current = restoredViewport;
+      setSavedViewport(restoredViewport);
       setLayoutRootId(fitKey);
     }).catch((error) => {
       console.error('Failed to restore canvas layout:', error);
@@ -368,6 +376,7 @@ export default function Canvas({
       rootId: layoutRootId,
       nodeOffsets: nodeOffsetsRef.current,
       collapsedNodeIds: next,
+      ...(viewportRef.current?.rootId === layoutRootId ? { viewport: viewportRef.current.viewport } : {}),
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save canvas collapse state:', error));
   }, [layoutRootId, fitKey]);
@@ -498,6 +507,7 @@ export default function Canvas({
       rootId: layoutRootId,
       nodeOffsets: next,
       collapsedNodeIds,
+      ...(viewportRef.current?.rootId === layoutRootId ? { viewport: viewportRef.current.viewport } : {}),
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save canvas layout:', error));
   }, [layoutRootId, fitKey, basePos, collapsedNodeIds]);
@@ -524,6 +534,13 @@ export default function Canvas({
 
   useEffect(() => {
     if (!fitKey || !convs.length || layoutRootId !== fitKey || fitRootRef.current === fitKey) return;
+    if (savedViewport?.rootId === fitKey) {
+      const frame = window.requestAnimationFrame(() => {
+        fitRootRef.current = fitKey;
+        void flowRef.current?.setViewport(savedViewport.viewport, { duration: 0 });
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
     if (focusId === fitKey) {
       fitRootRef.current = fitKey;
       return;
@@ -533,7 +550,7 @@ export default function Canvas({
       fitRootRef.current = fitKey;
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [fitKey, convs.length, layoutRootId, focusId, nodes.length, fit]);
+  }, [fitKey, convs.length, layoutRootId, focusId, nodes.length, fit, savedViewport]);
 
   // 聚焦目标可能位于折叠分支中，先展开所有祖先，再让 React Flow 接收可见节点。
   useEffect(() => {
@@ -655,6 +672,20 @@ export default function Canvas({
     persistPositions(dragged as CanvasNode[]);
   }, [persistPositions]);
 
+  const persistViewport = useCallback((viewport: Viewport) => {
+    if (!fitKey || layoutRootId !== fitKey || fitRootRef.current !== fitKey) return;
+    const snapshot = { rootId: fitKey, viewport };
+    viewportRef.current = snapshot;
+    setSavedViewport(snapshot);
+    void db.canvasLayouts.put({
+      rootId: fitKey,
+      nodeOffsets: nodeOffsetsRef.current,
+      collapsedNodeIds,
+      viewport,
+      updatedAt: Date.now(),
+    }).catch((error) => console.error('Failed to save canvas viewport:', error));
+  }, [fitKey, layoutRootId, collapsedNodeIds]);
+
   return (
     <div ref={hostRef} className="canvas">
       <div className="canvas-hint">滚轮缩放 · 空白处拖拽平移 · Shift 多选节点 · 选中文字可「引用 / 深入了解」</div>
@@ -693,6 +724,7 @@ export default function Canvas({
         onInit={onInit}
         onNodesChange={onNodesChange}
         onNodeDragStop={onNodeDragStop}
+        onMoveEnd={(_, viewport) => persistViewport(viewport)}
         onSelectionChange={onSelectionChange}
         nodeOrigin={NODE_ORIGIN}
         nodesDraggable
