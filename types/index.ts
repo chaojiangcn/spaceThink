@@ -11,6 +11,7 @@ export interface Message {
 export interface CanvasLayout {
   rootId: string;
   nodeOffsets: Record<string, { x: number; y: number }>;
+  collapsedNodeIds?: string[];
   updatedAt: number;
 }
 
