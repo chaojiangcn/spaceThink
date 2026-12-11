@@ -62,7 +62,8 @@ function layoutTree(
     cursorY[col] = y + nodeHeight + GAP_Y;
 
     const kids = byParent.get(node.id) ?? [];
-    kids.forEach((kid, i) => visit(kid, i === 0 ? col : col + 1));
+    // 每个新分支都从父节点右侧展开；同一父节点的多个分支在右侧纵向排列。
+    kids.forEach((kid) => visit(kid, col + 1));
   };
 
   const roots = byParent.get(null) ?? [];
