@@ -5,7 +5,6 @@ import {
   applyNodeChanges,
   Background,
   BackgroundVariant,
-  Controls,
   Handle,
   MiniMap,
   Position,
@@ -18,6 +17,7 @@ import {
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
+import { LocateFixed, Maximize2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/db';
@@ -701,7 +701,7 @@ export default function Canvas({
             aria-label="搜索节点或对话内容"
           />
           <Button variant="outline" size="sm" onClick={locateNode} disabled={!searchQuery.trim()}>
-            定位
+            <LocateFixed size={14} /> 定位
           </Button>
           {searchStatus && <span className="canvas-search-status" role="status">{searchStatus}</span>}
         </div>
@@ -710,11 +710,11 @@ export default function Canvas({
             setSelectedNodeIds([]);
             setNodes((current) => current.map((node) => ({ ...node, selected: false })));
           }}>
-            清除多选 · {selectedNodeIds.length}
+            <X size={14} /> 清除多选 · {selectedNodeIds.length}
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}>定位当前</Button>
-        <Button variant="outline" size="sm" onClick={() => fit(true)}>适应视图</Button>
+        <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}><LocateFixed size={14} /> 定位当前</Button>
+        <Button variant="outline" size="sm" onClick={() => fit(true)}><Maximize2 size={14} /> 适应视图</Button>
       </div>
 
       <ReactFlow<CanvasNode, Edge>
@@ -746,7 +746,11 @@ export default function Canvas({
       >
         <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--grid)" />
         <MiniMap pannable zoomable nodeColor="var(--st-color-accent)" maskColor="rgba(248, 248, 248, 0.72)" />
-        <Controls showInteractive={false} />
+        <div className="canvas-zoom-controls nodrag nopan">
+          <button type="button" title="放大画布" aria-label="放大画布" onClick={() => void flowRef.current?.zoomIn({ duration: 160 })}><ZoomIn size={16} /></button>
+          <button type="button" title="缩小画布" aria-label="缩小画布" onClick={() => void flowRef.current?.zoomOut({ duration: 160 })}><ZoomOut size={16} /></button>
+          <button type="button" title="适应视图" aria-label="适应视图" onClick={() => fit(true)}><Maximize2 size={15} /></button>
+        </div>
       </ReactFlow>
     </div>
   );
