@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@xyflow/react/style.css";
 
 @theme inline {
   --color-background: var(--st-color-bg-layout);
@@ -1767,4 +1768,29 @@ button {
 }
 .canvas.is-dragging-node .canvas-edges {
   will-change: contents;
+}
+
+
+/* React Flow canvas foundation */
+.canvas { cursor: default; touch-action: pan-x pan-y; }
+.canvas-flow { position: absolute; inset: 0; background: transparent; }
+.canvas-flow .react-flow__pane { cursor: grab; }
+.canvas-flow .react-flow__pane:active { cursor: grabbing; }
+.canvas-flow .react-flow__node { width: 440px; height: 540px; padding: 0; border: 0; background: transparent; }
+.canvas-flow .react-flow__node.selected { box-shadow: none; }
+.canvas-flow .react-flow__node:focus,
+.canvas-flow .react-flow__node:focus-visible { outline: none; }
+.canvas-flow .react-flow__node-dragging { cursor: grabbing; }
+.canvas-flow .react-flow__handle.canvas-handle { width: 7px; height: 7px; min-width: 7px; min-height: 7px; border: 0; opacity: 0; background: var(--accent); }
+.canvas-flow .react-flow__edge-path { stroke: var(--border-strong); stroke-width: 1.6; }
+.canvas-flow .react-flow__edge.edge.branch .react-flow__edge-path { stroke: rgba(47,107,255,.48); stroke-dasharray: 4 4; }
+.canvas-flow .react-flow__edge { pointer-events: none; }
+.canvas-flow .react-flow__background { background: transparent; }
+.canvas-flow .node-frame { position: relative; width: 100%; height: 100%; }
+.canvas-flow .node-frame.is-selected .sl-node { outline: 2px solid var(--accent); outline-offset: 3px; }
+.canvas-flow .nc-head { cursor: grab; }
+.canvas-flow .nc-head:active { cursor: grabbing; }
+.canvas-hint, .canvas-tools { z-index: 10; }
+@media (max-width: 700px) {
+  .canvas-flow .react-flow__node { width: min(360px, calc(100vw - 28px)); }
 }
