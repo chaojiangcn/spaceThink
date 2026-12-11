@@ -46,6 +46,7 @@ interface Props {
   onCommitEdit: (id: string, text: string, ask: boolean) => void;
   onCancelEdit: () => void;
   onDelete: (conv: Conversation) => void;
+  onRename: (convId: string, title: string) => void;
 }
 
 interface Pos {
@@ -76,6 +77,9 @@ interface CanvasNodeData {
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
   onDelete: () => void;
+  onRename: (title: string) => void;
+  pathActive: boolean;
+  rootNode: boolean;
 }
 
 type CanvasNode = Node<CanvasNodeData, 'conversation'>;
@@ -83,7 +87,7 @@ type CanvasNode = Node<CanvasNodeData, 'conversation'>;
 function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
   return (
     <div
-      className={`node-frame${data.focusTarget ? ' focus-target' : ''}${selected ? ' is-selected' : ''}`}
+      className={`node-frame${data.focusTarget ? ' focus-target' : ''}${selected ? ' is-selected' : ''}${data.pathActive ? ' path-active' : ''}${data.rootNode ? ' root-node' : ''}`}
       style={{ position: 'relative', width: '100%', height: '100%', overflow: 'visible' }}
     >
       <Handle type="target" position={Position.Left} className="canvas-handle" isConnectable={false} />
@@ -105,6 +109,7 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
         onCommitEdit={data.onCommitEdit}
         onCancelEdit={data.onCancelEdit}
         onDelete={() => data.onDelete()}
+        onRename={data.onRename}
         collapsed={data.collapsed}
         descendantCount={data.descendantCount}
         onToggleCollapse={data.onToggleCollapse}
@@ -204,6 +209,7 @@ export default function Canvas({
   onCommitEdit,
   onCancelEdit,
   onDelete,
+  onRename,
 }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const flowRef = useRef<ReactFlowInstance<CanvasNode, Edge> | null>(null);
@@ -316,6 +322,16 @@ export default function Canvas({
     return () => { cancelled = true; };
   }, [fitKey, convs, layoutRootId]);
 
+  const activePathIds = useMemo(() => {
+    const path = new Set<string>();
+    let current = convs.find((conv) => conv.id === activeId);
+    while (current) {
+      path.add(current.id);
+      current = current.parentId ? convs.find((conv) => conv.id === current?.parentId) : undefined;
+    }
+    return path;
+  }, [convs, activeId]);
+
   const descendantsById = useMemo(() => {
     const children = new Map<string, string[]>();
     for (const conv of convs) {
@@ -371,6 +387,8 @@ export default function Canvas({
     streaming: conv.id === streamingId,
     editing: conv.id === editingId,
     focusMessageId: focusMessage?.convId === conv.id ? focusMessage.msgId : null,
+    pathActive: activePathIds.has(conv.id),
+    rootNode: conv.parentId === null,
     sourcePreview: conv.parentId && conv.branchMessageId
       ? msgs[conv.parentId]?.find((message) => message.id === conv.branchMessageId)?.content?.replace(/\s+/g, ' ').trim().slice(0, 160)
       : undefined,
@@ -388,10 +406,11 @@ export default function Canvas({
     onCommitEdit: (text) => onCommitEdit(conv.id, text, true),
     onCancelEdit,
     onDelete: () => onDelete(conv),
+    onRename: (title) => onRename(conv.id, title),
   }), [
     msgs, activeId, streamingId, editingId, focusMessage, seed, focusId,
-    collapsedNodeIds, descendantsById, toggleCollapse,
-    onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete,
+    collapsedNodeIds, descendantsById, activePathIds, toggleCollapse,
+    onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
   ]);
 
   useEffect(() => {
@@ -426,11 +445,11 @@ export default function Canvas({
       type: 'bezier',
       sourcePosition: Position.Right,
       targetPosition: Position.Left,
-      className: conv.branchMessageId ? 'edge branch' : 'edge',
+      className: `edge${conv.branchMessageId ? ' branch' : ''}${activePathIds.has(conv.id) && activePathIds.has(conv.parentId!) ? ' active-path' : ''}`,
       selectable: false,
       focusable: false,
       hidden: hiddenNodeIds.has(conv.id) || hiddenNodeIds.has(conv.parentId!),
-    })), [convs, pos, hiddenNodeIds]);
+    })), [convs, pos, hiddenNodeIds, activePathIds]);
 
   const onNodesChange = useCallback((changes: NodeChange<CanvasNode>[]) => {
     if (changes.length === 0) return;
