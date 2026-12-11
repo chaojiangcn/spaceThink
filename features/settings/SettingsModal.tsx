@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { LLMConfig } from '@/lib/llm';
 
 interface Props {
@@ -22,14 +23,23 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
     if (open) setForm(config);
   }, [open, config]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  if (!open || typeof document === 'undefined') return null;
 
   const update = (patch: Partial<LLMConfig>) => setForm((f) => ({ ...f, ...patch }));
 
-  return (
+  return createPortal(
     <div className="modal-mask" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>模型接口</h3>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="model-settings-title" onClick={(e) => e.stopPropagation()}>
+        <h3 id="model-settings-title">模型接口</h3>
         <p className="modal-desc">
           把 Key 存在本机浏览器里，请求由你的浏览器直连服务商。spaceLearn 不上传任何数据。
         </p>
@@ -74,6 +84,7 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
