@@ -187,11 +187,7 @@ export default function NodeCard({
 
   return (
     <>
-      <motion.div
-        layout
-        transition={reduceMotion
-          ? { layout: { duration: 0 } }
-          : { layout: { type: 'spring', stiffness: 340, damping: 32, mass: 0.9 } }}
+      <div
         className={`sl-node nc${active ? ' active' : ''}${streaming ? ' is-streaming' : ''}${editing ? ' editing' : ''}${editing && messages.length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
         style={{ height: active ? (editing ? 190 : cardHeight) : '100%' }}
         data-node-id={conv.id}
@@ -356,7 +352,7 @@ export default function NodeCard({
             )}
           </>
         )}
-      </motion.div>
+      </div>
 
       {menu &&
         createPortal(
