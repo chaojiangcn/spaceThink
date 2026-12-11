@@ -22,6 +22,7 @@ export default function App() {
   const [streamingIds, setStreamingIds] = useState<Record<string, boolean>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [landingVisible, setLandingVisible] = useState(true);
   const [landingLeaving, setLandingLeaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -88,6 +89,7 @@ export default function App() {
 
   useEffect(() => {
     setConfig(loadConfig());
+    setSidebarCollapsed(localStorage.getItem('spaceThink.sidebarCollapsed') === 'true');
   }, []);
 
   useEffect(() => {
@@ -427,18 +429,28 @@ export default function App() {
   const openLanding = () => {
     setLandingLeaving(false);
     setLandingVisible(true);
+    setSidebarOpen(false);
+  };
+
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((current) => {
+      const next = !current;
+      localStorage.setItem('spaceThink.sidebarCollapsed', String(next));
+      return next;
+    });
   };
 
   return (
-    <div className={`app${entryActive ? ' entry-transition-active' : ''}${entryHandoff ? ' entry-handoff-active' : ''}`}>
+    <div className={`app${sidebarCollapsed ? ' sidebar-collapsed' : ''}${entryActive ? ' entry-transition-active' : ''}${entryHandoff ? ' entry-handoff-active' : ''}`}>
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
         <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭探索空间侧栏">×</button>
         <div className="brand">
           <span className="logo" />
-          <div>
+          <div className="brand-copy">
             <strong>spaceThink</strong>
             <small>让知识探索自然展开</small>
           </div>
+          <button className="sidebar-collapse-btn" onClick={toggleSidebarCollapsed} title="收起侧边栏" aria-label="收起侧边栏">‹</button>
         </div>
 
         <div className="side-section">
@@ -460,6 +472,7 @@ export default function App() {
                   setSidebarOpen(false);
                 }}
               >
+                <span className="root-rail-icon" aria-hidden="true">◉</span>
                 <span className="root-title">{r.title}</span>
                 <span className="root-sub">{new Date(r.createdAt).toLocaleDateString('zh-CN')}</span>
               </button>
@@ -469,14 +482,15 @@ export default function App() {
         </div>
 
         <div className="side-foot">
-          <button className="ghost-btn" onClick={() => setSettingsOpen(true)}>
-            ⚙ 模型接口
+          <button className="ghost-btn" onClick={() => setSettingsOpen(true)} title="模型接口">
+            <span className="settings-icon" aria-hidden="true">⚙</span><span className="settings-label">模型接口</span>
           </button>
           <p className="side-note">数据只存在这台设备的浏览器里</p>
         </div>
       </aside>
 
       <main className="main" ref={mainRef}>
+        <button className="desktop-sidebar-expand" onClick={toggleSidebarCollapsed} title="展开侧边栏" aria-label="展开侧边栏">›</button>
         <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="打开探索空间">☰</button>
         {sidebarOpen && <button className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="关闭侧栏" />}
         <Canvas
