@@ -13,6 +13,8 @@ export interface Message {
 export interface CanvasLayout {
   rootId: string;
   nodeOffsets: Record<string, { x: number; y: number }>;
+  /** Per-topic React Flow viewport; optional for layouts saved by older versions. */
+  viewport?: { x: number; y: number; zoom: number };
   collapsedNodeIds?: string[];
   updatedAt: number;
 }
