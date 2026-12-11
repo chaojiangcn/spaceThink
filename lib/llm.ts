@@ -70,30 +70,39 @@ export async function streamChat(
   let buffer = '';
   let full = '';
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-
-    const lines = buffer.split('\n');
-    buffer = lines.pop() ?? '';
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed.startsWith('data:')) continue;
-      const data = trimmed.slice(5).trim();
-      if (data === '[DONE]') continue;
-      try {
-        const json = JSON.parse(data);
-        const delta: string = json.choices?.[0]?.delta?.content ?? '';
-        if (delta) {
-          full += delta;
-          onDelta(delta);
-        }
-      } catch {
-        // 忽略心跳或半包
+  const consumeLine = (line: string) => {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('data:')) return;
+    const data = trimmed.slice(5).trim();
+    if (!data || data === '[DONE]') return;
+    try {
+      const json = JSON.parse(data);
+      const delta: string = json.choices?.[0]?.delta?.content ?? '';
+      if (delta) {
+        full += delta;
+        onDelta(delta);
       }
+    } catch {
+      // Ignore heartbeats and invalid/incomplete events.
     }
+  };
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split('\\n');
+      buffer = lines.pop() ?? '';
+      for (const line of lines) consumeLine(line);
+    }
+
+    // Process the final event even if the provider closes without a newline.
+    buffer += decoder.decode();
+    if (buffer.trim()) consumeLine(buffer);
+  } finally {
+    reader.releaseLock();
   }
 
   return full;
