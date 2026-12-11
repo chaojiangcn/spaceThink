@@ -1735,3 +1735,34 @@ button {
 @media (max-width: 700px) {
   .canvas-flow .react-flow__node { width: min(360px, calc(100vw - 28px)); }
 }
+
+/* React Flow navigation widgets */
+.canvas-flow .react-flow__minimap {
+  bottom: 16px;
+  right: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.canvas-flow .react-flow__controls {
+  bottom: 16px;
+  left: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.canvas-flow .react-flow__controls-button {
+  background: var(--panel);
+  color: var(--text);
+  border-bottom-color: var(--border);
+  fill: currentColor;
+}
+.canvas-flow .react-flow__controls-button:hover {
+  background: var(--panel-2);
+}
+@media (max-width: 700px) {
+  .canvas-flow .react-flow__minimap { display: none; }
+  .canvas-flow .react-flow__controls { bottom: 12px; left: 12px; }
+}
