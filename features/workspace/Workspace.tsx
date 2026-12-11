@@ -93,6 +93,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const handleSidebarShortcut = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'b') return;
+      const target = event.target as HTMLElement | null;
+      if (target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '')) return;
+      event.preventDefault();
+      setSidebarCollapsed((current) => {
+        const next = !current;
+        localStorage.setItem('spaceThink.sidebarCollapsed', String(next));
+        return next;
+      });
+    };
+    window.addEventListener('keydown', handleSidebarShortcut);
+    return () => window.removeEventListener('keydown', handleSidebarShortcut);
+  }, []);
+
+  useEffect(() => {
     (async () => {
       const list = await refreshRoots();
       if (!list.length) return;
@@ -466,6 +482,7 @@ export default function App() {
                 key={r.id}
                 className={`root-item${r.id === rootId ? ' on' : ''}`}
                 title={r.title}
+                aria-label={`切换到探索主题：${r.title}`}
                 onClick={() => {
                   setFocusId(null);
                   setFocusMessage(null);
@@ -473,7 +490,7 @@ export default function App() {
                   setSidebarOpen(false);
                 }}
               >
-                <span className="root-rail-icon" aria-hidden="true">◉</span>
+                <span className="root-rail-icon" aria-hidden="true">{Array.from(r.title.trim())[0] || '·'}</span>
                 <span className="root-title">{r.title}</span>
                 <span className="root-sub">{new Date(r.createdAt).toLocaleDateString('zh-CN')}</span>
               </button>
