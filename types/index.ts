@@ -8,6 +8,12 @@ export interface Message {
   createdAt: number;
 }
 
+export interface CanvasLayout {
+  rootId: string;
+  nodeOffsets: Record<string, { x: number; y: number }>;
+  updatedAt: number;
+}
+
 export interface Conversation {
   id: string;
   rootId: string;
