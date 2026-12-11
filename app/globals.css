@@ -1695,3 +1695,18 @@ button {
 .node-frame.is-selected .nc-head {
   background: var(--accent-soft);
 }
+
+
+/* 聚焦或适应视图时平滑移动镜头；节点拖动与空白画布平移仍保持即时响应。 */
+.canvas-world.is-camera-animating {
+  transition: transform 480ms cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+
+/* 节点内容在固定布局槽位内伸缩，避免切换激活会话时推动其他节点。 */
+.node-frame {
+  overflow: visible;
+}
+.node-frame > .sl-node {
+  max-height: 100%;
+}
