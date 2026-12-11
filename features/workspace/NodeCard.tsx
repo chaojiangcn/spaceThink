@@ -239,7 +239,7 @@ export default function NodeCard({
               className="nc-title-form nodrag"
               onSubmit={(event) => {
                 event.preventDefault();
-                const nextTitle = titleDraft.replace(/\\s+/g, ' ').trim();
+                const nextTitle = titleDraft.replace(/\s+/g, ' ').trim();
                 if (nextTitle && nextTitle !== nodeTitle) onRename(nextTitle);
                 setRenaming(false);
               }}
@@ -251,7 +251,6 @@ export default function NodeCard({
                 maxLength={48}
                 onChange={(event) => setTitleDraft(event.target.value)}
                 onKeyDown={(event) => { if (event.key === 'Escape') setRenaming(false); }}
-                onBlur={() => setRenaming(false)}
               />
               <button type="submit" aria-label="保存主题名称">保存</button>
             </form>
