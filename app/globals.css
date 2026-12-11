@@ -1445,6 +1445,14 @@ button {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
+.nc-msg.is-error .nc-bubble {
+  border: 1px solid rgba(236, 94, 65, 0.28);
+  background: rgba(236, 94, 65, 0.055);
+}
+.nc-msg.is-error .nc-bubble .md-content {
+  color: var(--text-secondary, var(--muted));
+}
+
 .nc-msg-content {
   display: flex;
   flex-direction: column;
