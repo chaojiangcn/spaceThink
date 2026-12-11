@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { motion, useReducedMotion } from 'motion/react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { Button } from '@/components/ui/button';
+import { db } from '@/lib/db';
 import type { Conversation, Message } from '@/types';
 
 const CARD_W = 440;
@@ -107,6 +108,8 @@ export default function Canvas({
     setMeasuredHeights((current) => current[id] === height ? current : { ...current, [id]: height });
   }, []);
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
+  const nodeOffsetsRef = useRef<Record<string, Pos>>({});
+  const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
   const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, sx: 0, sy: 0, ox: 0, oy: 0 });
 
   useEffect(() => {
@@ -125,6 +128,28 @@ export default function Canvas({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    let cancelled = false;
+    setLayoutRootId(null);
+    setNodeOffsets({});
+    nodeOffsetsRef.current = {};
+    if (!fitKey) return;
+    db.canvasLayouts.get(fitKey).then((saved) => {
+      if (cancelled) return;
+      const validIds = new Set(convs.map((conv) => conv.id));
+      const restored = Object.fromEntries(
+        Object.entries(saved?.nodeOffsets ?? {}).filter(([id]) => validIds.has(id)),
+      );
+      nodeOffsetsRef.current = restored;
+      setNodeOffsets(restored);
+      setLayoutRootId(fitKey);
+    }).catch((error) => {
+      console.error('Failed to restore canvas layout:', error);
+      if (!cancelled) setLayoutRootId(fitKey);
+    });
+    return () => { cancelled = true; };
+  }, [fitKey, convs]);
+
   const cardW = cardSize.width;
   const cardH = cardSize.height;
   const { pos: basePos, width, height, nodeHeights } = useMemo(
@@ -230,13 +255,25 @@ export default function Canvas({
       const id = current.id;
       const dx = (e.clientX - current.sx) / tf.k;
       const dy = (e.clientY - current.sy) / tf.k;
-      setNodeOffsets((all) => ({ ...all, [id]: { x: current.ox + dx, y: current.oy + dy } }));
+      setNodeOffsets((all) => {
+        const next = { ...all, [id]: { x: current.ox + dx, y: current.oy + dy } };
+        nodeOffsetsRef.current = next;
+        return next;
+      });
       return;
     }
     setTf((t) => ({ ...t, x: current.ox + (e.clientX - current.sx), y: current.oy + (e.clientY - current.sy) }));
   };
 
   const endDrag = () => {
+    const current = drag.current;
+    if (current.mode === 'node' && layoutRootId && layoutRootId === fitKey) {
+      void db.canvasLayouts.put({
+        rootId: layoutRootId,
+        nodeOffsets: nodeOffsetsRef.current,
+        updatedAt: Date.now(),
+      }).catch((error) => console.error('Failed to save canvas layout:', error));
+    }
     drag.current.mode = null;
     drag.current.id = null;
   };
