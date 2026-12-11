@@ -110,6 +110,7 @@ export default function Canvas({
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
+  const [isDraggingNode, setIsDraggingNode] = useState(false);
   const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, sx: 0, sy: 0, ox: 0, oy: 0 });
 
   useEffect(() => {
@@ -167,10 +168,35 @@ export default function Canvas({
 
   const fit = () => {
     const el = ref.current;
-    if (!el || !convs.length) return;
+    if (!el || !pos.size) return;
     const rect = el.getBoundingClientRect();
-    const k = clamp(Math.min(rect.width / (width + 120), rect.height / (height + 120)), 0.2, 1);
-    setTf({ x: (rect.width - width * k) / 2, y: (rect.height - height * k) / 2, k });
+    const points = [...pos.entries()];
+    const minX = Math.min(...points.map(([, p]) => p.x));
+    const minY = Math.min(...points.map(([, p]) => p.y));
+    const maxX = Math.max(...points.map(([id, p]) => p.x + cardW));
+    const maxY = Math.max(...points.map(([id, p]) => p.y + (nodeHeights.get(id) ?? cardH)));
+    const boundsW = Math.max(cardW, maxX - minX);
+    const boundsH = Math.max(cardH, maxY - minY);
+    const padding = 96;
+    const k = clamp(Math.min((rect.width - padding * 2) / boundsW, (rect.height - padding * 2) / boundsH), 0.2, 1);
+    setTf({
+      x: (rect.width - boundsW * k) / 2 - minX * k,
+      y: (rect.height - boundsH * k) / 2 - minY * k,
+      k,
+    });
+  };
+
+  const centerActive = () => {
+    const el = ref.current;
+    const point = activeId ? pos.get(activeId) : null;
+    if (!el || !point) return;
+    const rect = el.getBoundingClientRect();
+    const nodeHeight = nodeHeights.get(activeId!) ?? cardH;
+    setTf((current) => ({
+      ...current,
+      x: rect.width / 2 - (point.x + cardW / 2) * current.k,
+      y: rect.height / 2 - (point.y + nodeHeight / 2) * current.k,
+    }));
   };
 
   const fitRootRef = useRef<string | null>(null);
@@ -238,6 +264,7 @@ export default function Canvas({
       const point = pos.get(nodeId);
       if (!point) return;
       onSelect(nodeId);
+      setIsDraggingNode(true);
       drag.current = { mode: 'node', id: nodeId, sx: e.clientX, sy: e.clientY, ox: nodeOffsets[nodeId]?.x ?? 0, oy: nodeOffsets[nodeId]?.y ?? 0 };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -276,6 +303,7 @@ export default function Canvas({
     }
     drag.current.mode = null;
     drag.current.id = null;
+    setIsDraggingNode(false);
   };
 
   const edges = convs
@@ -300,9 +328,12 @@ export default function Canvas({
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
+      className={`canvas${isDraggingNode ? ' is-dragging-node' : ''}`}
     >
       <div className="canvas-hint">滚轮缩放 · 空白处拖拽平移 · 选中文字可「引用 / 深入了解」</div>
       <div className="canvas-tools">
+        <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}>定位当前</Button>
         <Button variant="outline" size="sm" onClick={fit}>适应视图</Button>
       </div>
 
@@ -316,7 +347,7 @@ export default function Canvas({
             key={e.id}
             d={e.d}
             animate={{ d: e.d }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            transition={reduceMotion || isDraggingNode ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className={e.branchPoint ? 'edge branch' : 'edge'}
           />
           ))}
@@ -334,7 +365,7 @@ export default function Canvas({
               transition={reduceMotion
                 ? { duration: 0 }
                 : {
-                    layout: { type: 'spring', stiffness: 380, damping: 36, mass: 0.85 },
+                    layout: isDraggingNode ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 36, mass: 0.85 },
                     opacity: { duration: 0.18, ease: 'easeOut' },
                     y: { duration: 0.18, ease: 'easeOut' },
                   }}
