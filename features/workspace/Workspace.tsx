@@ -154,12 +154,24 @@ export default function App() {
           [convId]: (prev[convId] ?? []).map((m) => (m.id === phId ? final : m)),
         }));
       } catch (e) {
-        const msg = e instanceof Error ? e.message : '请求失败';
+        const reason = e instanceof Error ? e.message : '请求失败';
+        const failed: Message = {
+          ...ph,
+          id: uid(),
+          content: acc
+            ? `${acc}\n\n---\n\n⚠️ 本次回复中断：${reason}`
+            : `⚠️ 请求失败：${reason}\n\n你可以检查模型接口配置后继续提问。`,
+          status: 'error',
+          createdAt: Date.now(),
+        };
+        try {
+          await db.messages.add(failed);
+        } catch (persistError) {
+          console.error('Failed to persist assistant error message:', persistError);
+        }
         setMsgs((prev) => ({
           ...prev,
-          [convId]: (prev[convId] ?? []).map((m) =>
-            m.id === phId ? { ...m, content: `⚠️ ${msg}` } : m,
-          ),
+          [convId]: (prev[convId] ?? []).map((m) => (m.id === phId ? failed : m)),
         }));
       } finally {
         setStreamingIds((prev) => {
