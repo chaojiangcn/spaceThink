@@ -362,7 +362,7 @@ export default function Canvas({
           const base = basePos.get(id);
           return [id, rendered && base
             ? { x: rendered.x - base.x, y: rendered.y - base.y }
-            : nodeOffsets[id] ?? { x: 0, y: 0 }];
+            : nodeOffsets[id] ?? { x: 0, y: 0 }] as const;
         })),
         sx: e.clientX,
         sy: e.clientY,
