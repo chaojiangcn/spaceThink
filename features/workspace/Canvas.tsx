@@ -112,7 +112,7 @@ export default function Canvas({
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
   const [isDraggingNode, setIsDraggingNode] = useState(false);
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
-  const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; ids: string[]; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, ids: [], sx: 0, sy: 0, ox: 0, oy: 0 });
+  const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; ids: string[]; origins: Record<string, Pos>; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, ids: [], origins: {}, sx: 0, sy: 0, ox: 0, oy: 0 });
 
   useEffect(() => {
     const el = ref.current;
@@ -330,6 +330,7 @@ export default function Canvas({
         mode: 'node',
         id: nodeId,
         ids: groupIds,
+        origins: Object.fromEntries(groupIds.map((id) => [id, nodeOffsets[id] ?? { x: 0, y: 0 }])),
         sx: e.clientX,
         sy: e.clientY,
         ox: nodeOffsets[nodeId]?.x ?? 0,
@@ -353,7 +354,7 @@ export default function Canvas({
       setNodeOffsets((all) => {
         const next = { ...all };
         for (const id of current.ids) {
-          const origin = all[id] ?? { x: 0, y: 0 };
+          const origin = current.origins[id] ?? { x: 0, y: 0 };
           next[id] = { x: origin.x + dx, y: origin.y + dy };
         }
         nodeOffsetsRef.current = next;
@@ -376,6 +377,7 @@ export default function Canvas({
     drag.current.mode = null;
     drag.current.id = null;
     drag.current.ids = [];
+    drag.current.origins = {};
     setIsDraggingNode(false);
   };
 
