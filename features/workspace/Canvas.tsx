@@ -61,6 +61,7 @@ interface CanvasNodeData {
   streaming: boolean;
   editing: boolean;
   focusMessageId: string | null;
+  sourcePreview?: string;
   seed?: string;
   pending: boolean;
   focusTarget: boolean;
@@ -93,6 +94,7 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
         streaming={data.streaming}
         editing={data.editing}
         focusMessageId={data.focusMessageId}
+        sourcePreview={data.sourcePreview}
         pending={data.pending}
         seed={data.seed}
         onSelect={data.onSelect}
@@ -369,6 +371,9 @@ export default function Canvas({
     streaming: conv.id === streamingId,
     editing: conv.id === editingId,
     focusMessageId: focusMessage?.convId === conv.id ? focusMessage.msgId : null,
+    sourcePreview: conv.parentId && conv.branchMessageId
+      ? msgs[conv.parentId]?.find((message) => message.id === conv.branchMessageId)?.content?.replace(/\\s+/g, ' ').trim().slice(0, 160)
+      : undefined,
     pending: conv.id === editingId && !(seed && seed.id === conv.id),
     seed: seed?.id === conv.id ? seed.text : undefined,
     focusTarget: conv.id === focusId,
