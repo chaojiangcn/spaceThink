@@ -1,8 +1,6 @@
 'use client';
 
-import React, { Fragment, createElement } from 'react';
-
-type InlinePart = string | React.ReactNode;
+import React, { createElement } from 'react';
 
 function inline(text: string, keyPrefix = 'i'): React.ReactNode[] {
   const token = /(\`[^\`]+\`|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*\n]+\*|_[^_\n]+_|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
@@ -121,7 +119,7 @@ function renderBlocks(source: string, prefix = 'b'): React.ReactNode[] {
 
     const paragraph: string[] = [];
     while (i < lines.length && lines[i].trim() &&
-      !/^\s*(#{1,6}\s|>|[-+*]\s+|\d+[.)]\s+|(\`{3,}|~{3,}))/ .test(lines[i]) &&
+      !/^\s*(#{1,6}\s|>|[-+*]\s+|\d+[.)]\s+|(\`{3,}|~{3,})).test(lines[i]) &&
       !/^\s*(---+|\*\*\*+|___+)\s*$/.test(lines[i]) &&
       !(i + 1 < lines.length && lines[i].includes('|') && isTableDivider(lines[i + 1]))) {
       paragraph.push(lines[i++]);
