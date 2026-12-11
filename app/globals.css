@@ -1670,3 +1670,12 @@ button {
     transition: none !important;
   }
 }
+
+
+/* 节点拖动与画布平移分离：仅节点标题栏是拖动手柄。 */
+.nc-head { cursor: grab; user-select: none; touch-action: none; }
+.nc-head button { cursor: pointer; }
+
+/* 模型配置脱离画布层叠上下文，始终覆盖浮动输入框。 */
+.modal-mask { z-index: 1000; isolation: isolate; }
+.modal { position: relative; z-index: 1; }
