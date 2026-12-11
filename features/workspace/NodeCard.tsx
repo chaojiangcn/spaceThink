@@ -23,6 +23,9 @@ interface Props {
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
   onDelete: () => void;
+  collapsed: boolean;
+  descendantCount: number;
+  onToggleCollapse: () => void;
   onHeightChange: (id: string, height: number) => void;
 }
 
@@ -50,6 +53,9 @@ export default function NodeCard({
   onCommitEdit,
   onCancelEdit,
   onDelete,
+  collapsed,
+  descendantCount,
+  onToggleCollapse,
   onHeightChange,
 }: Props) {
   const [draft, setDraft] = useState('');
@@ -196,6 +202,20 @@ export default function NodeCard({
             {conv.depth === 0 ? '主干' : `第 ${conv.depth} 层枝`} · {messages.length} 条
           </span>
           {streaming && <span className="nc-live">生成中</span>}
+          {descendantCount > 0 && (
+            <button
+              className="nc-branch nodrag nc-collapse"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleCollapse();
+              }}
+              title={collapsed ? '展开所有下级节点' : '折叠所有下级节点'}
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? `展开下级节点，共 ${descendantCount} 个` : `折叠下级节点，共 ${descendantCount} 个`}
+            >
+              {collapsed ? `展开 · ${descendantCount}` : '收起'}
+            </button>
+          )}
           {active && conv.parentId && (
             <button
               className="nc-branch nodrag"
