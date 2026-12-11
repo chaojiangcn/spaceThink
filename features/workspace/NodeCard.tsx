@@ -26,7 +26,6 @@ interface Props {
   collapsed: boolean;
   descendantCount: number;
   onToggleCollapse: () => void;
-  onHeightChange: (id: string, height: number) => void;
 }
 
 interface MenuState {
@@ -56,17 +55,13 @@ export default function NodeCard({
   collapsed,
   descendantCount,
   onToggleCollapse,
-  onHeightChange,
 }: Props) {
   const [draft, setDraft] = useState('');
   const [quote, setQuote] = useState('');
   const [menu, setMenu] = useState<MenuState | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
-  const contentRef = useRef<HTMLDivElement | null>(null);
   const shouldStickToBottomRef = useRef(true);
-  const measureFrameRef = useRef<number | null>(null);
-  const [cardHeight, setCardHeight] = useState(240);
   const reduceMotion = useReducedMotion();
 
   // 仅在用户仍停留在底部时自动跟随；主动向上阅读时不抢滚动位置。
@@ -92,37 +87,6 @@ export default function NodeCard({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [active, focusMessageId, messages, reduceMotion]);
-
-  // ResizeObserver 可能在流式输出时连续触发，用 RAF 合并同一帧的测量，
-  // 并按实际内容高度扩展卡片；达到视口上限后由消息区内部滚动。
-  useEffect(() => {
-    const content = contentRef.current;
-    if (!content || editing) return;
-
-    const measure = () => {
-      if (measureFrameRef.current !== null) return;
-      measureFrameRef.current = window.requestAnimationFrame(() => {
-        measureFrameRef.current = null;
-        const maxHeight = Math.max(220, Math.min(window.innerHeight * 0.76, 760));
-        const nextHeight = Math.min(maxHeight, Math.max(220, Math.ceil(content.scrollHeight + 158)));
-        setCardHeight((current) => (Math.abs(current - nextHeight) < 2 ? current : nextHeight));
-        onHeightChange(conv.id, nextHeight);
-      });
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(content);
-    window.addEventListener('resize', measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', measure);
-      if (measureFrameRef.current !== null) {
-        window.cancelAnimationFrame(measureFrameRef.current);
-        measureFrameRef.current = null;
-      }
-    };
-  }, [active, editing, conv.id, onHeightChange]);
 
   // 输入框飞进节点后，把这句话放到编辑态输入框里
   useEffect(() => {
@@ -189,7 +153,7 @@ export default function NodeCard({
     <>
       <div
         className={`sl-node nc${active ? ' active' : ''}${streaming ? ' is-streaming' : ''}${editing ? ' editing' : ''}${editing && messages.length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
-        style={{ height: active ? (editing ? 190 : cardHeight) : '100%' }}
+        style={{ height: editing ? 190 : '100%' }}
         data-node-id={conv.id}
         onClick={onSelect}
       >
@@ -298,7 +262,7 @@ export default function NodeCard({
                 shouldStickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
               }}
             >
-              <div className="nc-msg-content" ref={contentRef}>
+              <div className="nc-msg-content">
                 {messages.length === 0 && (
                   <p className="nc-empty">这一支还没有对话，从下面开始问。</p>
                 )}
