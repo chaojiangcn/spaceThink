@@ -312,6 +312,7 @@ export default function NodeCard({
               </div>
             )}
           </>
+        )}
       </motion.div>
 
       {menu &&
