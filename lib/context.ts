@@ -35,7 +35,7 @@ export async function buildContext(conv: Conversation): Promise<ChatMessage[]> {
     const next = chain[i + 1];
 
     for (const m of msgs) {
-      if (!m.content.trim()) continue;
+      if (!m.content.trim() || m.status === 'error') continue;
       out.push({ role: m.role, content: m.content });
       if (next && next.branchMessageId === m.id) break;
     }
