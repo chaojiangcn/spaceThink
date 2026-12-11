@@ -1766,3 +1766,33 @@ button {
   .canvas-flow .react-flow__minimap { display: none; }
   .canvas-flow .react-flow__controls { bottom: 12px; left: 12px; }
 }
+
+.canvas-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.canvas-search {
+  width: 168px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+.canvas-search::placeholder { color: var(--muted); }
+.canvas-search-wrap button { box-shadow: none; }
+@media (max-width: 700px) {
+  .canvas-tools { left: 10px; right: 10px; top: 10px; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .canvas-search-wrap { margin-right: auto; }
+  .canvas-search { width: min(130px, 28vw); }
+}
