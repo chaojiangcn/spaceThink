@@ -9,18 +9,18 @@ export default function Landing({ leaving }: Props) {
       <div className="landing-inner">
         <div className="landing-tag">
           <span className="landing-dot" />
-          spaceLearn · 学习树
+          spaceThink · 知识探索空间
         </div>
 
         <h1 className="landing-title">
-          把一次追问
+          从一个知识点出发
           <br />
-          长成一棵知识树
+          展开新的探索路径
         </h1>
 
         <p className="landing-sub">
-          主干往下是课程，枝往右是好奇。<br />
-          追问一个新概念，不会弄丢主线，也不会污染上下文。
+          沿着好奇心深入探索，让不同方向独立展开。<br />
+          主体脉络始终保留，新的发现也能随时回溯。
         </p>
 
         <div className="landing-form landing-form-placeholder" aria-hidden="true">
