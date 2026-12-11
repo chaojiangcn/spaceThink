@@ -498,7 +498,7 @@ export default function App() {
           onCancelEdit={cancelEdit}
           onDelete={deleteBranch}
           onRename={async (convId, title) => {
-            const normalized = title.replace(/\\s+/g, ' ').trim().slice(0, 48);
+            const normalized = title.replace(/\s+/g, ' ').trim().slice(0, 48);
             if (!normalized) return;
             await db.conversations.update(convId, { title: normalized, updatedAt: Date.now() });
             setConvs((current) => current.map((conv) => conv.id === convId ? { ...conv, title: normalized } : conv));
