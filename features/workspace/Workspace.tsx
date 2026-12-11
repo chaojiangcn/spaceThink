@@ -465,6 +465,7 @@ export default function App() {
               <button
                 key={r.id}
                 className={`root-item${r.id === rootId ? ' on' : ''}`}
+                title={r.title}
                 onClick={() => {
                   setFocusId(null);
                   setFocusMessage(null);
