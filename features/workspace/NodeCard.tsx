@@ -254,7 +254,7 @@ export default function NodeCard({
         ) : (
           <>
             <div
-              className="nc-msgs"
+              className="nc-msgs nowheel"
               ref={listRef}
               onMouseUp={onMouseUp}
               onScroll={(event) => {
