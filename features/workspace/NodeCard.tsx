@@ -196,7 +196,7 @@ export default function NodeCard({
           {streaming && <span className="nc-live">生成中</span>}
           {active && conv.parentId && (
             <button
-              className="nc-branch"
+              className="nc-branch nodrag"
               onClick={(e) => {
                 e.stopPropagation();
                 onReturnToParent();
@@ -208,7 +208,7 @@ export default function NodeCard({
           )}
           {!streaming && active && messages.length > 0 && (
             <button
-              className="nc-branch"
+              className="nc-branch nodrag"
               onClick={(e) => {
                 e.stopPropagation();
                 onBranch();
