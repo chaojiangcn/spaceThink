@@ -106,7 +106,6 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
         collapsed={data.collapsed}
         descendantCount={data.descendantCount}
         onToggleCollapse={data.onToggleCollapse}
-        onHeightChange={() => undefined}
       />
       <Handle type="source" position={Position.Right} className="canvas-handle" isConnectable={false} />
     </div>
@@ -400,7 +399,7 @@ export default function Canvas({
           type: 'conversation' as const,
           position: nodeOffsets[conv.id] && existing ? existing.position : point ?? existing?.position ?? { x: 0, y: 0 },
           width: cardW,
-          height: cardH,
+          height: conv.id === editingId ? 190 : cardH,
           dragHandle: '.nc-head',
           data: nodeData(conv),
           selected: existing?.selected ?? false,
