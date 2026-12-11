@@ -1717,7 +1717,7 @@ button {
 .canvas-flow { position: absolute; inset: 0; background: transparent; }
 .canvas-flow .react-flow__pane { cursor: grab; }
 .canvas-flow .react-flow__pane:active { cursor: grabbing; }
-.canvas-flow .react-flow__node { width: 440px; height: 540px; padding: 0; border: 0; background: transparent; }
+.canvas-flow .react-flow__node { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; }
 .canvas-flow .react-flow__node.selected { box-shadow: none; }
 .canvas-flow .react-flow__node:focus,
 .canvas-flow .react-flow__node:focus-visible { outline: none; }
