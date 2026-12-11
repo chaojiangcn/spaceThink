@@ -1830,3 +1830,83 @@ button {
 @media (max-width: 700px) {
   .canvas-search-status { display: none; }
 }
+
+
+/* 探索路径层级：当前会话的祖先链保持清晰，其他分支适度退后。 */
+.canvas-flow .react-flow__edge .react-flow__edge-path {
+  transition: stroke 180ms ease, stroke-width 180ms ease, opacity 180ms ease;
+}
+.canvas-flow:has(.node-frame.path-active) .react-flow__edge:not(.active-path) .react-flow__edge-path {
+  opacity: .28;
+}
+.canvas-flow .react-flow__edge.active-path .react-flow__edge-path {
+  stroke: var(--accent);
+  stroke-width: 2.8;
+  opacity: .95;
+}
+.canvas-flow .node-frame.path-active .sl-node {
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+}
+.canvas-flow .node-frame.root-node.path-active .sl-node {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent), var(--shadow);
+}
+.nc-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.nc-title-text {
+  min-width: 0;
+  flex: 1;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.nc-title-edit {
+  flex: none;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  opacity: .0;
+  cursor: pointer;
+}
+.nc-identity:hover .nc-title-edit,
+.nc-title-edit:focus-visible { opacity: 1; }
+.nc-title-edit:hover { background: var(--panel-2); color: var(--text); }
+.nc-title-form {
+  display: flex;
+  gap: 6px;
+}
+.nc-title-form input {
+  min-width: 0;
+  flex: 1;
+  height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  outline: none;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.nc-title-form button {
+  flex: none;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 11px;
+}
+@media (hover: none) {
+  .nc-title-edit { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-flow .react-flow__edge .react-flow__edge-path { transition: none; }
+}
