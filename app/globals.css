@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@xyflow/react/style.css";
+@import "@xyflow/react/dist/style.css";
 
 @theme inline {
   --color-background: var(--st-color-bg-layout);
