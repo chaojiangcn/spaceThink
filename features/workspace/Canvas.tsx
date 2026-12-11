@@ -265,10 +265,13 @@ export default function Canvas({
     if (!host) return;
     const update = () => {
       const compact = host.getBoundingClientRect().width < 700;
-      setCardSize({
+      const next = {
         width: compact ? Math.max(300, Math.min(360, host.clientWidth - 28)) : CARD_W,
         height: compact ? Math.max(420, Math.min(520, host.clientHeight - 132)) : CARD_H,
-      });
+      };
+      setCardSize((current) => (
+        current.width === next.width && current.height === next.height ? current : next
+      ));
     };
     update();
     const observer = new ResizeObserver(update);
@@ -425,7 +428,33 @@ export default function Canvas({
     })), [convs, pos, hiddenNodeIds]);
 
   const onNodesChange = useCallback((changes: NodeChange<CanvasNode>[]) => {
-    setNodes((current) => applyNodeChanges(changes, current) as CanvasNode[]);
+    if (changes.length === 0) return;
+    setNodes((current) => {
+      const next = applyNodeChanges(changes, current) as CanvasNode[];
+      // React Flow may report dimensions/selection updates that do not actually
+      // change the controlled node model. Returning the same array prevents
+      // redundant controlled-state feedback renders.
+      if (
+        next.length === current.length &&
+        next.every((node, index) => {
+          const previous = current[index];
+          return previous === node || (
+            previous.id === node.id &&
+            previous.type === node.type &&
+            previous.position.x === node.position.x &&
+            previous.position.y === node.position.y &&
+            previous.width === node.width &&
+            previous.height === node.height &&
+            previous.hidden === node.hidden &&
+            previous.selected === node.selected &&
+            previous.dragging === node.dragging &&
+            previous.measured?.width === node.measured?.width &&
+            previous.measured?.height === node.measured?.height
+          );
+        })
+      ) return current;
+      return next;
+    });
   }, []);
 
   const persistPositions = useCallback((draggedNodes: CanvasNode[]) => {
@@ -598,6 +627,10 @@ export default function Canvas({
     flowRef.current = instance;
   }, []);
 
+  const onNodeDragStop = useCallback((_: unknown, __: unknown, dragged: Node[]) => {
+    persistPositions(dragged as CanvasNode[]);
+  }, [persistPositions]);
+
   return (
     <div ref={hostRef} className="canvas">
       <div className="canvas-hint">滚轮缩放 · 空白处拖拽平移 · Shift 多选节点 · 选中文字可「引用 / 深入了解」</div>
@@ -635,7 +668,7 @@ export default function Canvas({
         nodeTypes={nodeTypes}
         onInit={onInit}
         onNodesChange={onNodesChange}
-        onNodeDragStop={(_, __, dragged) => persistPositions(dragged as CanvasNode[])}
+        onNodeDragStop={onNodeDragStop}
         onSelectionChange={onSelectionChange}
         nodeOrigin={NODE_ORIGIN}
         nodesDraggable
