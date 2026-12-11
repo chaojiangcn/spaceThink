@@ -204,6 +204,65 @@ export default function App() {
     await createChild(parent, lastAssistant?.id ?? null);
   };
 
+  const deleteBranch = async (target: Conversation) => {
+    if (!target.parentId) return;
+
+    const allInTree = convs.filter((conv) => conv.rootId === target.rootId);
+    const descendants = new Set<string>([target.id]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const conv of allInTree) {
+        if (conv.parentId && descendants.has(conv.parentId) && !descendants.has(conv.id)) {
+          descendants.add(conv.id);
+          changed = true;
+        }
+      }
+    }
+
+    const ids = [...descendants];
+    if (ids.some((id) => streamingIds[id])) {
+      window.alert('该分支中仍有 AI 回复正在生成，请等待生成结束后再删除。');
+      return;
+    }
+    if (!window.confirm(`确定删除「${target.title}」及其下级的 ${ids.length} 个节点和全部对话记录吗？此操作不可撤销。`)) return;
+
+    const parentId = target.parentId;
+    const nextFocusMessage = target.branchMessageId
+      ? { convId: parentId, msgId: target.branchMessageId }
+      : null;
+
+    await db.transaction('rw', db.conversations, db.messages, db.canvasLayouts, async () => {
+      await db.messages.where('convId').anyOf(ids).delete();
+      await db.conversations.bulkDelete(ids);
+      const layout = await db.canvasLayouts.get(target.rootId);
+      if (layout) {
+        const nextOffsets = { ...layout.nodeOffsets };
+        ids.forEach((id) => { delete nextOffsets[id]; });
+        await db.canvasLayouts.put({ ...layout, nodeOffsets: nextOffsets, updatedAt: Date.now() });
+      }
+    });
+
+    setConvs((current) => current.filter((conv) => !descendants.has(conv.id)));
+    setMsgs((current) => Object.fromEntries(
+      Object.entries(current).filter(([id]) => !descendants.has(id)),
+    ));
+    setStreamingIds((current) => {
+      const next = { ...current };
+      ids.forEach((id) => { delete next[id]; });
+      return next;
+    });
+    if (editingId && descendants.has(editingId)) {
+      setEditingId(null);
+      setSeed(null);
+    }
+    if (activeId && descendants.has(activeId)) {
+      setActiveId(parentId);
+      setFocusMessage(nextFocusMessage);
+    }
+    setFocusId(null);
+  };
+
   const returnToParent = (child: Conversation) => {
     if (!child.parentId) return;
     setActiveId(child.parentId);
@@ -425,6 +484,7 @@ export default function App() {
           onBranch={branchLast}
           onCommitEdit={commitEdit}
           onCancelEdit={cancelEdit}
+          onDelete={deleteBranch}
         />
         {!isConfigured(config) && (
           <button className="key-banner" onClick={() => setSettingsOpen(true)}>
