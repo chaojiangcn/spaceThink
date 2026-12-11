@@ -133,7 +133,7 @@ export default function Canvas({
     setLayoutRootId(null);
     setNodeOffsets({});
     nodeOffsetsRef.current = {};
-    if (!fitKey) return;
+    if (!fitKey || !convs.length || convs.some((conv) => conv.rootId !== fitKey)) return;
     db.canvasLayouts.get(fitKey).then((saved) => {
       if (cancelled) return;
       const validIds = new Set(convs.map((conv) => conv.id));
