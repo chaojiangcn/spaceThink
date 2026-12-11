@@ -18,9 +18,13 @@ const PRESETS: { name: string; baseUrl: string; model: string }[] = [
 
 export default function SettingsModal({ open, config, onSave, onClose }: Props) {
   const [form, setForm] = useState<LLMConfig>(config);
+  const [keyDraft, setKeyDraft] = useState('');
 
   useEffect(() => {
-    if (open) setForm(config);
+    if (open) {
+      setForm(config);
+      setKeyDraft('');
+    }
   }, [open, config]);
 
   useEffect(() => {
@@ -49,7 +53,10 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
             <button
               key={p.name}
               className={`chip${form.baseUrl === p.baseUrl ? ' on' : ''}`}
-              onClick={() => update({ baseUrl: p.baseUrl, model: p.model })}
+              onClick={() => {
+                update({ baseUrl: p.baseUrl, model: p.model, apiKey: '' });
+                setKeyDraft('');
+              }}
             >
               {p.name}
             </button>
@@ -70,16 +77,22 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
           <span>API Key</span>
           <input
             type="password"
-            value={form.apiKey}
-            onChange={(e) => update({ apiKey: e.target.value })}
-            placeholder="sk-..."
-            autoComplete="off"
+            name="spacethink-api-key-entry"
+            value={keyDraft}
+            onChange={(e) => setKeyDraft(e.target.value)}
+            placeholder="输入服务商 API Key"
+            autoComplete="new-password"
+            autoCapitalize="none"
+            spellCheck={false}
           />
+          <small className="modal-key-hint">
+            {form.apiKey ? '当前服务商已保存 Key；留空将保持原配置。切换服务商会清空 Key。' : '尚未保存 API Key。切换服务商不会自动填入 Key。'}
+          </small>
         </label>
 
         <div className="modal-actions">
           <button onClick={onClose}>取消</button>
-          <button className="primary" onClick={() => onSave(form)}>
+          <button className="primary" onClick={() => onSave({ ...form, apiKey: keyDraft.trim() || form.apiKey })}>
             保存
           </button>
         </div>
