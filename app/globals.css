@@ -1424,6 +1424,20 @@ button {
   max-height: min(76dvh, 760px);
   transition: height 260ms cubic-bezier(.2,.75,.25,1);
 }
+/* React Flow disables text selection on nodes by default; restore it for conversation content. */
+.nc-msgs,
+.nc-msg-content,
+.nc-msg,
+.nc-bubble,
+.nc-bubble * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.nc-msgs {
+  cursor: text;
+}
+
 .nc-msgs {
   min-height: 0;
   flex: 1 1 auto;
