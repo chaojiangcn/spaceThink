@@ -737,7 +737,9 @@ button {
   background: rgba(12, 14, 18, 0.4);
   display: grid;
   place-items: center;
-  z-index: 20;
+  /* Settings must always sit above the floating landing-to-canvas composer. */
+  z-index: 100;
+  isolation: isolate;
   backdrop-filter: blur(2px);
 }
 
@@ -1517,6 +1519,11 @@ button {
   border-color: var(--border);
   border-radius: 10px;
   box-shadow: none;
+  /* Let blank space around the floating input pan the canvas underneath. */
+  pointer-events: none;
+}
+.shared-entry-composer.in-canvas > * {
+  pointer-events: auto;
 }
 .shared-entry-composer.in-canvas .landing-input {
   padding: 0;
