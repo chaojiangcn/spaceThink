@@ -134,6 +134,7 @@ export default function Canvas({
     let cancelled = false;
     setLayoutRootId(null);
     setNodeOffsets({});
+    setSelectedNodeIds([]);
     nodeOffsetsRef.current = {};
     if (!fitKey || !convs.length || convs.some((conv) => conv.rootId !== fitKey)) return;
     db.canvasLayouts.get(fitKey).then((saved) => {
@@ -341,7 +342,7 @@ export default function Canvas({
       return;
     }
     if (target.closest('.sl-node, button, input, textarea, a, [data-no-pan]')) return;
-    drag.current = { mode: 'pan', id: null, sx: e.clientX, sy: e.clientY, ox: tf.x, oy: tf.y };
+    drag.current = { mode: 'pan', id: null, ids: [], origins: {}, sx: e.clientX, sy: e.clientY, ox: tf.x, oy: tf.y };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
 
