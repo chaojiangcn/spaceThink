@@ -159,6 +159,14 @@ export default function NodeCard({
     }
   };
 
+  const commitEdit = () => {
+    const text = draft.trim();
+    if (!text || pending) return;
+    setDraft('');
+    setQuote('');
+    onCommitEdit(text);
+  };
+
   const submit = () => {
     const t = draft.trim();
     if (!t || streaming) return;
@@ -227,7 +235,7 @@ export default function NodeCard({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
-                      onCommitEdit(draft.trim());
+                      commitEdit();
                     }
                     if (e.key === 'Escape') onCancelEdit();
                   }}
@@ -241,7 +249,7 @@ export default function NodeCard({
                   className="nc-send"
                   disabled={!draft.trim()}
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => onCommitEdit(draft.trim())}
+                  onClick={commitEdit}
                 >
                   开始
                 </Button>
