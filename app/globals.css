@@ -1767,26 +1767,37 @@ button {
   overflow: hidden;
   box-shadow: var(--shadow);
 }
-.canvas-flow .react-flow__controls {
-  bottom: 16px;
+.canvas-zoom-controls {
+  position: absolute;
+  z-index: 5;
   left: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 10px;
-  overflow: hidden;
+  background: var(--panel);
   box-shadow: var(--shadow);
 }
-.canvas-flow .react-flow__controls-button {
-  background: var(--panel);
+.canvas-zoom-controls button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
   color: var(--text);
-  border-bottom-color: var(--border);
-  fill: currentColor;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
 }
-.canvas-flow .react-flow__controls-button:hover {
-  background: var(--panel-2);
-}
+.canvas-zoom-controls button:last-child { border-bottom: 0; }
+.canvas-zoom-controls button:hover { background: var(--panel-2); color: var(--accent); }
+.canvas-zoom-controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 @media (max-width: 700px) {
   .canvas-flow .react-flow__minimap { display: none; }
-  .canvas-flow .react-flow__controls { bottom: 12px; left: 12px; }
+  .canvas-zoom-controls { bottom: 12px; left: 12px; }
 }
 
 .canvas-search-wrap {
