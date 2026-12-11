@@ -42,6 +42,7 @@ interface Props {
   onBranch: (conv: Conversation) => void;
   onCommitEdit: (id: string, text: string, ask: boolean) => void;
   onCancelEdit: () => void;
+  onDelete: () => void;
 }
 
 interface Pos {
@@ -50,6 +51,7 @@ interface Pos {
 }
 
 interface CanvasNodeData {
+  [key: string]: unknown;
   conv: Conversation;
   messages: Message[];
   active: boolean;
@@ -66,6 +68,7 @@ interface CanvasNodeData {
   onBranch: () => void;
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
+  onDelete: (conv: Conversation) => void;
 }
 
 type CanvasNode = Node<CanvasNodeData, 'conversation'>;
@@ -93,6 +96,7 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
         onBranch={data.onBranch}
         onCommitEdit={data.onCommitEdit}
         onCancelEdit={data.onCancelEdit}
+        onDelete={data.onDelete}
         onHeightChange={() => undefined}
       />
       <Handle type="source" position={Position.Right} className="canvas-handle" isConnectable={false} />
@@ -140,6 +144,7 @@ export default function Canvas({
   onBranch,
   onCommitEdit,
   onCancelEdit,
+  onDelete,
 }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const flowRef = useRef<ReactFlowInstance<CanvasNode, Edge> | null>(null);
@@ -260,9 +265,10 @@ export default function Canvas({
     onBranch: () => onBranch(conv),
     onCommitEdit: (text) => onCommitEdit(conv.id, text, true),
     onCancelEdit,
+    onDelete: () => onDelete(conv),
   }), [
     msgs, activeId, streamingId, editingId, focusMessage, seed, focusId,
-    onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit,
+    onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete,
   ]);
 
   useEffect(() => {
