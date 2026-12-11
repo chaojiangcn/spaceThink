@@ -42,7 +42,7 @@ interface Props {
   onBranch: (conv: Conversation) => void;
   onCommitEdit: (id: string, text: string, ask: boolean) => void;
   onCancelEdit: () => void;
-  onDelete: () => void;
+  onDelete: (conv: Conversation) => void;
 }
 
 interface Pos {
