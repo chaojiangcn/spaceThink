@@ -26,6 +26,7 @@ const CARD_W = 440;
 const CARD_H = 540;
 const GAP_X = 104;
 const GAP_Y = 84;
+const NODE_ORIGIN: [number, number] = [0, 0];
 
 interface Props {
   convs: Conversation[];
@@ -402,12 +403,12 @@ export default function Canvas({
           height: cardH,
           dragHandle: '.nc-head',
           data: nodeData(conv),
-          selected: selectedNodeIds.includes(conv.id),
+          selected: existing?.selected ?? false,
           hidden: hiddenNodeIds.has(conv.id),
         }];
       });
     });
-  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, selectedNodeIds, nodeOffsets, hiddenNodeIds]);
+  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds]);
 
   const edges = useMemo<Edge[]>(() => convs
     .filter((conv) => conv.parentId && pos.has(conv.id) && pos.has(conv.parentId))
@@ -482,21 +483,54 @@ export default function Canvas({
     return () => window.cancelAnimationFrame(frame);
   }, [fitKey, convs.length, layoutRootId, focusId, nodes.length, fit]);
 
+  // 聚焦目标可能位于折叠分支中，先展开所有祖先，再让 React Flow 接收可见节点。
+  useEffect(() => {
+    if (!focusId) {
+      centeredRef.current = null;
+      return;
+    }
+    const target = convs.find((conv) => conv.id === focusId);
+    if (!target) return;
+    const ancestors = new Set<string>();
+    let parentId = target.parentId;
+    while (parentId) {
+      ancestors.add(parentId);
+      parentId = convs.find((conv) => conv.id === parentId)?.parentId ?? null;
+    }
+    const expanded = collapsedNodeIds.filter((id) => !ancestors.has(id));
+    if (expanded.length !== collapsedNodeIds.length) {
+      setCollapsedNodeIds(expanded);
+      persistCollapsedState(expanded);
+    }
+  }, [focusId, convs, collapsedNodeIds, persistCollapsedState]);
+
+  // 等待目标节点进入 React Flow 的受控节点集合后再聚焦，避免只移动视口却未真正选中节点。
   useEffect(() => {
     if (!focusId) {
       centeredRef.current = null;
       return;
     }
     if (centeredRef.current === focusId) return;
-    const point = pos.get(focusId);
-    if (!point || !flowRef.current) return;
+    const target = nodes.find((node) => node.id === focusId && !node.hidden);
+    if (!target || !flowRef.current) return;
     centeredRef.current = focusId;
+    setSelectedNodeIds((current) => current.length === 1 && current[0] === focusId ? current : [focusId]);
+    setNodes((current) => {
+      let changed = false;
+      const next = current.map((node) => {
+        const selected = node.id === focusId;
+        if (node.selected === selected) return node;
+        changed = true;
+        return { ...node, selected };
+      });
+      return changed ? next : current;
+    });
     void flowRef.current.setCenter(
-      point.x + cardW / 2,
-      point.y + 95,
+      target.position.x + cardW / 2,
+      target.position.y + 95,
       { zoom: 0.9, duration: 0 },
     );
-  }, [focusId, pos, cardW]);
+  }, [focusId, nodes, cardW]);
 
   const locateNode = useCallback(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
@@ -551,7 +585,18 @@ export default function Canvas({
   }, [searchQuery, convs, msgs, onSelect, pos, cardW, cardH, collapsedNodeIds, persistCollapsedState]);
 
   const onSelectionChange = useCallback(({ nodes: selected }: { nodes: CanvasNode[] }) => {
-    setSelectedNodeIds(selected.map((node) => node.id));
+    const nextIds = selected.map((node) => node.id).sort();
+    setSelectedNodeIds((current) => {
+      const currentIds = [...current].sort();
+      if (currentIds.length === nextIds.length && currentIds.every((id, index) => id === nextIds[index])) {
+        return current;
+      }
+      return nextIds;
+    });
+  }, []);
+
+  const onInit = useCallback((instance: ReactFlowInstance<CanvasNode, Edge>) => {
+    flowRef.current = instance;
   }, []);
 
   return (
@@ -589,11 +634,11 @@ export default function Canvas({
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
-        onInit={(instance) => { flowRef.current = instance; }}
+        onInit={onInit}
         onNodesChange={onNodesChange}
         onNodeDragStop={(_, __, dragged) => persistPositions(dragged as CanvasNode[])}
         onSelectionChange={onSelectionChange}
-        nodeOrigin={[0, 0]}
+        nodeOrigin={NODE_ORIGIN}
         nodesDraggable
         nodesConnectable={false}
         edgesFocusable={false}
