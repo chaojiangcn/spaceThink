@@ -65,7 +65,7 @@ pnpm dev
 
 1. 在 Vercel 选择 Add New → Project，导入 `chaojiangcn/spaceThink`。
 2. 选择生产分支 `main`。
-3. Framework Preset 选择 Next.js；Install/Build 命令保持默认（`npm install` / `next build`）。Output Directory 保持默认。
+3. Framework Preset 选择 Next.js；`vercel.json` 已显式指定 `pnpm install --no-frozen-lockfile` 和 `pnpm run build`，无需再覆盖安装/构建命令。Output Directory 保持默认。
 4. Deploy。部署后可在 Project Settings → Domains 绑定域名；Analytics 已接入根布局，需在 Vercel 项目中启用 Web Analytics 才能查看数据。
 
 当前不需要服务端环境变量或数据库。模型请求仍由浏览器直连用户选择的服务商，Key 不经过本项目服务器。请注意浏览器本地 Key 的 XSS/扩展风险。未来如增加服务端代理，必须加入身份认证、限流和目标地址白名单/SSRF 防护。
@@ -121,4 +121,4 @@ public/                      # 静态资源
 
 ## Continuous integration
 
-GitHub Actions runs `npm install` and `npm run build` on pushes to `main` and `nextjs-vercel`, and can also be started manually.
+GitHub Actions uses the same package manager as the project (`pnpm install --no-frozen-lockfile` and `pnpm run build`) on pushes to `main` and `nextjs-vercel`, and can also be started manually.
