@@ -432,19 +432,19 @@ export default function App() {
   return (
     <div className={`app${entryActive ? ' entry-transition-active' : ''}${entryHandoff ? ' entry-handoff-active' : ''}`}>
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
-        <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭学习树侧栏">×</button>
+        <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭探索空间侧栏">×</button>
         <div className="brand">
           <span className="logo" />
           <div>
             <strong>spaceThink</strong>
-            <small>主干往下，枝往右</small>
+            <small>让知识探索自然展开</small>
           </div>
         </div>
 
         <div className="side-section">
           <div className="side-head">
-            <span>学习树</span>
-            <button className="icon-btn" onClick={openLanding} title="新建主题树">
+            <span>探索空间</span>
+            <button className="icon-btn" onClick={openLanding} title="新建探索主题">
               ＋
             </button>
           </div>
@@ -464,7 +464,7 @@ export default function App() {
                 <span className="root-sub">{new Date(r.createdAt).toLocaleDateString('zh-CN')}</span>
               </button>
             ))}
-            {!roots.length && <p className="side-empty">还没有主题，点右上角 ＋ 开始。</p>}
+            {!roots.length && <p className="side-empty">还没有探索主题，点击右上角 ＋ 开始。</p>}
           </div>
         </div>
 
@@ -477,7 +477,7 @@ export default function App() {
       </aside>
 
       <main className="main" ref={mainRef}>
-        <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="打开学习树">☰</button>
+        <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="打开探索空间">☰</button>
         {sidebarOpen && <button className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="关闭侧栏" />}
         <Canvas
           convs={convs}
