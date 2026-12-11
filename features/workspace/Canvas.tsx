@@ -111,7 +111,7 @@ export default function Canvas({
   const [isCameraAnimating, setIsCameraAnimating] = useState(false);
   const cameraAnimationTimer = useRef<number | null>(null);
   const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
-  const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; ids: string[]; origins: Record<string, Pos>; sx: number; sy: number; ox: number; oy: number }>({ mode: null, id: null, ids: [], origins: {}, sx: 0, sy: 0, ox: 0, oy: 0 });
+  const drag = useRef<{ mode: 'pan' | 'node' | null; id: string | null; ids: string[]; origins: Record<string, Pos>; sx: number; sy: number; ox: number; oy: number; scale: number }>({ mode: null, id: null, ids: [], origins: {}, sx: 0, sy: 0, ox: 0, oy: 0, scale: 1 });
 
   useEffect(() => {
     const el = ref.current;
@@ -355,18 +355,29 @@ export default function Canvas({
         mode: 'node',
         id: nodeId,
         ids: groupIds,
-        origins: Object.fromEntries(groupIds.map((id) => [id, nodeOffsets[id] ?? { x: 0, y: 0 }])),
+        // Use the node's actual rendered position as the drag origin. A node may
+        // have been auto-shifted by collision avoidance even when it has no saved offset.
+        origins: Object.fromEntries(groupIds.map((id) => {
+          const rendered = pos.get(id);
+          const base = basePos.get(id);
+          return [id, rendered && base
+            ? { x: rendered.x - base.x, y: rendered.y - base.y }
+            : nodeOffsets[id] ?? { x: 0, y: 0 }];
+        })),
         sx: e.clientX,
         sy: e.clientY,
-        ox: nodeOffsets[nodeId]?.x ?? 0,
-        oy: nodeOffsets[nodeId]?.y ?? 0,
+        ox: 0,
+        oy: 0,
+        // Freeze the zoom factor for this gesture so camera updates cannot
+        // change the pointer-to-world coordinate conversion mid-drag.
+        scale: tf.k,
       };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       e.preventDefault();
       return;
     }
     if (target.closest('.sl-node, button, input, textarea, a, [data-no-pan]')) return;
-    drag.current = { mode: 'pan', id: null, ids: [], origins: {}, sx: e.clientX, sy: e.clientY, ox: tf.x, oy: tf.y };
+    drag.current = { mode: 'pan', id: null, ids: [], origins: {}, sx: e.clientX, sy: e.clientY, ox: tf.x, oy: tf.y, scale: tf.k };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
 
@@ -374,8 +385,8 @@ export default function Canvas({
     const current = drag.current;
     if (!current.mode) return;
     if (current.mode === 'node' && current.id) {
-      const dx = (e.clientX - current.sx) / tf.k;
-      const dy = (e.clientY - current.sy) / tf.k;
+      const dx = (e.clientX - current.sx) / current.scale;
+      const dy = (e.clientY - current.sy) / current.scale;
       setNodeOffsets((all) => {
         const next = { ...all };
         for (const id of current.ids) {
@@ -482,7 +493,7 @@ export default function Canvas({
           return (
             <motion.div
               key={c.id}
-              layout="position"
+              layout={isDraggingNode ? false : 'position'}
               initial={reduceMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={reduceMotion
