@@ -123,6 +123,12 @@ export default function NodeCard({
     const el = node instanceof HTMLElement ? node : node?.parentElement;
     const host = el?.closest('[data-msg-id]');
     const msgId = host?.getAttribute('data-msg-id') ?? null;
+    // Streaming placeholders are temporary IDs and are not persisted yet.
+    // A branch must only point to a message that already exists in IndexedDB.
+    if (!msgId || msgId.startsWith('tmp-')) {
+      setMenu(null);
+      return;
+    }
 
     try {
       const rect = sel.getRangeAt(0).getBoundingClientRect();
