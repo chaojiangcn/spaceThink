@@ -173,7 +173,7 @@ export default function NodeCard({
     <>
       <div
         className={`sl-node nc${active ? ' active' : ''}${streaming ? ' is-streaming' : ''}${editing ? ' editing' : ''}${editing && messages.length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
-        style={{ height: editing ? 190 : '100%' }}
+        style={{ height: editing ? 68 : '100%' }}
         data-node-id={conv.id}
         onClick={onSelect}
       >
