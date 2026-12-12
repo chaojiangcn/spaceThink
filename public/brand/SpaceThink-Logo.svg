@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 360" role="img" aria-labelledby="t d"><title id="t">SpaceThink</title><desc id="d">SpaceThink brand logo</desc><defs><linearGradient id="wordmark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9b7bff"/><stop offset="1" stop-color="#55d8d5"/></linearGradient></defs><image href="SpaceThink-Icon.svg" x="8" y="8" width="344" height="344"/><text x="390" y="224" font-family="Inter,Arial,sans-serif" font-size="116" font-weight="650" letter-spacing="-5" fill="#f5f6fa">Space</text><text x="710" y="224" font-family="Inter,Arial,sans-serif" font-size="116" font-weight="650" letter-spacing="-5" fill="url(#wordmark)">Think</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 360" role="img" aria-labelledby="title desc">
+  <title id="title">SpaceThink</title>
+  <desc id="desc">SpaceThink wordmark with the Cutie Boo ghost mascot.</desc>
+  <image href="SpaceThink-Icon.svg" x="8" y="8" width="344" height="344"/>
+  <text x="390" y="224" font-family="Inter,Arial,sans-serif" font-size="116" font-weight="650" letter-spacing="-5" fill="#f5f6fa">Space</text>
+  <text x="710" y="224" font-family="Inter,Arial,sans-serif" font-size="116" font-weight="650" letter-spacing="-5" fill="#9b8cff">Think</text>
+</svg>

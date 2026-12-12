@@ -1,24 +1,24 @@
 # SpaceThink Brand Assets
 
-The approved SpaceThink character icon is the single source of truth. Keep its silhouette, proportions, orientation, and pink gradient unchanged.
+**Cutie Boo is now the official SpaceThink brand character and logo mark.** Use this mascot consistently across the product, app icon, browser favicon, and promotional materials.
 
 ## Brand identity
 - Brand casing: **SpaceThink**
-- Default product appearance: dark
-- Primary logo: `SpaceThink-Logo.svg`
-- Standalone app mark: `SpaceThink-Icon.svg`
-- Favicon: `favicon.svg`
+- Official mascot / logo mark: **Cutie Boo**, the waving white ghost.
+- Primary lockup: `SpaceThink-Logo.svg`
+- Standalone logo / app mark: `SpaceThink-Icon.svg`
+- Browser favicon: `favicon.svg` and `/app/icon.svg`
 - Tagline: `AI Knowledge Exploration`
 - Supporting line: `Explore beyond the conversation`
 
 ## Assets
-- `SpaceThink-Icon.svg` — vector app icon master.
-- `SpaceThink-Logo.svg` — icon + English wordmark lockup.
-- `favicon.svg` — web favicon master.
-- `mascot/Cutie-Boo.svg` — standalone Cutie Boo waving ghost mascot, with rosy cheeks, a pale-blue wavy hem, and golden sparkle accents. This is a supporting character asset, separate from the core SpaceThink logo and app mark.
-- `promo/` — editable vector templates for square social (1080×1080), story (1080×1920), Open Graph (1200×630), and presentation cover (1920×1080).
+- `SpaceThink-Icon.svg` — standalone Cutie Boo logo mark.
+- `SpaceThink-Logo.svg` — Cutie Boo + SpaceThink wordmark lockup.
+- `favicon.svg` — browser favicon using the same mascot.
+- `mascot/Cutie-Boo.svg` — editable mascot master artwork.
+- `promo/` — social, Open Graph, and presentation templates; all use the official mascot through `SpaceThink-Icon.svg`.
 
 ## Usage
-Use the icon alone for app icons, favicon, and compact placements. Use the lockup where the product name needs to be readable. Use Cutie Boo as a friendly supporting mascot in onboarding, empty states, loading moments, and promotional materials; do not replace the official SpaceThink mark with it. Promotional SVGs use a dark background and can be exported as PNG/WebP at target dimensions.
+Use Cutie Boo alone for app icons, favicons, compact placements, loading states, onboarding, and empty states. Use the wordmark lockup where the product name needs to be readable. Keep the mascot's silhouette, proportions, waving pose, rosy cheeks, pale-blue hem, and golden accents consistent. Do not use the previous abstract SpaceThink symbol as a logo.
 
-Do not redraw, stretch, skew, rotate, or recolor the approved SpaceThink character mark.
+Promotional SVGs use a dark background and can be exported as PNG/WebP at target dimensions.
