@@ -2155,3 +2155,6 @@ button {
     padding: 6px;
   }
 }
+
+/* 首次探索会在输入框进入画布后自动发送，不再显示二次确认按钮。 */
+.nc-entry-shell .nc-send { display: none; }
