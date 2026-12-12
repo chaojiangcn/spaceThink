@@ -2204,3 +2204,37 @@ button {
   min-height: 100%;
   overflow: visible;
 }
+
+
+/* Ensure assistant messages participate in normal layout instead of being
+   squeezed to zero by the nested flex containers during node resizing. */
+.canvas-flow .sl-node.nc:not(.nc-entry-shell) .nc-msgs {
+  display: block;
+  flex: 0 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  max-height: min(48dvh, 460px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.canvas-flow .sl-node.nc:not(.nc-entry-shell) .nc-msg-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: min-content;
+}
+.canvas-flow .sl-node.nc:not(.nc-entry-shell) .nc-msg {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  opacity: 1;
+  visibility: visible;
+}
+.canvas-flow .sl-node.nc:not(.nc-entry-shell) .nc-bubble,
+.canvas-flow .sl-node.nc:not(.nc-entry-shell) .md-content {
+  min-width: 0;
+  visibility: visible;
+}
