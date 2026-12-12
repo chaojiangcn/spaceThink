@@ -389,7 +389,7 @@ export default function App() {
       // 等待节点完成布局后测量真实输入区，不再依赖固定延时。
       const locateTarget = (attempt: number) => {
         const target = document.querySelector(
-          `.nc-entry-composer[data-composer-id="${id}"] .nc-input`,
+          `.nc-entry-composer[data-composer-id="${id}"]`,
         ) as HTMLElement | null;
         const rect = target?.getBoundingClientRect();
 
