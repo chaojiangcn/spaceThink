@@ -2180,3 +2180,9 @@ button {
 .sl-node.nc:not(.nc-entry-shell).is-streaming {
   transition-duration: 100ms;
 }
+
+/* The React Flow wrapper follows the measured card height; do not cap the
+   content card to the wrapper's previous (smaller) height while it is growing. */
+.node-frame > .sl-node.nc:not(.nc-entry-shell) {
+  max-height: min(76dvh, 760px);
+}
