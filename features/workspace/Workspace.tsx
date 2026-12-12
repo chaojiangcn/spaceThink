@@ -1,9 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
+import { ChevronRight, Info, Keyboard, Menu, Palette, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
 import Canvas from '@/features/workspace/Canvas';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu } from '@/components/ui/dropdown-menu';
 import Landing from '@/features/landing/Landing';
 import SettingsModal from '@/features/settings/SettingsModal';
 import { db } from '@/lib/db';
@@ -22,6 +23,8 @@ export default function App() {
   const [msgs, setMsgs] = useState<Record<string, Message[]>>({});
   const [streamingIds, setStreamingIds] = useState<Record<string, boolean>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<'model' | 'personalization'>('model');
+  const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [landingVisible, setLandingVisible] = useState(true);
@@ -92,6 +95,22 @@ export default function App() {
   useEffect(() => {
     setConfig(loadConfig());
     setSidebarCollapsed(localStorage.getItem('spaceThink.sidebarCollapsed') === 'true');
+    const savedTheme = localStorage.getItem('spaceThink.theme');
+    if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+    const savedAccent = localStorage.getItem('spaceThink.accent');
+    const accents: Record<string, { color: string; soft: string }> = {
+      blue: { color: '#2f6bff', soft: 'rgba(47, 107, 255, 0.08)' },
+      purple: { color: '#8157e7', soft: 'rgba(129, 87, 231, 0.10)' },
+      green: { color: '#2d9d78', soft: 'rgba(45, 157, 120, 0.10)' },
+      orange: { color: '#d97706', soft: 'rgba(217, 119, 6, 0.10)' },
+    };
+    if (savedAccent && accents[savedAccent]) {
+      document.documentElement.dataset.accent = savedAccent;
+      document.documentElement.style.setProperty('--st-color-accent', accents[savedAccent].color);
+      document.documentElement.style.setProperty('--st-color-accent-soft', accents[savedAccent].soft);
+    }
   }, []);
 
   useEffect(() => {
@@ -493,7 +512,18 @@ export default function App() {
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
         <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭探索空间侧栏"><X size={18} strokeWidth={1.8} /></button>
         <div className="brand">
-          <span className="logo" />
+          {sidebarCollapsed ? (
+            <button
+              className="logo brand-logo-toggle"
+              onClick={toggleSidebarCollapsed}
+              title="展开侧边栏"
+              aria-label="展开侧边栏"
+            >
+              <PanelLeftOpen className="brand-logo-open-icon" size={18} strokeWidth={1.8} />
+            </button>
+          ) : (
+            <span className="logo" />
+          )}
           <div className="brand-copy">
             <strong>spaceThink</strong>
             <small>让知识探索自然展开</small>
@@ -532,15 +562,28 @@ export default function App() {
         </div>
 
         <div className="side-foot">
-          <button className="ghost-btn" onClick={() => setSettingsOpen(true)} title="模型接口">
-            <span className="settings-icon" aria-hidden="true"><Settings2 size={17} strokeWidth={1.8} /></span><span className="settings-label">模型接口</span>
-          </button>
+          <DropdownMenu
+            open={settingsMenuOpen}
+            onOpenChange={setSettingsMenuOpen}
+            ariaLabel="打开设置菜单"
+            trigger={
+              <>
+                <span className="settings-icon" aria-hidden="true"><Settings2 size={17} strokeWidth={1.8} /></span>
+                <span className="settings-label">空间设置</span>
+              </>
+            }
+            items={[
+              { label: '个性化', icon: <Palette size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('personalization'); setSettingsOpen(true); } },
+              { label: '模型接口', icon: <Settings2 size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('model'); setSettingsOpen(true); } },
+              { label: '快捷键', icon: <Keyboard size={16} />, trailing: 'Ctrl / B', dividerBefore: true, onSelect: toggleSidebarCollapsed },
+              { label: '关于 spaceThink', icon: <Info size={16} />, trailing: <ChevronRight size={14} /> },
+            ]}
+          />
           <p className="side-note">数据只存在这台设备的浏览器里</p>
         </div>
       </aside>
 
       <main className="main" ref={mainRef}>
-        <button className="desktop-sidebar-expand" onClick={toggleSidebarCollapsed} title="展开侧边栏" aria-label="展开侧边栏"><PanelLeftOpen size={17} strokeWidth={1.8} /></button>
         <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="打开探索空间"><Menu size={19} strokeWidth={1.8} /></button>
         {sidebarOpen && <button className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="关闭侧栏" />}
         <Canvas
@@ -609,6 +652,7 @@ export default function App() {
 
       <SettingsModal
         open={settingsOpen}
+        tab={settingsTab}
         config={config}
         onSave={handleSaveConfig}
         onClose={() => setSettingsOpen(false)}

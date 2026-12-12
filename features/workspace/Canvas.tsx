@@ -70,6 +70,7 @@ interface CanvasNodeData {
   collapsed: boolean;
   descendantCount: number;
   onToggleCollapse: () => void;
+  onZoomToNode: () => void;
   onSelect: () => void;
   onReturnToParent: () => void;
   onSend: (text: string) => void;
@@ -116,6 +117,7 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
         collapsed={data.collapsed}
         descendantCount={data.descendantCount}
         onToggleCollapse={data.onToggleCollapse}
+        onZoomToNode={data.onZoomToNode}
       />
       <Handle type="source" position={Position.Right} className="canvas-handle" isConnectable={false} />
     </div>
@@ -401,6 +403,23 @@ export default function Canvas({
     persistCollapsedState(next);
   }, [collapsedNodeIds, persistCollapsedState]);
 
+  const zoomToNode = useCallback((id: string) => {
+    const flow = flowRef.current;
+    const node = flow?.getNode(id);
+    if (!node || node.hidden || !flow) return;
+
+    const canvasHeight = hostRef.current?.getBoundingClientRect().height ?? window.innerHeight;
+    const nodeWidth = node.measured?.width ?? node.width ?? cardW;
+    const nodeHeight = nodeHeights[id] ?? node.measured?.height ?? node.height ?? CARD_H;
+    const zoom = Math.max(0.15, (canvasHeight - 40) / nodeHeight);
+
+    void flow.setCenter(
+      node.position.x + nodeWidth / 2,
+      node.position.y + nodeHeight / 2,
+      { zoom, duration: 420 },
+    );
+  }, [cardW, nodeHeights]);
+
   const nodeData = useCallback((conv: Conversation): CanvasNodeData => ({
     conv,
     messages: msgs[conv.id] ?? [],
@@ -419,6 +438,7 @@ export default function Canvas({
     collapsed: collapsedNodeIds.includes(conv.id),
     descendantCount: descendantsById.get(conv.id)?.length ?? 0,
     onToggleCollapse: () => toggleCollapse(conv.id),
+    onZoomToNode: () => zoomToNode(conv.id),
     onSelect: () => onSelect(conv.id),
     onReturnToParent: () => onReturnToParent(conv),
     onSend: (text) => onSend(conv.id, text),
@@ -431,7 +451,7 @@ export default function Canvas({
     onRename: (title) => onRename(conv.id, title),
   }), [
     msgs, activeId, streamingId, editingId, focusMessage, seed, focusId, updateNodeHeight,
-    collapsedNodeIds, descendantsById, activePathIds, toggleCollapse,
+    collapsedNodeIds, descendantsById, activePathIds, toggleCollapse, zoomToNode,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
   ]);
 

@@ -1943,8 +1943,7 @@ button {
     overflow: hidden;
     white-space: nowrap;
   }
-  .sidebar-collapse-btn,
-  .desktop-sidebar-expand {
+  .sidebar-collapse-btn {
     display: grid;
     width: 30px;
     height: 30px;
@@ -1959,15 +1958,37 @@ button {
     cursor: pointer;
     transition: background-color 160ms ease, color 160ms ease;
   }
-  .sidebar-collapse-btn:hover,
-  .desktop-sidebar-expand:hover {
+  .sidebar-collapse-btn:hover {
     background: var(--panel-2);
     color: var(--text);
   }
-  .desktop-sidebar-expand { display: none; }
   .root-rail-icon { display: none; }
   .settings-icon { display: inline-grid; width: 18px; place-items: center; }
   .settings-label { display: inline; }
+  .brand-logo-toggle {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+  }
+  .brand-logo-open-icon {
+    opacity: 0;
+    color: var(--text);
+    transition: opacity 140ms ease;
+  }
+  .brand-logo-toggle:hover .brand-logo-open-icon,
+  .brand-logo-toggle:focus-visible .brand-logo-open-icon {
+    opacity: 1;
+  }
+  .brand-logo-toggle:hover,
+  .brand-logo-toggle:focus-visible {
+    background: transparent;
+  }
+  .brand-logo-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   .sidebar-collapsed {
     grid-template-columns: 64px minmax(0, 1fr);
   }
@@ -2042,20 +2063,9 @@ button {
     width: auto;
     font-size: 16px;
   }
-  .sidebar-collapsed .desktop-sidebar-expand {
-    display: grid;
-    position: absolute;
-    z-index: 12;
-    top: 14px;
-    left: 14px;
-    border-color: var(--border);
-    background: var(--panel);
-    box-shadow: var(--shadow);
-  }
 }
 @media (max-width: 700px) {
-  .sidebar-collapse-btn,
-  .desktop-sidebar-expand { display: none !important; }
+  .sidebar-collapse-btn { display: none !important; }
   .root-rail-icon { display: none; }
 }
 

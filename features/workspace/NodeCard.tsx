@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Pencil, Send, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Pencil, Send, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,7 @@ interface Props {
   collapsed: boolean;
   descendantCount: number;
   onToggleCollapse: () => void;
+  onZoomToNode: () => void;
 }
 
 interface MenuState {
@@ -62,6 +63,7 @@ export default function NodeCard({
   collapsed,
   descendantCount,
   onToggleCollapse,
+  onZoomToNode,
 }: Props) {
   const [draft, setDraft] = useState('');
   const [renaming, setRenaming] = useState(false);
@@ -253,6 +255,18 @@ export default function NodeCard({
               <GitBranch size={14} /> 分支
             </button>
           )}
+          <button
+            type="button"
+            className="nc-branch nodrag nc-zoom-node"
+            title="放大并居中节点"
+            aria-label="放大并居中节点"
+            onClick={(event) => {
+              event.stopPropagation();
+              onZoomToNode();
+            }}
+          >
+            <Maximize2 size={14} />
+          </button>
         </div>
 
         <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0, display: editing && messages.length === 0 ? 'none' : undefined }}>
