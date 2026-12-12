@@ -70,6 +70,8 @@ export default function NodeCard({
   const [menu, setMenu] = useState<MenuState | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const onHeightChangeRef = useRef(onHeightChange);
+  onHeightChangeRef.current = onHeightChange;
   const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
   const shouldStickToBottomRef = useRef(true);
   const reduceMotion = useReducedMotion();
@@ -81,13 +83,13 @@ export default function NodeCard({
     if (!card) return;
     const report = () => {
       const height = Math.ceil(card.getBoundingClientRect().height);
-      if (height > 0) onHeightChange(height);
+      if (height > 0) onHeightChangeRef.current(height);
     };
     report();
     const observer = new ResizeObserver(report);
     observer.observe(card);
     return () => observer.disconnect();
-  }, [onHeightChange, messages, editing, streaming]);
+  }, []);
 
   // 仅在用户仍停留在底部时自动跟随；主动向上阅读时不抢滚动位置。
   useEffect(() => {
