@@ -2104,3 +2104,54 @@ button {
     outline-offset: 2px;
   }
 }
+
+
+/* 首次进入画布时，节点本身紧贴输入区，不再保留空白卡片高度。 */
+.sl-node.nc.nc-entry-shell {
+  min-height: 0;
+  height: 68px;
+  padding: 7px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 32px rgba(16, 24, 40, .10);
+}
+.sl-node.nc.nc-entry-shell:hover,
+.sl-node.nc.nc-entry-shell.active {
+  border-color: var(--border-strong);
+  box-shadow: 0 10px 32px rgba(16, 24, 40, .10);
+}
+.nc-entry-shell .nc-entry-composer,
+.nc-entry-shell .nc-input {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+.nc-entry-shell .nc-entry-composer {
+  display: flex;
+  align-items: center;
+}
+.nc-entry-shell .nc-input {
+  padding: 5px 6px 5px 10px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.nc-entry-shell .nc-input textarea {
+  min-height: 36px;
+  max-height: 44px;
+}
+.canvas-flow .node-frame.is-selected .sl-node.nc-entry-shell {
+  outline: none;
+}
+.node-frame.focus-target .nc-entry-mode {
+  min-height: 0;
+}
+@media (max-width: 700px) {
+  .sl-node.nc.nc-entry-shell {
+    height: 64px;
+    padding: 6px;
+  }
+}
