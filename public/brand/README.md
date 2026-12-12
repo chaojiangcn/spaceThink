@@ -15,7 +15,7 @@ The approved SpaceThink character icon is the single source of truth. Keep its s
 - `SpaceThink-Icon.svg` — vector app icon master.
 - `SpaceThink-Logo.svg` — icon + English wordmark lockup.
 - `favicon.svg` — web favicon master.
-- `mascot/Cutie-Boo.svg` — standalone Cutie Boo ghost mascot; a supporting character asset, separate from the core SpaceThink logo and app mark.
+- `mascot/Cutie-Boo.svg` — standalone Cutie Boo waving ghost mascot, with rosy cheeks, a pale-blue wavy hem, and golden sparkle accents. This is a supporting character asset, separate from the core SpaceThink logo and app mark.
 - `promo/` — editable vector templates for square social (1080×1080), story (1080×1920), Open Graph (1200×630), and presentation cover (1920×1080).
 
 ## Usage
