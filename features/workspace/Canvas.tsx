@@ -73,6 +73,7 @@ interface CanvasNodeData {
   onSelect: () => void;
   onReturnToParent: () => void;
   onSend: (text: string) => void;
+  onHeightChange: (height: number) => void;
   onDiveIn: (msgId: string | null, text: string) => void;
   onBranch: () => void;
   onCommitEdit: (text: string) => void;
@@ -105,6 +106,7 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
         onSelect={data.onSelect}
         onReturnToParent={data.onReturnToParent}
         onSend={data.onSend}
+        onHeightChange={data.onHeightChange}
         onDiveIn={data.onDiveIn}
         onBranch={data.onBranch}
         onCommitEdit={data.onCommitEdit}
@@ -216,6 +218,7 @@ export default function Canvas({
   const flowRef = useRef<ReactFlowInstance<CanvasNode, Edge> | null>(null);
   const [cardSize, setCardSize] = useState({ width: CARD_W, height: CARD_H });
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
+  const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({});
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
   const [collapsedNodeIds, setCollapsedNodeIds] = useState<string[]>([]);
@@ -230,6 +233,14 @@ export default function Canvas({
 
   const cardW = cardSize.width;
   const cardH = cardSize.height;
+  const updateNodeHeight = useCallback((id: string, height: number) => {
+    setNodeHeights((current) => current[id] === height ? current : { ...current, [id]: height });
+    setNodes((current) => {
+      const node = current.find((item) => item.id === id);
+      if (!node || Math.abs((node.height ?? 0) - height) < 1) return current;
+      return current.map((item) => item.id === id ? { ...item, height } : item);
+    });
+  }, []);
   const basePos = useMemo(() => layoutTree(convs, cardW, cardH), [convs, cardW, cardH]);
 
   const pos = useMemo(() => {
@@ -293,6 +304,7 @@ export default function Canvas({
   useEffect(() => {
     setNodes([]);
     setSelectedNodeIds([]);
+    setNodeHeights({});
     setLayoutRootId(null);
     setNodeOffsets({});
     setCollapsedNodeIds([]);
@@ -410,6 +422,7 @@ export default function Canvas({
     onSelect: () => onSelect(conv.id),
     onReturnToParent: () => onReturnToParent(conv),
     onSend: (text) => onSend(conv.id, text),
+    onHeightChange: (height) => updateNodeHeight(conv.id, height),
     onDiveIn: (msgId, text) => onDiveIn(conv, msgId, text),
     onBranch: () => onBranch(conv),
     onCommitEdit: (text) => onCommitEdit(conv.id, text, true),
@@ -417,7 +430,7 @@ export default function Canvas({
     onDelete: () => onDelete(conv),
     onRename: (title) => onRename(conv.id, title),
   }), [
-    msgs, activeId, streamingId, editingId, focusMessage, seed, focusId,
+    msgs, activeId, streamingId, editingId, focusMessage, seed, focusId, updateNodeHeight,
     collapsedNodeIds, descendantsById, activePathIds, toggleCollapse,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
   ]);
@@ -435,7 +448,7 @@ export default function Canvas({
           type: 'conversation' as const,
           position: nodeOffsets[conv.id] && existing ? existing.position : point ?? existing?.position ?? { x: 0, y: 0 },
           width: cardW,
-          height: conv.id === editingId ? 68 : cardH,
+          height: conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150,
           dragHandle: '.nc-head',
           data: nodeData(conv),
           selected: existing?.selected ?? false,
@@ -443,7 +456,7 @@ export default function Canvas({
         }];
       });
     });
-  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds]);
+  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds, editingId, nodeHeights]);
 
   const edges = useMemo<Edge[]>(() => convs
     .filter((conv) => conv.parentId && pos.has(conv.id) && pos.has(conv.parentId))
