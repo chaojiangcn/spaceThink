@@ -2186,3 +2186,21 @@ button {
 .node-frame > .sl-node.nc:not(.nc-entry-shell) {
   max-height: min(76dvh, 760px);
 }
+
+
+/* Render conversation cards in normal flow so their content can determine
+   intrinsic height; React Flow receives that measured height via node.style. */
+.canvas-flow .react-flow__node .node-frame > .sl-node.nc:not(.nc-entry-shell) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto !important;
+  min-height: 0;
+  max-height: min(76dvh, 760px);
+  overflow: visible;
+}
+.canvas-flow .react-flow__node .node-frame {
+  height: auto !important;
+  min-height: 100%;
+  overflow: visible;
+}
