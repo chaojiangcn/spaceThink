@@ -2,6 +2,6 @@
   <title id="title">SpaceThink</title>
   <desc id="desc">SpaceThink wordmark with the Cutie Boo ghost mascot.</desc>
   <image href="SpaceThink-Icon.svg" x="8" y="8" width="344" height="344"/>
-  <text x="390" y="224" font-family="Inter,Arial,sans-serif" font-size="116" font-weight="650" letter-spacing="-5" fill="#f5f6fa">Space</text>
-  <text x="710" y="224" font-family="Inter,Arial,sans-serif" font-size="116" font-weight="650" letter-spacing="-5" fill="#9b8cff">Think</text>
+  <text x="390" y="224" font-family="Inter,Arial,sans-serif" font-size="116" font-weight="650" letter-spacing="-5" fill="#f5f6fa">Cutie</text>
+  <text x="710" y="224" font-family="Inter,Arial,sans-serif" font-size="116" font-weight="650" letter-spacing="-5" fill="#9b8cff">Boo</text>
 </svg>

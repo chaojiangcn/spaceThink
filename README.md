@@ -1,18 +1,18 @@
-# spaceThink
+# Cutie Boo
 
 **Turn linear AI conversations into a visual, branching space for knowledge exploration.**
 
-spaceThink is an AI-powered workspace for exploring ideas beyond the limits of a single chat thread. When an answer introduces an unfamiliar concept or an interesting question, you can branch from the exact point where it appeared, investigate that direction independently, and return to the original discussion without losing your place.
+Cutie Boo is an AI-powered workspace for exploring ideas beyond the limits of a single chat thread. When an answer introduces an unfamiliar concept or an interesting question, you can branch from the exact point where it appeared, investigate that direction independently, and return to the original discussion without losing your place.
 
 > Explore a new question without losing the question you started with.
 
 [简体中文说明](#简体中文)
 
-## Why spaceThink?
+## Why Cutie Boo?
 
 Most AI chat interfaces organize research as one ever-growing message list. As a conversation moves into side topics, the original question and useful context get buried. Different lines of inquiry become mixed together, and returning to an earlier point takes effort.
 
-spaceThink makes the structure of exploration visible:
+Cutie Boo makes the structure of exploration visible:
 
 - Keep the main conversation intact.
 - Create a branch from a specific message or selected passage.
@@ -87,7 +87,7 @@ Open http://localhost:3000.
 
 ### Configure an AI provider
 
-On first use, enter a research question and start exploring. If no API key has been configured, spaceThink opens the model settings dialog. Choose a provider, enter its API key, and save; the pending question is then sent automatically.
+On first use, enter a research question and start exploring. If no API key has been configured, Cutie Boo opens the model settings dialog. Choose a provider, enter its API key, and save; the pending question is then sent automatically.
 
 The built-in presets are:
 
@@ -102,7 +102,7 @@ You can also enter a custom OpenAI-compatible Base URL and model name.
 
 ## Deployment
 
-spaceThink can be deployed to Vercel:
+Cutie Boo can be deployed to Vercel:
 
 1. Import chaojiangcn/spaceThink as a Vercel project.
 2. Use main as the production branch.
@@ -116,7 +116,7 @@ No server-side database or environment variables are required by the current imp
 
 - Conversations, topic metadata, and canvas layout are stored locally in the browser using IndexedDB via Dexie.
 - Model requests are sent directly from the browser to the provider selected by the user.
-- The API key is stored in the browser's local storage and is not sent to the spaceThink application server.
+- The API key is stored in the browser's local storage and is not sent to the Cutie Boo application server.
 - This architecture does not currently provide accounts, cloud conversation storage, cross-device synchronization, or cloud backups.
 - Browser-stored API keys can still be exposed by malicious scripts or browser extensions. Only use this application in a browser environment you trust.
 
@@ -155,7 +155,7 @@ Feature-specific code belongs in features/; app/ is kept focused on routing, lay
 
 ## Current limitations
 
-spaceThink is currently a local-first, single-device application. The following capabilities are not implemented:
+Cutie Boo is currently a local-first, single-device application. The following capabilities are not implemented:
 
 - User accounts and multi-device synchronization
 - Cloud-stored conversations and cloud backup
@@ -193,7 +193,7 @@ pnpm run build
 
 ## 简体中文
 
-**spaceThink 是一个面向知识探索的 AI 可视化工作空间。**
+**Cutie Boo 是一个面向知识探索的 AI 可视化工作空间。**
 
 它希望解决线性 AI 对话中的一个问题：当回答引出新的概念或知识盲区时，用户需要深入探索，但又不应该因此打断或丢失原来的研究主线。
 
@@ -233,4 +233,4 @@ pnpm dev
 
 **深入一个新问题，不应该让用户丢失正在研究的原问题。**
 
-spaceThink 希望让 AI 对话从一条不断增长的消息列表，变成一张可以展开、关联和回溯的知识探索空间。
+Cutie Boo 希望让 AI 对话从一条不断增长的消息列表，变成一张可以展开、关联和回溯的知识探索空间。

@@ -127,7 +127,7 @@ export default function SettingsModal({ open, tab = 'model', config, onSave, onC
         ) : (
           <>
             <p className={styles.description}>
-              把 Key 存在本机浏览器里，请求由你的浏览器直连服务商。spaceThink 不上传任何数据。
+              把 Key 存在本机浏览器里，请求由你的浏览器直连服务商。Cutie Boo 不上传任何数据。
             </p>
 
             <div className={styles.presetRow}>

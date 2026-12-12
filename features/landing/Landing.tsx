@@ -9,10 +9,10 @@ export default function Landing({ leaving }: Props) {
     <div className={`landing${leaving ? ' leaving' : ''}`}>
       <div className="landing-glow" />
       <div className="landing-inner">
-        <Image className="landing-brand-mark" src="/brand/SpaceThink-Icon.svg" alt="SpaceThink" width={56} height={56} priority />
+        <Image className="landing-brand-mark" src="/brand/SpaceThink-Icon.svg" alt="Cutie Boo" width={56} height={56} priority />
         <div className="landing-tag">
           <span className="landing-dot" />
-          SpaceThink · AI Knowledge Exploration
+          Cutie Boo · AI Knowledge Exploration
         </div>
 
         <h1 className="landing-title">

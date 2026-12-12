@@ -3,9 +3,9 @@ import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SpaceThink — AI Knowledge Exploration',
+  title: 'Cutie Boo — AI Knowledge Exploration',
   description: 'Explore beyond the conversation. Branch from AI conversations to investigate ideas, questions, and knowledge in a visual canvas.',
-  applicationName: 'SpaceThink',
+  applicationName: 'Cutie Boo',
   icons: {
     icon: '/brand/favicon.svg',
   },
