@@ -435,7 +435,7 @@ export default function Canvas({
           type: 'conversation' as const,
           position: nodeOffsets[conv.id] && existing ? existing.position : point ?? existing?.position ?? { x: 0, y: 0 },
           width: cardW,
-          height: conv.id === editingId ? 190 : cardH,
+          height: conv.id === editingId ? 68 : cardH,
           dragHandle: '.nc-head',
           data: nodeData(conv),
           selected: existing?.selected ?? false,
