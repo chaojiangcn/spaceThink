@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: 'Explore beyond the conversation. Branch from AI conversations to investigate ideas, questions, and knowledge in a visual canvas.',
   applicationName: 'Cutie Boo',
   icons: {
-    icon: '/brand/favicon.svg',
+    icon: '/brand/favicon.png',
   },
 };
 

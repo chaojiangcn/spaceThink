@@ -14,7 +14,7 @@
 - `Cutie-Boo-Icon.png` — standalone Cutie Boo logo mark.
 - `Cutie-Boo-Logo.svg` — mascot + Cutie Boo wordmark lockup.
 - `favicon.png` — browser favicon using the same mascot.
-- `mascot/Cutie-Boo.svg` — original approved PNG artwork (raster master).
+- `mascot/Cutie-Boo.svg` — approved source artwork (raster master).
 - `promo/` — social, Open Graph, and presentation templates using the official name and mascot.
 
 ## Usage
