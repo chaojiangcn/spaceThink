@@ -5,16 +5,16 @@
 ## Brand identity
 - Product / brand name: **Cutie Boo**
 - Primary lockup: `Cutie-Boo-Logo.svg`
-- Standalone logo / app mark: `Cutie-Boo-Icon.svg`
-- Browser favicon: `favicon.svg` and `/app/icon.svg`
+- Standalone logo / app mark: `Cutie-Boo-Icon.png`
+- Browser favicon: `favicon.png` and `/app/icon.png`
 - Tagline: `AI Knowledge Exploration`
 - Supporting line: `Explore beyond the conversation`
 
 ## Assets
-- `Cutie-Boo-Icon.svg` — standalone Cutie Boo logo mark.
+- `Cutie-Boo-Icon.png` — standalone Cutie Boo logo mark.
 - `Cutie-Boo-Logo.svg` — mascot + Cutie Boo wordmark lockup.
-- `favicon.svg` — browser favicon using the same mascot.
-- `mascot/Cutie-Boo.svg` — editable mascot master artwork.
+- `favicon.png` — browser favicon using the same mascot.
+- `mascot/Cutie-Boo.svg` — original approved PNG artwork (raster master).
 - `promo/` — social, Open Graph, and presentation templates using the official name and mascot.
 
 ## Usage

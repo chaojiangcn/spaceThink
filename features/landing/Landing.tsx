@@ -9,7 +9,7 @@ export default function Landing({ leaving }: Props) {
     <div className={`landing${leaving ? ' leaving' : ''}`}>
       <div className="landing-glow" />
       <div className="landing-inner">
-        <Image className="landing-brand-mark" src="/brand/Cutie-Boo-Icon.svg" alt="Cutie Boo" width={56} height={56} priority />
+        <Image className="landing-brand-mark" src="/brand/Cutie-Boo-Icon.png" alt="Cutie Boo" width={56} height={56} priority />
         <div className="landing-tag">
           <span className="landing-dot" />
           Cutie Boo · AI Knowledge Exploration
