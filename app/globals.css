@@ -2248,3 +2248,37 @@ button {
   min-width: 0;
   visibility: visible;
 }
+
+
+/* Official SpaceThink brand mark */
+.brand .logo {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: none;
+}
+.brand-logo-toggle {
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+.brand-logo-toggle .brand-logo-image {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  transition: opacity 140ms ease;
+}
+.brand-logo-toggle .brand-logo-open-icon {
+  position: absolute;
+  inset: 0;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--panel);
+}
+.brand-logo-toggle:hover .brand-logo-image,
+.brand-logo-toggle:focus-visible .brand-logo-image { opacity: .16; }

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ChevronRight, Info, Keyboard, Menu, Palette, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
 import Canvas from '@/features/workspace/Canvas';
@@ -96,9 +97,7 @@ export default function App() {
     setConfig(loadConfig());
     setSidebarCollapsed(localStorage.getItem('spaceThink.sidebarCollapsed') === 'true');
     const savedTheme = localStorage.getItem('spaceThink.theme');
-    if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') {
-      document.documentElement.dataset.theme = savedTheme;
-    }
+    document.documentElement.dataset.theme = savedTheme === 'light' || savedTheme === 'system' ? savedTheme : 'dark';
     const savedAccent = localStorage.getItem('spaceThink.accent');
     const accents: Record<string, { color: string; soft: string }> = {
       blue: { color: '#2f6bff', soft: 'rgba(47, 107, 255, 0.08)' },
@@ -519,14 +518,15 @@ export default function App() {
               title="展开侧边栏"
               aria-label="展开侧边栏"
             >
+              <Image className="brand-logo-image" src="/brand/SpaceThink-Icon.svg" alt="" width={26} height={26} priority />
               <PanelLeftOpen className="brand-logo-open-icon" size={18} strokeWidth={1.8} />
             </button>
           ) : (
-            <span className="logo" />
+            <Image className="logo" src="/brand/SpaceThink-Icon.svg" alt="SpaceThink" width={26} height={26} priority />
           )}
           <div className="brand-copy">
-            <strong>spaceThink</strong>
-            <small>让知识探索自然展开</small>
+            <strong>SpaceThink</strong>
+            <small>Explore beyond the conversation</small>
           </div>
           <button className="sidebar-collapse-btn" onClick={toggleSidebarCollapsed} title="收起侧边栏" aria-label="收起侧边栏"><PanelLeftClose size={17} strokeWidth={1.8} /></button>
         </div>
@@ -576,7 +576,7 @@ export default function App() {
               { label: '个性化', icon: <Palette size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('personalization'); setSettingsOpen(true); } },
               { label: '模型接口', icon: <Settings2 size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('model'); setSettingsOpen(true); } },
               { label: '快捷键', icon: <Keyboard size={16} />, trailing: 'Ctrl / B', dividerBefore: true, onSelect: toggleSidebarCollapsed },
-              { label: '关于 spaceThink', icon: <Info size={16} />, trailing: <ChevronRight size={14} /> },
+              { label: 'About SpaceThink', icon: <Info size={16} />, trailing: <ChevronRight size={14} /> },
             ]}
           />
           <p className="side-note">数据只存在这台设备的浏览器里</p>
