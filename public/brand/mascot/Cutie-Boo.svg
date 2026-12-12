@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Cutie Boo mascot</title>
+  <desc id="desc">A friendly white ghost with large glossy black eyes, pink cheeks, a tiny smile, and a pale blue wavy hem on a soft blue background.</desc>
+  <rect width="1024" height="1024" fill="#B9DDF8"/>
+  <defs>
+    <clipPath id="ghost-clip">
+      <path d="M512 196 C408 196 347 261 322 350 L302 425 C253 455 207 489 204 547 C202 588 223 611 256 610 C277 609 294 596 309 578 L282 704 C269 760 290 790 333 790 C371 790 406 770 440 775 C470 780 483 815 512 820 C541 815 554 780 584 775 C618 770 653 790 691 790 C734 790 755 760 742 704 L715 578 C730 596 747 609 768 610 C801 611 822 588 820 547 C817 489 771 455 722 425 L702 350 C677 261 616 196 512 196 Z"/>
+    </clipPath>
+  </defs>
+  <path d="M512 196 C408 196 347 261 322 350 L302 425 C253 455 207 489 204 547 C202 588 223 611 256 610 C277 609 294 596 309 578 L282 704 C269 760 290 790 333 790 C371 790 406 770 440 775 C470 780 483 815 512 820 C541 815 554 780 584 775 C618 770 653 790 691 790 C734 790 755 760 742 704 L715 578 C730 596 747 609 768 610 C801 611 822 588 820 547 C817 489 771 455 722 425 L702 350 C677 261 616 196 512 196 Z" fill="#fff" stroke="#050505" stroke-width="9" stroke-linejoin="round"/>
+  <g clip-path="url(#ghost-clip)">
+    <path d="M270 732 C320 770 359 741 404 722 C448 703 477 724 512 758 C548 724 577 703 620 722 C665 741 704 770 754 732 L780 850 L244 850 Z" fill="#D9F3FC"/>
+  </g>
+  <ellipse cx="425" cy="461" rx="52" ry="62" fill="#050505"/>
+  <ellipse cx="599" cy="461" rx="52" ry="62" fill="#050505"/>
+  <circle cx="405" cy="445" r="15" fill="#fff"/>
+  <circle cx="579" cy="445" r="15" fill="#fff"/>
+  <ellipse cx="441" cy="495" rx="11" ry="6" fill="#D9F3FC"/>
+  <ellipse cx="615" cy="495" rx="11" ry="6" fill="#D9F3FC"/>
+  <ellipse cx="375" cy="550" rx="48" ry="25" fill="#F5AEBB"/>
+  <ellipse cx="649" cy="550" rx="48" ry="25" fill="#F5AEBB"/>
+  <path d="M485 516 C489 536 503 546 512 546 C521 546 535 536 539 516" fill="none" stroke="#050505" stroke-width="8" stroke-linecap="round"/>
+</svg>
