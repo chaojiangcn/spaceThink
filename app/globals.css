@@ -2156,3 +2156,27 @@ button {
 
 /* 首次探索会在输入框进入画布后自动发送，不再显示二次确认按钮。 */
 .nc-entry-shell .nc-send { display: none; }
+
+
+/* Conversation cards size to their content: the prompt appears first, then
+   streamed assistant content progressively extends the same canvas node. */
+.sl-node.nc:not(.nc-entry-shell) {
+  height: auto !important;
+  min-height: 0;
+  max-height: min(76dvh, 760px);
+}
+.sl-node.nc:not(.nc-entry-shell) .nc-msgs {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: min(48dvh, 460px);
+  overflow-y: auto;
+}
+.sl-node.nc:not(.nc-entry-shell) .nc-msg-content {
+  min-height: 0;
+}
+.sl-node.nc:not(.nc-entry-shell) {
+  transition: height 150ms cubic-bezier(.2,.75,.25,1);
+}
+.sl-node.nc:not(.nc-entry-shell).is-streaming {
+  transition-duration: 100ms;
+}
