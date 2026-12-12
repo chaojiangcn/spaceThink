@@ -20,6 +20,7 @@ interface Props {
   onSelect: () => void;
   onReturnToParent: () => void;
   onSend: (text: string) => void;
+  onHeightChange: (height: number) => void;
   onDiveIn: (msgId: string | null, text: string) => void;
   onBranch: () => void;
   onCommitEdit: (text: string) => void;
@@ -51,6 +52,7 @@ export default function NodeCard({
   onSelect,
   onReturnToParent,
   onSend,
+  onHeightChange,
   onDiveIn,
   onBranch,
   onCommitEdit,
@@ -67,9 +69,25 @@ export default function NodeCard({
   const [quote, setQuote] = useState('');
   const [menu, setMenu] = useState<MenuState | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
   const shouldStickToBottomRef = useRef(true);
   const reduceMotion = useReducedMotion();
+
+  // Report the card's natural content height to React Flow so the canvas node
+  // grows with the user prompt first, then with each streamed assistant chunk.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const report = () => {
+      const height = Math.ceil(card.getBoundingClientRect().height);
+      if (height > 0) onHeightChange(height);
+    };
+    report();
+    const observer = new ResizeObserver(report);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [onHeightChange, messages, editing, streaming]);
 
   // 仅在用户仍停留在底部时自动跟随；主动向上阅读时不抢滚动位置。
   useEffect(() => {
@@ -172,8 +190,9 @@ export default function NodeCard({
   return (
     <>
       <div
+        ref={cardRef}
         className={`sl-node nc${active ? ' active' : ''}${streaming ? ' is-streaming' : ''}${editing ? ' editing' : ''}${editing && messages.length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
-        style={{ height: editing ? 68 : '100%' }}
+        style={{ height: editing ? 68 : 'auto' }}
         data-node-id={conv.id}
         onClick={onSelect}
       >
