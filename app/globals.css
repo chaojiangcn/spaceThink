@@ -1412,17 +1412,17 @@ button {
 }
 .node-frame.focus-target .nc-composer.pending { animation: none; }
 .node-frame.focus-target .nc-entry-mode {
-  min-height: 190px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
-.nc-entry-space { flex: 1; min-height: 18px; }
-.nc-entry-composer { flex: none; }
+.nc-entry-space { display: none; }
+.nc-entry-composer { flex: 1 1 auto; min-height: 0; width: 100%; }
 .sl-node.nc {
   height: auto;
-  min-height: 190px;
+  min-height: 0;
   max-height: min(76dvh, 760px);
-  transition: height 260ms cubic-bezier(.2,.75,.25,1);
+  transition: height 180ms cubic-bezier(.2,.75,.25,1);
 }
 /* React Flow disables text selection on nodes by default; restore it for conversation content. */
 .nc-msgs,
@@ -1465,7 +1465,7 @@ button {
 }
 @media (max-width: 700px) {
   .sl-node.nc { max-height: min(76dvh, 760px); }
-  .node-frame.focus-target .nc-entry-mode { min-height: 190px; }
+  .node-frame.focus-target .nc-entry-mode { min-height: 0; }
 }
 
 
@@ -2110,7 +2110,7 @@ button {
 .sl-node.nc.nc-entry-shell {
   min-height: 0;
   height: 68px;
-  padding: 7px;
+  padding: 0;
   overflow: hidden;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -2124,14 +2124,12 @@ button {
 }
 .nc-entry-shell .nc-entry-composer,
 .nc-entry-shell .nc-input {
+  display: flex;
+  align-items: center;
   width: 100%;
   height: 100%;
   min-height: 0;
   box-sizing: border-box;
-}
-.nc-entry-shell .nc-entry-composer {
-  display: flex;
-  align-items: center;
 }
 .nc-entry-shell .nc-input {
   padding: 5px 6px 5px 10px;
