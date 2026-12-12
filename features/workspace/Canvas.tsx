@@ -238,7 +238,7 @@ export default function Canvas({
     setNodes((current) => {
       const node = current.find((item) => item.id === id);
       if (!node || Math.abs((node.height ?? 0) - height) < 1) return current;
-      return current.map((item) => item.id === id ? { ...item, height } : item);
+      return current.map((item) => item.id === id ? { ...item, style: { ...item.style, height } } : item);
     });
   }, []);
   const basePos = useMemo(() => layoutTree(convs, cardW, cardH), [convs, cardW, cardH]);
@@ -447,8 +447,10 @@ export default function Canvas({
           id: conv.id,
           type: 'conversation' as const,
           position: nodeOffsets[conv.id] && existing ? existing.position : point ?? existing?.position ?? { x: 0, y: 0 },
-          width: cardW,
-          height: conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150,
+          style: {
+            width: cardW,
+            height: conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150,
+          },
           dragHandle: '.nc-head',
           data: nodeData(conv),
           selected: existing?.selected ?? false,
