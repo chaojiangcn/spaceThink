@@ -1,124 +1,236 @@
 # spaceThink
 
-**让 AI 对话从线性交流，变成可展开、可关联、可回溯的知识探索。**
+**Turn linear AI conversations into a visual, branching space for knowledge exploration.**
 
-spaceThink 是一个 AI 驱动的知识探索工作空间。它解决的不是 AI 能不能回答问题，而是用户在持续探索一个知识点时，如何深入新发现的知识盲区，同时不丢失原本的研究主题、上下文和思考进度。
+spaceThink is an AI-powered workspace for exploring ideas beyond the limits of a single chat thread. When an answer introduces an unfamiliar concept or an interesting question, you can branch from the exact point where it appeared, investigate that direction independently, and return to the original discussion without losing your place.
 
-主流 AI 产品通常将交流组织成一条不断增长的消息列表。当 AI 的回答引出一个新概念或未知问题，用户想继续深入时，只能在同一条会话里不断追问。新问题越聊越深，原本的主体知识点就越容易被挤到历史记录中。用户需要反复向上翻找，才能回到之前的讨论现场；不同方向的上下文也容易混在一起。
+> Explore a new question without losing the question you started with.
 
-spaceThink 将探索过程组织为一个可视化的知识空间：**主体会话保持完整，每个值得深入的知识盲区都可以从原对话的具体位置发起独立分支。** 用户可以在分支中持续探索，再随时返回主体，沿着原来的思路继续前进。
+[简体中文说明](#简体中文)
 
-## 核心场景：发现知识盲区，深入探索而不打断主线
+## Why spaceThink?
 
-例如，用户正在研究「大语言模型是如何产生回答的？」AI 在解释过程中提到了 Transformer、Attention、Token 预测和 Embedding。用户发现自己并不了解 Attention，于是希望深入研究 Query、Key、Value 和 Self-Attention。
+Most AI chat interfaces organize research as one ever-growing message list. As a conversation moves into side topics, the original question and useful context get buried. Different lines of inquiry become mixed together, and returning to an earlier point takes effort.
 
-在传统线性会话中，这些追问会继续堆叠在原对话后面，主体问题和之前的解释逐渐被推入历史记录。spaceThink 让用户直接从提到 Attention 的消息或知识点发起分支：
+spaceThink makes the structure of exploration visible:
 
-1. **发现盲区**：在 AI 回复中遇到不理解的概念、论点或延伸问题。
-2. **发起分支**：从对应消息或知识点创建新的探索会话，不必重新描述问题。
-3. **独立深入**：在分支中围绕新知识点继续追问，拥有独立的会话上下文。
-4. **返回主体**：主体会话原样保留，用户可以回到原来的消息位置和研究进度。
-5. **继续前进**：从主体或分支中发现新的盲区，继续展开更多探索路径。
+- Keep the main conversation intact.
+- Create a branch from a specific message or selected passage.
+- Continue the new line of inquiry in its own conversation context.
+- See where each branch came from.
+- Return to the parent conversation and the original branching point.
 
-核心体验是：**深入一个新问题，不应该让用户丢失正在研究的原问题。**
+## How it works
 
-## 产品核心概念
+Imagine asking an AI assistant: **How do large language models generate responses?** The answer mentions Transformers, attention, token prediction, and embeddings. You realize that attention is unfamiliar and want to understand Query, Key, Value, and self-attention.
 
-- **主体（Main Topic）**：当前正在探索的核心知识主题及其主会话，承载主要研究脉络。
-- **分支（Branch）**：从主体或其他分支中的某条消息、某个知识点发起的延伸探索方向。
-- **节点（Node）**：一个拥有独立消息记录和会话上下文的 AI 会话。主体和分支都由节点承载。
-- **探索空间（Workspace）**：组织主体与分支、呈现来源关系，并支持定位、切换和回溯的整体画布。
+Instead of extending the original thread with a long series of side questions:
 
-分支不是简单复制一份原会话，也不是把所有历史消息塞进一个更大的聊天窗口。它应该明确记录从哪里分叉，并只继承到分叉位置所需的上下文；分支后续的讨论独立发展，不反向污染主体会话。这样既能理解新问题的来龙去脉，也能保持不同探索方向的边界。
+1. **Spot a knowledge gap** in an AI response.
+2. **Start a branch** from the relevant message or selected text.
+3. **Explore independently** in a separate conversation.
+4. **Return to the parent** and resume from the original branching point.
+5. **Branch again** whenever another question deserves its own exploration.
 
-## 核心价值
+Branches retain the upstream context needed to understand the question, up to the selected source message. Their subsequent messages remain independent and do not alter the parent conversation.
 
-| 价值 | 说明 |
+## Core concepts
+
+| Concept | Description |
 | --- | --- |
-| 展开 | 从 AI 回复中发现新问题后，直接沿着该知识点深入探索。 |
-| 保留 | 探索新方向时，主体会话和原有研究进度始终保留。 |
-| 隔离 | 不同分支拥有独立上下文，避免多个问题在同一条消息列表中混杂。 |
-| 回溯 | 通过节点关系找到知识点的来源，随时回到之前的探索现场。 |
-| 延伸 | 分支还可以继续产生分支，让探索路径自然生长。 |
+| **Main topic** | The central subject and its primary conversation. |
+| **Branch** | An independent exploration path created from a message in a parent conversation. |
+| **Node** | A conversation with its own message history and context. Main topics and branches are both represented as nodes. |
+| **Workspace** | The visual canvas that organizes nodes, shows their relationships, and lets you navigate the exploration. |
 
-## 产品设计原则
+## Product principles
 
-- **以知识探索为中心，而不是以聊天记录为中心。** 画布和节点应帮助用户理解探索结构，而不是仅仅把消息列表换一种外观。
-- **主体始终可回到。** 深入分支不能覆盖、移动或破坏主体会话的原始内容与进度。
-- **从上下文出发创建分支。** 分支应关联明确的来源消息或知识点，并继承理解该问题所需的分叉前上下文。
-- **会话独立，关系清晰。** 每个节点拥有独立会话，但节点之间保留清晰的父子来源关系。
-- **探索可以递归展开。** 主体和分支都可以成为下一次分支探索的起点。
-- **回到现场，而不只是回到记录。** 用户切换节点时，应能恢复对应会话的内容与探索位置。
+- **Knowledge first, chat history second.** The canvas should help people understand how ideas connect, not merely display messages in a different layout.
+- **The main thread stays intact.** Exploring a side topic must not overwrite or disrupt the original conversation.
+- **Branches have explicit origins.** Every branch should retain a clear relationship to the message or passage that inspired it.
+- **Independent context, visible relationships.** Each node has its own conversation while the parent-child relationship remains clear.
+- **Exploration is recursive.** Any main topic or branch can become the starting point for another branch.
+- **Return to the moment, not just the transcript.** Switching back should help restore the relevant message and exploration position.
 
-## 本地开发
+## Features
 
-需要 Node.js 20.9+。
+- Visual conversation canvas built with React Flow (@xyflow/react).
+- Independent main and branch conversations with upstream context inherited to the branch point.
+- Create a branch from selected text in an AI response and continue exploring that passage.
+- Create a new branch from the latest conversation response.
+- Recursive branch trees with collapse, expand, and branch deletion.
+- Canvas node dragging, pan, zoom, fit-to-view, and focus navigation.
+- Persistent node positions, collapsed state, and viewport per topic.
+- Search across topic titles and conversation messages, with navigation to matching nodes.
+- Independently scrollable message areas with selectable and copyable text.
+- Markdown rendering for common content such as headings, lists, quotes, code blocks, tables, and links.
+- Streaming responses through OpenAI-compatible chat completion APIs.
+- Failed responses remain visible in the local conversation history.
+- The first research prompt is sent automatically after the landing composer transitions into the canvas.
+- If no API key is configured, the app prompts for model settings and resumes sending the pending prompt after the configuration is saved.
+
+## Getting started
+
+### Requirements
+
+- Node.js 20.9 or later
+- pnpm 9.15.5 (the version declared in package.json)
+
+### Install and run
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-访问 http://localhost:3000。首次使用点击「模型接口」，配置 OpenAI 兼容服务商的 Base URL、模型名和 API Key。预设支持 DeepSeek、智谱 GLM、OpenAI、OpenRouter。
+Open http://localhost:3000.
 
-## Vercel 部署
+### Configure an AI provider
 
-1. 在 Vercel 选择 Add New → Project，导入 `chaojiangcn/spaceThink`。
-2. 选择生产分支 `main`。
-3. Framework Preset 选择 Next.js；`vercel.json` 已显式指定 `pnpm install --no-frozen-lockfile` 和 `pnpm run build`，无需再覆盖安装/构建命令。Output Directory 保持默认。
-4. Deploy。部署后可在 Project Settings → Domains 绑定域名；Analytics 已接入根布局，需在 Vercel 项目中启用 Web Analytics 才能查看数据。
+On first use, enter a research question and start exploring. If no API key has been configured, spaceThink opens the model settings dialog. Choose a provider, enter its API key, and save; the pending question is then sent automatically.
 
-当前不需要服务端环境变量或数据库。模型请求仍由浏览器直连用户选择的服务商，Key 不经过本项目服务器。请注意浏览器本地 Key 的 XSS/扩展风险。未来如增加服务端代理，必须加入身份认证、限流和目标地址白名单/SSRF 防护。
+The built-in presets are:
 
-## 画布技术
+| Provider | Default model |
+| --- | --- |
+| DeepSeek | deepseek-chat |
+| Zhipu GLM | glm-4-flash |
+| OpenAI | gpt-4o-mini |
+| OpenRouter | deepseek/deepseek-chat |
 
-画布基于 **React Flow（`@xyflow/react`）** 构建，复用成熟的节点编辑器基础能力，包括节点拖拽、多选、画布平移与缩放、视口适配和节点连接线。业务层保留自定义会话节点（`NodeCard`）、父子分支关系、IndexedDB 节点位置持久化和 AI 会话逻辑，不再自行维护底层画布事件与 SVG 连线引擎。树形布局按子树总高度分配纵向空间，将父节点放置在子节点组的中心，避免简单列游标布局造成不同分支的后代交错；节点搜索同时匹配主题标题和会话消息内容。
+You can also enter a custom OpenAI-compatible Base URL and model name.
 
-## 当前实现能力
+## Deployment
 
-- 主题树、会话消息与画布布局均使用 Dexie / IndexedDB 本地持久化；
-- 主干与分支会话独立；分支按来源消息截断并继承必要的上游上下文；
-- 支持从选中文字深入探索，也支持从当前会话末尾继续创建分支；
-- 分支可递归展开；支持折叠/展开子树、删除分支及其全部后代；
-- 删除分支时在同一 IndexedDB 事务中清理会话、消息和对应节点布局；
-- 节点位置和折叠状态按主题树持久化；支持画布平移、缩放、适应视图和定位当前节点；
-- 搜索主题标题与会话正文，并定位到命中节点；搜索时自动展开被折叠的祖先节点；
-- 节点消息区独立滚动，支持文本选择/复制；标题栏负责拖动，避免内容交互误触发画布操作；
-- AI 回复支持常用 Markdown 块级内容，包括标题、列表、引用、代码块、表格和链接；
-- OpenAI 兼容接口 SSE 流式输出；失败回复会保留在会话记录中，不会在刷新后静默消失；
-- 首页输入框过渡到首个会话节点，并在首次提问后进入正常会话状态。
+spaceThink can be deployed to Vercel:
 
-## 当前边界
+1. Import chaojiangcn/spaceThink as a Vercel project.
+2. Use main as the production branch.
+3. Select Next.js as the framework preset.
+4. Keep the default output directory. The repository's vercel.json configures the install and build commands.
+5. Deploy the project.
 
-目前仍是单设备本地数据，不包含账号、多端同步、云端会话存储或服务端模型代理。模型配置仍是设备级全局配置，尚未实现节点级模型路由。当前 Markdown 渲染覆盖常见格式，但还不是完整 CommonMark/GFM 实现；暂不支持服务端知识检索、协作编辑、云端备份和跨设备恢复。
+No server-side database or environment variables are required by the current implementation. Vercel Web Analytics is included in the root layout; enable Web Analytics in the Vercel project to view analytics.
 
-## 核心体验验收
+## Data, privacy, and security
 
-每次发布前，至少验证以下完整链路：
+- Conversations, topic metadata, and canvas layout are stored locally in the browser using IndexedDB via Dexie.
+- Model requests are sent directly from the browser to the provider selected by the user.
+- The API key is stored in the browser's local storage and is not sent to the spaceThink application server.
+- This architecture does not currently provide accounts, cloud conversation storage, cross-device synchronization, or cloud backups.
+- Browser-stored API keys can still be exposed by malicious scripts or browser extensions. Only use this application in a browser environment you trust.
 
-1. 从首页创建一个主题，发送第一条问题，确认输入框自然进入主干节点；
-2. 从 AI 回复中的一个具体知识点选中文字并创建分支，确认分支继承来源位置之前的必要上下文；
-3. 在分支继续多轮追问并再创建子分支，确认各节点上下文相互隔离；
-4. 返回父节点，确认定位回原分叉消息，且原会话内容和滚动现场未被破坏；
-5. 折叠/展开分支、拖动节点、滚动画布、滚动节点消息、选择并复制文字，确认这些操作互不抢事件；
-6. 删除一个分支，确认只删除该分支及其后代，父节点和其他分支保持完整；
-7. 刷新页面或重新打开主题，确认消息、节点位置和折叠状态均可恢复；
-8. 模拟模型 Key 错误、网络中断和流式响应异常，确认用户输入与失败状态均可见，并可继续对话。
+If a server-side model proxy is introduced in the future, it should include authentication, rate limiting, and strict destination allowlisting / SSRF protection.
 
-## 项目结构
+## Technology
+
+| Area | Technology |
+| --- | --- |
+| Framework | Next.js 15 with App Router |
+| UI | React 19, Tailwind CSS 4, and shadcn/ui patterns |
+| Canvas | React Flow 12 |
+| Motion | Motion |
+| Icons | Lucide via lucide-react |
+| Local persistence | Dexie / IndexedDB |
+| AI API | OpenAI-compatible Chat Completions with SSE streaming |
+| Deployment and analytics | Vercel |
+
+The canvas interaction layer is built on React Flow rather than a custom graph engine. Product-specific behavior—conversation nodes, branch relationships, context assembly, and local persistence—lives in the application layer.
+
+## Project structure
 
 ```text
-app/                         # Next.js App Router：页面、布局与全局样式
+app/                         # Next.js App Router entry points and global styles
+components/                  # Shared UI components
 features/
-  workspace/                 # 知识探索工作区、画布与会话节点
-  landing/                   # 首页主题输入
-  settings/                  # 模型接口设置
-lib/                         # LLM 调用、分支上下文、Dexie IndexedDB 与领域类型
-public/                      # 静态资源
+  landing/                   # Landing page and initial research composer
+  settings/                  # AI provider and model settings
+  workspace/                 # Canvas, conversation nodes, and exploration workspace
+lib/                         # LLM client, context assembly, and local database
+public/                      # Static assets
+types/                       # Shared domain types
 ```
 
-业务代码按功能归入 `features/`；`app/` 只负责路由和页面入口。通用 UI 组件后续放在 `components/`，跨业务复用的 React Hooks 放在 `hooks/`。
+Feature-specific code belongs in features/; app/ is kept focused on routing, layout, and page entry points.
+
+## Current limitations
+
+spaceThink is currently a local-first, single-device application. The following capabilities are not implemented:
+
+- User accounts and multi-device synchronization
+- Cloud-stored conversations and cloud backup
+- Server-side model proxy or node-level model routing
+- Collaborative editing
+- Server-side knowledge retrieval
+- Full CommonMark / GitHub Flavored Markdown coverage
+
+The current Markdown renderer supports common formats, but it is not a complete CommonMark or GFM implementation.
+
+## Core acceptance checklist
+
+Before a release, verify the complete exploration workflow:
+
+1. Create a topic from the landing page and send the first prompt; confirm that the composer transitions into the main node and sends automatically.
+2. Repeat the first-use flow without an API key; confirm that model settings open, and saving a valid key automatically resumes the pending prompt.
+3. Select a concept in an AI response and create a branch; confirm that the branch inherits the required context up to the source message.
+4. Continue the branch for multiple turns and create a child branch; confirm that conversation contexts remain independent.
+5. Return to the parent; confirm that the original branching message is brought back into view and the parent conversation remains unchanged.
+6. Collapse and expand branches, drag nodes, pan and zoom the canvas, scroll messages, and select/copy text; confirm that these interactions do not interfere with one another.
+7. Delete a branch; confirm that only that branch and its descendants are removed.
+8. Reload the page or reopen a topic; confirm that messages, node positions, viewport, and collapsed state are restored.
+9. Test an invalid API key, network interruption, and streaming failure; confirm that errors remain visible and the user can continue the conversation.
 
 ## Continuous integration
 
-GitHub Actions uses the same package manager as the project (`pnpm install --no-frozen-lockfile` and `pnpm run build`) on pushes to `main` and `nextjs-vercel`, and can also be started manually.
+GitHub Actions runs the Next.js build on pushes to main and nextjs-vercel, and supports manual runs. The workflow uses the project's pnpm setup:
+
+```bash
+pnpm install --no-frozen-lockfile
+pnpm run build
+```
+
+---
+
+## 简体中文
+
+**spaceThink 是一个面向知识探索的 AI 可视化工作空间。**
+
+它希望解决线性 AI 对话中的一个问题：当回答引出新的概念或知识盲区时，用户需要深入探索，但又不应该因此打断或丢失原来的研究主线。
+
+### 核心体验
+
+- **主体会话保持完整**：原始问题和研究进度不会被旁支讨论挤走。
+- **从具体位置发起分支**：可以从 AI 回复中的消息或选中文字创建独立探索。
+- **分支上下文独立**：分支继承来源位置之前必要的上下文，后续讨论独立发展。
+- **关系清晰、随时回溯**：通过画布查看分支来源，并返回父会话的原始位置。
+- **探索可以继续分叉**：主体和分支都可以成为下一次探索的起点。
+
+### 本地运行
+
+环境要求 Node.js 20.9+ 和 pnpm 9.15.5。
+
+```bash
+pnpm install
+pnpm dev
+```
+
+访问 http://localhost:3000。首次使用时输入研究问题；如果尚未配置 API Key，系统会打开模型设置。选择服务商并保存有效配置后，会自动发送刚才的问题。
+
+### 当前实现
+
+- 基于 React Flow 的可视化探索画布；
+- 主体与分支独立会话、按分叉位置继承上下文；
+- 选中文字深入探索、递归分支、折叠与删除；
+- 节点位置、画布视口和折叠状态本地持久化；
+- 主题和消息搜索、Markdown 常见格式、SSE 流式回复；
+- 使用 Dexie / IndexedDB 在浏览器本地保存数据。
+
+### 当前边界
+
+当前版本是单设备本地应用，暂不包含账号体系、多端同步、云端会话存储、云端备份、协作编辑、服务端模型代理和服务端知识检索。API Key 保存在浏览器本地存储中，仍需注意浏览器脚本和扩展带来的安全风险。
+
+### 项目目标
+
+**深入一个新问题，不应该让用户丢失正在研究的原问题。**
+
+spaceThink 希望让 AI 对话从一条不断增长的消息列表，变成一张可以展开、关联和回溯的知识探索空间。
