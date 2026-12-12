@@ -40,6 +40,7 @@ export default function App() {
   const transitionFrameRef = useRef<number | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
   const entryConversationIdRef = useRef<string | null>(null);
+  const pendingSendRef = useRef<{ convId: string; text: string } | null>(null);
 
   useEffect(() => {
     if (!landingVisible || entryActive) return;
@@ -136,16 +137,18 @@ export default function App() {
   };
 
   const send = useCallback(
-    async (convId: string, text: string) => {
+    async (convId: string, text: string, configOverride?: LLMConfig) => {
+      const activeConfig = configOverride ?? config;
+      if (!isConfigured(activeConfig)) {
+        pendingSendRef.current = { convId, text };
+        setSettingsOpen(true);
+        return;
+      }
+
       const userMsg: Message = { id: uid(), convId, role: 'user', content: text, createdAt: Date.now() };
       await db.messages.add(userMsg);
       setMsgs((prev) => ({ ...prev, [convId]: [...(prev[convId] ?? []), userMsg] }));
       await setTitleIfDefault(convId, text);
-      // 即使模型尚未配置，也先把用户输入保存在对应节点，避免首次提问无声丢失。
-      if (!isConfigured(config)) {
-        setSettingsOpen(true);
-        return;
-      }
 
       const conv = await db.conversations.get(convId);
       if (!conv) return;
@@ -158,7 +161,7 @@ export default function App() {
 
       let acc = '';
       try {
-        await streamChat(config, ctx, (delta) => {
+        await streamChat(activeConfig, ctx, (delta) => {
           acc += delta;
           setMsgs((prev) => ({
             ...prev,
@@ -313,6 +316,26 @@ export default function App() {
     if (ask) await send(convId, text);
   };
 
+  const finishEntryHandoff = (targetId: string, value: string) => {
+    if (!value.trim() || entryHandoff) return;
+    setActiveId(targetId);
+    setEntryHandoff(true);
+    setEntryStyle((current) => current ? {
+      ...current,
+      opacity: 0,
+      transition: `${current.transition && current.transition !== 'none' ? current.transition + ', ' : ''}opacity 170ms cubic-bezier(.2,.75,.25,1)`,
+    } : current);
+    void commitEdit(targetId, value, true);
+    if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
+    transitionTimerRef.current = window.setTimeout(() => {
+      setEntryHandoff(false);
+      setEntryActive(false);
+      setEntryInCanvas(false);
+      setEntryStyle(null);
+      setEntryDraft('');
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 190);
+  };
+
   const startResearch = async (text: string) => {
     const source = document.querySelector('.shared-entry-composer') as HTMLElement | null;
     const sourceRect = source?.getBoundingClientRect();
@@ -406,6 +429,7 @@ export default function App() {
         transitionTimerRef.current = window.setTimeout(() => {
           setLandingVisible(false);
           setFocusId(null);
+          finishEntryHandoff(id, text);
         }, reducedMotion ? 0 : 600);
       };
 
@@ -425,9 +449,16 @@ export default function App() {
   const activeConv = useMemo(() => convs.find((c) => c.id === activeId) ?? null, [convs, activeId]);
 
   const handleSaveConfig = (cfg: LLMConfig) => {
+    if (!isConfigured(cfg)) return false;
     saveConfig(cfg);
     setConfig(cfg);
     setSettingsOpen(false);
+    const pending = pendingSendRef.current;
+    if (pending) {
+      pendingSendRef.current = null;
+      void send(pending.convId, pending.text, cfg);
+    }
+    return true;
   };
 
   const cancelEdit = () => {
@@ -561,25 +592,7 @@ export default function App() {
             }
             const targetId = entryConversationIdRef.current ?? activeId;
             if (!targetId) return;
-            // 以创建时绑定的会话 ID 为准，不依赖交接瞬间可能尚未刷新的 activeId。
-            setActiveId(targetId);
-
-            // 先让节点里的正式 composer 显现，再淡出浮层，避免同帧替换造成闪动。
-            setEntryHandoff(true);
-            setEntryStyle((current) => current ? {
-              ...current,
-              opacity: 0,
-              transition: `${current.transition && current.transition !== 'none' ? current.transition + ', ' : ''}opacity 170ms cubic-bezier(.2,.75,.25,1)`,
-            } : current);
-            void commitEdit(targetId, value, true);
-            if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
-            transitionTimerRef.current = window.setTimeout(() => {
-              setEntryHandoff(false);
-              setEntryActive(false);
-              setEntryInCanvas(false);
-              setEntryStyle(null);
-              setEntryDraft('');
-            }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 190);
+            finishEntryHandoff(targetId, value);
           }}
         >
           <input
