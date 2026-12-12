@@ -5,7 +5,7 @@ import type { LLMConfig } from '@/lib/llm';
 interface Props {
   open: boolean;
   config: LLMConfig;
-  onSave: (cfg: LLMConfig) => void;
+  onSave: (cfg: LLMConfig) => boolean | void;
   onClose: () => void;
 }
 
@@ -20,12 +20,14 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
   const [form, setForm] = useState<LLMConfig>(config);
   const [keyDraft, setKeyDraft] = useState('');
   const [keyEditing, setKeyEditing] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (open) {
       setForm(config);
       setKeyDraft('');
       setKeyEditing(false);
+      setSaveError('');
     }
   }, [open, config]);
 
@@ -59,6 +61,7 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
                 update({ baseUrl: p.baseUrl, model: p.model, apiKey: '' });
                 setKeyDraft('');
                 setKeyEditing(false);
+                setSaveError('');
               }}
             >
               {p.name}
@@ -91,14 +94,19 @@ export default function SettingsModal({ open, config, onSave, onClose }: Props) 
             spellCheck={false}
           />
           <small className="modal-key-hint">
-            {form.apiKey ? '当前服务商已保存 Key；留空将保持原配置。切换服务商会清空 Key。' : '尚未保存 API Key。切换服务商不会自动填入 Key。'}
+            {form.apiKey ? '当前服务商已保存 Key；留空将保持原配置。切换服务商会清空 Key。' : '尚未保存 API Key。配置完成后会自动发送刚才的问题。'}
           </small>
+          {saveError && <small role="alert" style={{ color: 'var(--danger, #dc2626)' }}>{saveError}</small>}
         </label>
 
         <div className="modal-actions">
           <button onClick={onClose}>取消</button>
-          <button className="primary" onClick={() => onSave({ ...form, apiKey: keyDraft.trim() || form.apiKey })}>
-            保存
+          <button className="primary" onClick={() => {
+            const saved = onSave({ ...form, apiKey: keyDraft.trim() || form.apiKey });
+            if (saved === false) setSaveError('请输入 API Key 后再继续。');
+            else setSaveError('');
+          }}>
+            保存并继续
           </button>
         </div>
       </div>
