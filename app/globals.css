@@ -2282,3 +2282,11 @@ button {
 }
 .brand-logo-toggle:hover .brand-logo-image,
 .brand-logo-toggle:focus-visible .brand-logo-image { opacity: .16; }
+
+.landing-brand-mark {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 22px;
+  border-radius: 15px;
+  box-shadow: 0 10px 36px rgba(255, 24, 126, 0.16);
+}
