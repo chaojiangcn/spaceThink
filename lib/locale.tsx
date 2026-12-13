@@ -13,11 +13,11 @@ const resolvedLanguage=useMemo(()=>(!mounted?'en':'system'===language?(typeof na
 useEffect(()=>{if(!ready)return;document.documentElement.lang=resolvedLanguage;for(const [k,v] of Object.entries({language,region,dateFormat,timeFormat,timeZone}))localStorage.setItem('spaceThink.'+k,v)},[ready,language,region,dateFormat,timeFormat,timeZone,resolvedLanguage]);
 const english:Record<string,[string,string]> = {
 'Follow every new question.':['顺着每个新问题，继续探索。','沿著每個新問題，繼續探索。'],
-'Keep your original thread.':['原来的思路，不必中断。','原本的思路，不必中斷。'],
+'Keep your original thread.':['原来的思路，不被打扰。','原本的思路，不受打擾。'],
 'Branch from any insight in an AI response and explore it independently.':['从 AI 回答中的新发现出发，开启一段独立探索。','從 AI 回覆中的新發現出發，開啟一段獨立探索。'],
 'Your original conversation stays intact, ready whenever you want to return.':['原始对话始终保留，随时可以回到最初的思考。','原始對話始終保留，隨時可以回到最初的思考。'],
 'AI-powered knowledge exploration':['AI 驱动的知识探索空间','AI 驅動的知識探索空間'],
-'Follow new questions. Keep your original thread.':['顺着新问题继续探索，原来的思路始终保留。','沿著新問題繼續探索，原本的思路始終保留。'],
+'Follow new questions. Keep your original thread.':['顺着新问题继续探索，原来的思路不被打扰。','沿著新問題繼續探索，原本的思路不受打擾。'],
 'Start exploring':['开始探索','開始探索'],'Stored locally':['数据仅保存在本地','資料僅儲存在本機'],
 'Bring your own API key':['使用自己的 API Key','使用自己的 API Key'],'No account or cloud sync':['无需账号或云端同步','無需帳號或雲端同步'],
 'What would you like to explore?':['想研究什么？','想研究什麼？']};
