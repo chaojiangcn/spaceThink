@@ -592,13 +592,13 @@ export default function App() {
                 <DropdownMenuSubTrigger><Globe2 size={16} />{t('语言')}</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-44">
                   <DropdownMenuItem onSelect={() => setLanguage('system')}>
-                    跟随系统{language === 'system' && <Check className="ml-auto size-3.5" />}
+                    {t('跟随系统')}{language === 'system' && <Check className="ml-auto size-3.5" />}
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setLanguage('zh-CN')}>
-                    简体中文{language === 'zh-CN' && <Check className="ml-auto size-3.5" />}
+                    {t('简体中文')}{language === 'zh-CN' && <Check className="ml-auto size-3.5" />}
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setLanguage('zh-TW')}>
-                    繁體中文{language === 'zh-TW' && <Check className="ml-auto size-3.5" />}
+                    {t('繁體中文')}{language === 'zh-TW' && <Check className="ml-auto size-3.5" />}
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => setLanguage('en')}>
                     English{language === 'en' && <Check className="ml-auto size-3.5" />}

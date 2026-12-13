@@ -14,7 +14,7 @@ export default function Landing({ leaving }: Props) {
         <Image className="landing-brand-mark" src="/brand/Cutie-Boo-Icon.png" alt="Cutie Boo" width={56} height={56} priority />
         <div className="landing-tag">
           <span className="landing-dot" />
-          Cutie Boo · AI Knowledge Exploration
+          Cutie Boo · {t('AI Knowledge Exploration')}
         </div>
 
         <h1 className="landing-title">

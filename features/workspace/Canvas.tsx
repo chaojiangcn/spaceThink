@@ -738,7 +738,7 @@ export default function Canvas({
             aria-label={t("搜索节点或对话内容")}
           />
           <Button variant="outline" size="sm" onClick={locateNode} disabled={!searchQuery.trim()}>
-            <LocateFixed size={14} /> 定位
+            <LocateFixed size={14} /> {t('定位')}
           </Button>
           {searchStatus && <span className="canvas-search-status" role="status">{searchStatus}</span>}
         </div>

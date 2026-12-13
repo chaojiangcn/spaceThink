@@ -218,7 +218,7 @@ export default function NodeCard({
               aria-expanded={!collapsed}
               aria-label={collapsed ? `${t('展开下级节点')} · ${descendantCount}` : `${t('折叠下级节点')} · ${descendantCount}`}
             >
-              {collapsed ? <><ChevronRight size={14} /> 展开 · {descendantCount}</> : <><ChevronDown size={14} /> {t("收起")}</>}
+              {collapsed ? <><ChevronRight size={14} /> {t('展开')} · {descendantCount}</> : <><ChevronDown size={14} /> {t("收起")}</>}
             </button>
           )}
           {active && conv.parentId && (
