@@ -22,6 +22,7 @@ import NodeCard from '@/features/workspace/NodeCard';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/db';
 import type { Conversation, Message } from '@/types';
+import { useLocale } from '@/lib/locale';
 
 const CARD_W = 440;
 const CARD_H = 540;
@@ -216,6 +217,7 @@ export default function Canvas({
   onDelete,
   onRename,
 }: Props) {
+  const { t } = useLocale();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const flowRef = useRef<ReactFlowInstance<CanvasNode, Edge> | null>(null);
   const [cardSize, setCardSize] = useState({ width: CARD_W, height: CARD_H });
@@ -639,7 +641,7 @@ export default function Canvas({
   const locateNode = useCallback(() => {
     const query = searchQuery.trim().toLocaleLowerCase();
     if (!query) {
-      setSearchStatus('请输入要查找的内容');
+      setSearchStatus(t('请输入要查找的内容'));
       return;
     }
     const ranked = convs
@@ -659,7 +661,7 @@ export default function Canvas({
       .sort((a, b) => a.score - b.score || b.conv.updatedAt - a.conv.updatedAt);
     const match = ranked[0]?.conv;
     if (!match) {
-      setSearchStatus('没有找到匹配的节点或对话内容');
+      setSearchStatus(t('没有找到匹配的节点或对话内容'));
       return;
     }
     // 搜索命中被折叠的节点时，自动展开其折叠祖先，确保目标可见。
@@ -674,7 +676,7 @@ export default function Canvas({
       setCollapsedNodeIds(expanded);
       persistCollapsedState(expanded);
     }
-    setSearchStatus(`已定位：${match.title}`);
+    setSearchStatus(`${t('已定位：')}${match.title}`);
     onSelect(match.id);
     setSelectedNodeIds([match.id]);
     setNodes((current) => current.map((node) => ({ ...node, selected: node.id === match.id })));
@@ -723,7 +725,7 @@ export default function Canvas({
 
   return (
     <div ref={hostRef} className="canvas">
-      <div className="canvas-hint">滚轮缩放 · 空白处拖拽平移 · Shift 多选节点 · 选中文字可「引用 / 深入了解」</div>
+      <div className="canvas-hint">{t("滚轮缩放 · 空白处拖拽平移 · Shift 多选节点 · 选中文字可「引用 / 深入了解」")}</div>
       <div className="canvas-tools">
         <div className="canvas-search-wrap">
           <input
@@ -732,8 +734,8 @@ export default function Canvas({
             value={searchQuery}
             onChange={(event) => { setSearchQuery(event.target.value); setSearchStatus(''); }}
             onKeyDown={(event) => { if (event.key === 'Enter') locateNode(); }}
-            placeholder="搜索节点或对话内容"
-            aria-label="搜索节点或对话内容"
+            placeholder={t("搜索节点或对话内容")}
+            aria-label={t("搜索节点或对话内容")}
           />
           <Button variant="outline" size="sm" onClick={locateNode} disabled={!searchQuery.trim()}>
             <LocateFixed size={14} /> 定位
@@ -748,8 +750,8 @@ export default function Canvas({
             <X size={14} /> 清除多选 · {selectedNodeIds.length}
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}><LocateFixed size={14} /> 定位当前</Button>
-        <Button variant="outline" size="sm" onClick={() => fit(true)}><Maximize2 size={14} /> 适应视图</Button>
+        <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}><LocateFixed size={14} /> {t("定位当前")}</Button>
+        <Button variant="outline" size="sm" onClick={() => fit(true)}><Maximize2 size={14} /> {t("适应视图")}</Button>
       </div>
 
       <ReactFlow<CanvasNode, Edge>
@@ -782,9 +784,9 @@ export default function Canvas({
         <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--grid)" />
         <MiniMap pannable zoomable nodeColor="var(--st-color-accent)" maskColor="rgba(248, 248, 248, 0.72)" />
         <div className="canvas-zoom-controls nodrag nopan">
-          <button type="button" title="放大画布" aria-label="放大画布" onClick={() => void flowRef.current?.zoomIn({ duration: 160 })}><ZoomIn size={16} /></button>
-          <button type="button" title="缩小画布" aria-label="缩小画布" onClick={() => void flowRef.current?.zoomOut({ duration: 160 })}><ZoomOut size={16} /></button>
-          <button type="button" title="适应视图" aria-label="适应视图" onClick={() => fit(true)}><Maximize2 size={15} /></button>
+          <button type="button" title={t("放大画布")} aria-label={t("放大画布")} onClick={() => void flowRef.current?.zoomIn({ duration: 160 })}><ZoomIn size={16} /></button>
+          <button type="button" title={t("缩小画布")} aria-label={t("缩小画布")} onClick={() => void flowRef.current?.zoomOut({ duration: 160 })}><ZoomOut size={16} /></button>
+          <button type="button" title={t("适应视图")} aria-label={t("适应视图")} onClick={() => fit(true)}><Maximize2 size={15} /></button>
         </div>
       </ReactFlow>
     </div>

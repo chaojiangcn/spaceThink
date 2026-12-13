@@ -277,7 +277,7 @@ export default function App() {
 
     const ids = [...descendants];
     if (ids.some((id) => streamingIds[id])) {
-      window.alert('该分支中仍有 AI 回复正在生成，请等待生成结束后再删除。');
+      window.alert(t('该分支中仍有 AI 回复正在生成，请等待生成结束后再删除。'));
       return;
     }
     if (!window.confirm(`确定删除「${target.title}」及其下级的 ${ids.length} 个节点和全部对话记录吗？此操作不可撤销。`)) return;

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
 import MarkdownContent from '@/features/workspace/MarkdownContent';
 import type { Conversation, Message } from '@/types';
+import { useLocale } from '@/lib/locale';
 
 interface Props {
   conv: Conversation;
@@ -65,6 +66,7 @@ export default function NodeCard({
   onToggleCollapse,
   onZoomToNode,
 }: Props) {
+  const { t } = useLocale();
   const [draft, setDraft] = useState('');
   const [renaming, setRenaming] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
@@ -202,7 +204,7 @@ export default function NodeCard({
       >
         <div className="nc-head">
           <span className="nc-meta">
-            {conv.depth === 0 ? '主体会话' : `分支探索 · 第 ${conv.depth} 层`} · {messages.length} 条消息
+            {conv.depth === 0 ? t('主体会话') : `${t('分支探索')} · ${conv.depth}`} · {messages.length} 条消息
           </span>
           {streaming && <span className="nc-live">生成中</span>}
           {descendantCount > 0 && (
@@ -212,7 +214,7 @@ export default function NodeCard({
                 e.stopPropagation();
                 onToggleCollapse();
               }}
-              title={collapsed ? '展开所有下级节点' : '折叠所有下级节点'}
+              title={collapsed ? t('展开下级节点') : t('折叠下级节点')}
               aria-expanded={!collapsed}
               aria-label={collapsed ? `展开下级节点，共 ${descendantCount} 个` : `折叠下级节点，共 ${descendantCount} 个`}
             >
@@ -228,7 +230,7 @@ export default function NodeCard({
               }}
               title="返回上一级，并定位到发起这条分支的位置"
             >
-              <CornerUpLeft size={14} /> 返回上级
+              <CornerUpLeft size={14} /> {t('返回上级')}
             </button>
           )}
           {active && conv.parentId && (
@@ -240,7 +242,7 @@ export default function NodeCard({
               }}
               title="删除此分支及其所有下级节点"
             >
-              <Trash2 size={14} /> 删除分支
+              <Trash2 size={14} /> {t('删除分支')}
             </button>
           )}
           {!streaming && active && messages.length > 0 && (
@@ -252,7 +254,7 @@ export default function NodeCard({
               }}
               title="从这条会话最后一条回答继续开一支"
             >
-              <GitBranch size={14} /> 分支
+              <GitBranch size={14} /> {t('分支')}
             </button>
           )}
           <button
@@ -288,7 +290,7 @@ export default function NodeCard({
                 onChange={(event) => setTitleDraft(event.target.value)}
                 onKeyDown={(event) => { if (event.key === 'Escape') setRenaming(false); }}
               />
-              <button type="submit" aria-label="保存主题名称"><Check size={14} /> 保存</button>
+              <button type="submit" aria-label="保存主题名称"><Check size={14} /> {t('保存')}</button>
             </form>
           ) : (
             <div className="nc-title-row">
@@ -303,12 +305,12 @@ export default function NodeCard({
                   setTitleDraft(nodeTitle);
                   setRenaming(true);
                 }}
-              ><Pencil size={13} /> 编辑</button>
+              ><Pencil size={13} /> {t('编辑')}</button>
             </div>
           )}
           {sourcePreview && (
             <div style={{ marginTop: 5, color: 'var(--muted)', fontSize: 11, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-              <span style={{ color: 'var(--accent)', fontWeight: 600 }}>来源</span>
+              <span style={{ color: 'var(--accent)', fontWeight: 600 }}>{t('来源')}</span>
               {' · '}{sourcePreview}
             </div>
           )}
@@ -323,7 +325,7 @@ export default function NodeCard({
                   ref={entryInputRef}
                   rows={1}
                   value={draft}
-                  placeholder="写下你要研究的问题，Enter 开始"
+                  placeholder={t("想研究什么？")}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => e.stopPropagation()}
                   onChange={(e) => setDraft(e.target.value)}
@@ -346,7 +348,7 @@ export default function NodeCard({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={commitEdit}
                 >
-                  开始
+                  {t('开始')}
                 </Button>
               </div>
             </div>
@@ -364,7 +366,7 @@ export default function NodeCard({
             >
               <div className="nc-msg-content">
                 {messages.length === 0 && (
-                  <p className="nc-empty">这一支还没有对话，从下面开始问。</p>
+                  <p className="nc-empty">{t("这一支还没有对话，从下面开始问。")}</p>
                 )}
                 <AnimatePresence initial={false}>
                   {messages.map((m) => (
@@ -389,7 +391,7 @@ export default function NodeCard({
                 {quote && (
                   <div className="nc-quote">
                     <span>{quote.length > 46 ? `${quote.slice(0, 46)}…` : quote}</span>
-                    <button onClick={() => setQuote('')} title="取消引用">
+                    <button onClick={() => setQuote('')} title={t("取消引用")}>
                       <X size={14} />
                     </button>
                   </div>
@@ -398,7 +400,7 @@ export default function NodeCard({
                   <textarea
                     rows={1}
                     value={draft}
-                    placeholder="继续追问，Enter 发送"
+                    placeholder={t("继续追问，Enter 发送")}
                     onChange={(e) => setDraft(e.target.value)}
                     onPointerDown={(e) => e.stopPropagation()}
                     onKeyDown={(e) => {
@@ -409,7 +411,7 @@ export default function NodeCard({
                     }}
                   />
                   <Button type="button" size="sm" className="nc-send" onClick={submit} disabled={!draft.trim() || streaming}>
-                    <Send size={14} /> {streaming ? '生成中' : '发送'}
+                    <Send size={14} /> {streaming ? t('生成中') : '发送'}
                   </Button>
                 </div>
               </div>
