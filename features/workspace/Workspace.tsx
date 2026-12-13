@@ -534,10 +534,10 @@ export default function App() {
               <PanelLeftOpen className="brand-logo-open-icon" size={18} strokeWidth={1.8} />
             </button>
           ) : (
-            <Image className="logo" src="/brand/Cutie-Boo-Icon.png" alt="SpaceThink" width={26} height={26} priority />
+            <Image className="logo" src="/brand/Cutie-Boo-Icon.png" alt="Cutie Boo" width={26} height={26} priority />
           )}
           <div className="brand-copy">
-            <strong>SpaceThink</strong>
+            <strong>Cutie Boo</strong>
             <small>{t('Follow new questions. Keep your original thread.')}</small>
           </div>
           <button className="sidebar-collapse-btn" onClick={toggleSidebarCollapsed} title={t("收起侧边栏")} aria-label={t("收起侧边栏")}><PanelLeftClose size={17} strokeWidth={1.8} /></button>
@@ -610,7 +610,7 @@ export default function App() {
                 <Keyboard size={16} />{t('快捷键')}<span className="ml-auto text-[11px] text-muted-foreground">Ctrl / B</span>
               </DropdownMenuItem>
               <DropdownMenuItem disabled>
-                <Info size={16} />{t('关于 SpaceThink')}
+                <Info size={16} />{t('关于 Cutie Boo')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>          <p className="side-note">{t("数据只存在这台设备的浏览器里")}</p>

@@ -1,11 +1,11 @@
 ---
 version: 1.0
-name: spaceThink
-description: spaceThink 设计系统，移植并适配自 LobeHub (DESIGN.md)。所有语义 Token 通过 CSS 变量（--st-*）在 app/globals.css 中定义，并在 Tailwind v4 @theme inline 中映射。本文档为浅色主题（Light）；深色主题使用相同的 Token 名称，色值定义见 DESIGN.dark.md。
+name: Cutie Boo
+description: Cutie Boo 设计系统，移植并适配自 LobeHub (DESIGN.md)。所有语义 Token 通过 CSS 变量（--st-*）在 app/globals.css 中定义，并在 Tailwind v4 @theme inline 中映射。本文档为浅色主题（Light）；深色主题使用相同的 Token 名称，色值定义见 DESIGN.dark.md。
 colors:
   # 语义色（Semantic Tokens）— 组件必须读取 CSS 变量，禁止硬编码色值
   colorPrimary: '#222222'             # 默认单色主操作（浅色下近黑）；强调态可用品牌色 --st-color-accent
-  colorAccent: '#2f6bff'              # spaceThink 品牌强调色（焦点环、链接、高亮）
+  colorAccent: '#2f6bff'              # Cutie Boo 品牌强调色（焦点环、链接、高亮）
   colorSuccess: '#379d4a'             # 成功
   colorWarning: '#ee9e0b'             # 警告
   colorError: '#ec5e41'               # 错误 / 危险操作
@@ -68,11 +68,11 @@ controls:
   controlHeightLG: 40
 ---
 
-# spaceThink UI 设计规范
+# Cutie Boo UI 设计规范
 
 ## 概述
 
-spaceThink 的视觉风格以**克制、安静、内容优先**为核心：留白充足、色彩克制、近中性灰画布，让知识树与对话内容始终处于视觉焦点。色彩只用于表达状态与层级，不用于纯装饰。所有界面同时支持浅色与深色模式，并兼顾桌面端与移动端。
+Cutie Boo 的视觉风格以**克制、安静、内容优先**为核心：留白充足、色彩克制、近中性灰画布，让知识树与对话内容始终处于视觉焦点。色彩只用于表达状态与层级，不用于纯装饰。所有界面同时支持浅色与深色模式，并兼顾桌面端与移动端。
 
 本文件定义浅色主题色值与通用规范；深色主题色值见 [DESIGN.dark.md](./DESIGN.dark.md)。所有语义 Token 在 `app/globals.css` 中以 `--st-*` CSS 变量形式定义，并通过 Tailwind v4 `@theme inline` 暴露。
 

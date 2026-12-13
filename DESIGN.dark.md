@@ -1,11 +1,11 @@
 ---
 version: 1.0
-name: spaceThink (Dark)
-description: spaceThink 设计系统深色主题（Dark），移植并适配自 LobeHub (DESIGN.dark.md)。与 DESIGN.md 共用完全相同的语义 Token 名称，仅替换色值。排版、间距、圆角、控件高度、阴影、动效与组件规范与 DESIGN.md 完全一致。
+name: Cutie Boo (Dark)
+description: Cutie Boo 设计系统深色主题（Dark），移植并适配自 LobeHub (DESIGN.dark.md)。与 DESIGN.md 共用完全相同的语义 Token 名称，仅替换色值。排版、间距、圆角、控件高度、阴影、动效与组件规范与 DESIGN.md 完全一致。
 colors:
   # 语义色（深色默认）
   colorPrimary: '#eeeeee'             # 默认单色主操作（深色下近白）
-  colorAccent: '#6b8dff'              # spaceThink 品牌强调色（深色提亮以保证可读性）
+  colorAccent: '#6b8dff'              # Cutie Boo 品牌强调色（深色提亮以保证可读性）
   colorSuccess: '#c4f042'             # 成功（深色下提亮为亮绿）
   colorWarning: '#ffb224'             # 警告
   colorError: '#f4416c'               # 错误（深色下偏红）
@@ -30,7 +30,7 @@ colors:
   colorFillQuaternary: 'rgba(255, 255, 255, 0.02)' # Active 轻底色
 ---
 
-# spaceThink (Dark)
+# Cutie Boo (Dark)
 
 本文件为 [DESIGN.md](./DESIGN.md) 的深色主题配套规范。除色值外，所有排版、间距、圆角、阴影、动效与组件规则均与浅色主题完全一致。
 
