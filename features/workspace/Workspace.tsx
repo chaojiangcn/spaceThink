@@ -610,7 +610,7 @@ export default function App() {
                 <Keyboard size={16} />{t('快捷键')}<span className="ml-auto text-[11px] text-muted-foreground">Ctrl / B</span>
               </DropdownMenuItem>
               <DropdownMenuItem disabled>
-                <Info size={16} />About SpaceThink
+                <Info size={16} />{t('关于 SpaceThink')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>          <p className="side-note">{t("数据只存在这台设备的浏览器里")}</p>
