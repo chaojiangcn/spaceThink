@@ -374,18 +374,25 @@ button {
   right: 16px;
   top: 14px;
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: var(--st-space-xs);
   z-index: 5;
 }
 
-.canvas-tools button {
-  padding: 6px 10px;
-  font-size: 12px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--text);
+/* 画布右上工具条：搜索框与各按钮共用同一套控件样式。 */
+.canvas-tools button,
+.canvas-search-wrap {
+  height: var(--st-control-height);
+  border: 1px solid var(--st-color-border-secondary);
+  border-radius: var(--st-radius);
+  background: var(--st-color-bg-container);
+  color: var(--st-color-text);
   box-shadow: var(--shadow);
+}
+
+.canvas-tools button {
+  padding: 0 var(--st-space-sm);
+  font-size: var(--st-font-size-sm);
 }
 
 .sl-node {
@@ -894,7 +901,7 @@ button {
 
 .landing-title {
   margin: 0;
-  font-size: clamp(38px, 6vw, 66px);
+  font-size: clamp(38px, 5.6vw, 56px);
   line-height: 1.14;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1804,29 +1811,33 @@ button {
 .canvas-search-wrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--st-space-xxs);
   padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
 }
 .canvas-search {
   width: 168px;
   min-width: 0;
-  height: 28px;
-  padding: 0 7px;
+  height: var(--st-control-height-sm);
+  padding: 0 var(--st-space-xs);
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--text);
+  color: var(--st-color-text);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--st-font-size-sm);
 }
-.canvas-search::placeholder { color: var(--muted); }
-.canvas-search-wrap button { box-shadow: none; }
+.canvas-search::placeholder { color: var(--st-color-text-tertiary); }
+/* 外层容器已有边框与底色，内部按钮保持无边框、透明背景。 */
+.canvas-search-wrap button {
+  height: var(--st-control-height-sm);
+  min-height: var(--st-control-height-sm);
+  padding: 0 var(--st-space-xs);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 @media (max-width: 700px) {
-  .canvas-tools { left: 10px; right: 10px; top: 10px; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .canvas-tools { left: 10px; right: 10px; top: 10px; gap: var(--st-space-xxs); flex-wrap: wrap; justify-content: flex-end; }
   .canvas-search-wrap { margin-right: auto; }
   .canvas-search { width: min(130px, 28vw); }
 }
@@ -1834,7 +1845,7 @@ button {
 .canvas-search-status {
   max-width: 190px;
   overflow: hidden;
-  color: var(--muted);
+  color: var(--st-color-text-secondary);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;

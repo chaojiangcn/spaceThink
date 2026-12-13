@@ -16,7 +16,7 @@ const english:Record<string,[string,string]> = {
 'Keep your original thread.':['原来的思路，不被打扰。','原本的思路，不受打擾。'],
 'Branch from any insight in an AI response and explore it independently.':['从 AI 回答中的新发现出发，开启一段独立探索。','從 AI 回覆中的新發現出發，開啟一段獨立探索。'],
 'Your original conversation stays intact, ready whenever you want to return.':['原始对话始终保留，随时可以回到最初的思考。','原始對話始終保留，隨時可以回到最初的思考。'],
-'AI-powered knowledge exploration':['AI 驱动的知识探索空间','AI 驅動的知識探索空間'],
+'Knowledge exploration is not confined to a single conversation.':['知识的探索不仅仅局限在一个会话框里','知識的探索不僅僅局限在一個會話框裡'],
 'Follow new questions. Keep your original thread.':['顺着新问题继续探索，原来的思路不被打扰。','沿著新問題繼續探索，原本的思路不受打擾。'],
 'Start exploring':['开始探索','開始探索'],'Stored locally':['数据仅保存在本地','資料僅儲存在本機'],
 'Bring your own API key':['使用自己的 API Key','使用自己的 API Key'],'No account or cloud sync':['无需账号或云端同步','無需帳號或雲端同步'],

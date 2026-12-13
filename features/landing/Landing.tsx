@@ -15,7 +15,7 @@ export default function Landing({ leaving }: Props) {
         <Image className="landing-brand-mark" src="/brand/Cutie-Boo-Icon.png" alt="Cutie Boo" width={56} height={56} priority />
         <div className="landing-tag">
           <span className="landing-dot" />
-          Cutie Boo · {t('AI-powered knowledge exploration')}
+          Cutie Boo · {t('Knowledge exploration is not confined to a single conversation.')}
         </div>
 
         <h1 className="landing-title">
@@ -23,11 +23,6 @@ export default function Landing({ leaving }: Props) {
           <br />
           {t('Keep your original thread.')}
         </h1>
-
-        <p className="landing-sub">
-          {t('Branch from any insight in an AI response and explore it independently.')}<br />
-          {t('Your original conversation stays intact, ready whenever you want to return.')}
-        </p>
 
         <ExplorationAnimation />
 

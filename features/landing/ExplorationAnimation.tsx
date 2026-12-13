@@ -92,10 +92,6 @@ export default function ExplorationAnimation() {
           </div>
         </div>
       </div>
-      <div className="exploration-caption">
-        <span className="exploration-caption-dot" />
-        <span>{t("One thought becomes many. The original stays yours.")}</span>
-      </div>
     </div>
   );
 }
