@@ -111,11 +111,11 @@ export default function NodeCard({
       const targetRect = target.getBoundingClientRect();
       list.scrollTo({
         top: Math.max(0, list.scrollTop + targetRect.top - listRect.top - (list.clientHeight - targetRect.height) / 2),
-        behavior: reduceMotion ? 'auto' : 'smooth',
+        behavior: 'auto',
       });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [active, focusMessageId, messages, reduceMotion]);
+  }, [active, focusMessageId, messages]);
 
   // 输入框飞进节点后，把这句话放到编辑态输入框里
   useEffect(() => {
