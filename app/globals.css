@@ -2526,25 +2526,29 @@ button {
   .diagram-new-card { opacity: 1; transform: none; }
 }
 
-/* Conversation cards own a stable surface; the generic .sl-node base is
-   intentionally borderless, so restore the card border explicitly in canvas. */
+/* Conversation cards use an inset outline for their visible frame.
+   Unlike the base transparent border, this remains painted during React Flow
+   size updates and does not participate in the streaming layout transition. */
 .canvas-flow .sl-node.nc:not(.nc-entry-shell) {
   background: var(--panel);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
   box-shadow: var(--shadow);
   transition: height 100ms cubic-bezier(.2,.75,.25,1);
 }
 .canvas-flow .sl-node.nc:not(.nc-entry-shell).active {
-  border-color: var(--accent);
+  outline-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
 }
-/* Streaming only changes geometry. Never animate the card's visible surface. */
+/* Streaming only changes geometry; keep the frame continuously painted. */
 .canvas-flow .sl-node.nc:not(.nc-entry-shell).is-streaming {
   background: var(--panel);
-  border: 1px solid var(--border);
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
   transition-property: height;
   transition-duration: 100ms;
 }
 .canvas-flow .sl-node.nc:not(.nc-entry-shell).active.is-streaming {
-  border-color: var(--accent);
+  outline-color: var(--accent);
 }
