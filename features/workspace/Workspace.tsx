@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { ChevronRight, Info, Keyboard, Menu, Palette, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
+import { ChevronRight, Globe2, Info, Keyboard, Menu, Palette, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
+import { useLocale } from '@/lib/locale';
 import Canvas from '@/features/workspace/Canvas';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu } from '@/components/ui/dropdown-menu';
@@ -16,6 +17,7 @@ import { DEFAULT_CONFIG, isConfigured, loadConfig, saveConfig, streamChat, type 
 const ROOT_KEY = 'spaceLearn.rootId';
 
 export default function App() {
+  const { t, formatDate } = useLocale();
   const [config, setConfig] = useState<LLMConfig>(() => DEFAULT_CONFIG);
   const [roots, setRoots] = useState<Conversation[]>([]);
   const [rootId, setRootId] = useState<string | null>(null);
@@ -24,7 +26,7 @@ export default function App() {
   const [msgs, setMsgs] = useState<Record<string, Message[]>>({});
   const [streamingIds, setStreamingIds] = useState<Record<string, boolean>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<'model' | 'personalization'>('model');
+  const [settingsTab, setSettingsTab] = useState<'model' | 'personalization' | 'locale'>('model');
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -510,14 +512,14 @@ export default function App() {
   return (
     <div className={`app${sidebarCollapsed ? ' sidebar-collapsed' : ''}${entryActive ? ' entry-transition-active' : ''}${entryHandoff ? ' entry-handoff-active' : ''}`}>
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
-        <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label="关闭探索空间侧栏"><X size={18} strokeWidth={1.8} /></button>
+        <button className="mobile-sidebar-close" onClick={() => setSidebarOpen(false)} aria-label={t("关闭探索空间侧栏")}><X size={18} strokeWidth={1.8} /></button>
         <div className="brand">
           {sidebarCollapsed ? (
             <button
               className="logo brand-logo-toggle"
               onClick={toggleSidebarCollapsed}
-              title="展开侧边栏"
-              aria-label="展开侧边栏"
+              title={t("展开侧边栏")}
+              aria-label={t("展开侧边栏")}
             >
               <Image className="brand-logo-image" src="/brand/Cutie-Boo-Icon.png" alt="" width={26} height={26} priority />
               <PanelLeftOpen className="brand-logo-open-icon" size={18} strokeWidth={1.8} />
@@ -529,13 +531,13 @@ export default function App() {
             <strong>SpaceThink</strong>
             <small>Explore beyond the conversation</small>
           </div>
-          <button className="sidebar-collapse-btn" onClick={toggleSidebarCollapsed} title="收起侧边栏" aria-label="收起侧边栏"><PanelLeftClose size={17} strokeWidth={1.8} /></button>
+          <button className="sidebar-collapse-btn" onClick={toggleSidebarCollapsed} title={t("收起侧边栏")} aria-label={t("收起侧边栏")}><PanelLeftClose size={17} strokeWidth={1.8} /></button>
         </div>
 
         <div className="side-section">
           <div className="side-head">
-            <span>探索空间</span>
-            <button className="icon-btn" onClick={openLanding} title="新建探索主题">
+            <span>{t('探索空间')}</span>
+            <button className="icon-btn" onClick={openLanding} title={t("新建探索主题")}>
               <Plus size={16} strokeWidth={1.9} />
             </button>
           </div>
@@ -545,7 +547,7 @@ export default function App() {
                 key={r.id}
                 className={`root-item${r.id === rootId ? ' on' : ''}`}
                 title={r.title}
-                aria-label={`切换到探索主题：${r.title}`}
+                aria-label={`${t("切换到探索主题：")}${r.title}`}
                 onClick={() => {
                   setFocusId(null);
                   setFocusMessage(null);
@@ -555,10 +557,10 @@ export default function App() {
               >
                 <span className="root-rail-icon" aria-hidden="true">{Array.from(r.title.trim())[0] || '·'}</span>
                 <span className="root-title">{r.title}</span>
-                <span className="root-sub">{new Date(r.createdAt).toLocaleDateString('zh-CN')}</span>
+                <span className="root-sub">{formatDate(r.createdAt)}</span>
               </button>
             ))}
-            {!roots.length && <p className="side-empty">还没有探索主题，点击右上角加号开始。</p>}
+            {!roots.length && <p className="side-empty">{t("还没有探索主题，点击右上角加号开始。")}</p>}
           </div>
         </div>
 
@@ -566,26 +568,27 @@ export default function App() {
           <DropdownMenu
             open={settingsMenuOpen}
             onOpenChange={setSettingsMenuOpen}
-            ariaLabel="打开设置菜单"
+            ariaLabel={t("打开设置菜单")}
             trigger={
               <>
                 <span className="settings-icon" aria-hidden="true"><Settings2 size={17} strokeWidth={1.8} /></span>
-                <span className="settings-label">空间设置</span>
+                <span className="settings-label">{t("空间设置")}</span>
               </>
             }
             items={[
-              { label: '个性化', icon: <Palette size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('personalization'); setSettingsOpen(true); } },
-              { label: '模型接口', icon: <Settings2 size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('model'); setSettingsOpen(true); } },
-              { label: '快捷键', icon: <Keyboard size={16} />, trailing: 'Ctrl / B', dividerBefore: true, onSelect: toggleSidebarCollapsed },
+              { label: t('个性化'), icon: <Palette size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('personalization'); setSettingsOpen(true); } },
+              { label: t('模型接口'), icon: <Settings2 size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('model'); setSettingsOpen(true); } },
+              { label: t('语言与地区'), icon: <Globe2 size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('locale'); setSettingsOpen(true); } },
+              { label: t('快捷键'), icon: <Keyboard size={16} />, trailing: 'Ctrl / B', dividerBefore: true, onSelect: toggleSidebarCollapsed },
               { label: 'About SpaceThink', icon: <Info size={16} />, trailing: <ChevronRight size={14} /> },
             ]}
           />
-          <p className="side-note">数据只存在这台设备的浏览器里</p>
+          <p className="side-note">{t("数据只存在这台设备的浏览器里")}</p>
         </div>
       </aside>
 
       <main className="main" ref={mainRef}>
-        <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label="打开探索空间"><Menu size={19} strokeWidth={1.8} /></button>
+        <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label={t("打开探索空间")}><Menu size={19} strokeWidth={1.8} /></button>
         {sidebarOpen && <button className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="关闭侧栏" />}
         <Canvas
           convs={convs}
@@ -644,10 +647,10 @@ export default function App() {
             className="landing-input"
             value={entryDraft}
             onChange={(e) => setEntryDraft(e.target.value)}
-            placeholder="想研究什么？"
+            placeholder={t("想研究什么？")}
             maxLength={120}
           />
-          <Button className="landing-btn" type="submit" disabled={entryHandoff || !entryDraft.trim()}>开始研究</Button>
+          <Button className="landing-btn" type="submit" disabled={entryHandoff || !entryDraft.trim()}>{t("开始研究")}</Button>
         </form>
       )}
 

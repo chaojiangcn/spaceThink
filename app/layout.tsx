@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
+import Providers from './providers';
 
 export const metadata: Metadata = {
   title: 'Cutie Boo — AI Knowledge Exploration',
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body suppressHydrationWarning>{children}<Analytics /></body></html>;
+  return <html lang="en"><body suppressHydrationWarning><Providers>{children}</Providers><Analytics /></body></html>;
 }
