@@ -1,8 +1,9 @@
 'use client';
 
 import React, { createElement } from 'react';
+import { useLocale } from '@/lib/locale';
 
-function inline(text: string, keyPrefix = 'i'): React.ReactNode[] {
+function inline(text: string, keyPrefix = 'i', imageFallback = 'Image'): React.ReactNode[] {
   const token = /(\`[^\`]+\`|\*\*[^*]+\*\*|__[^_]+__|~~[^~]+~~|\*[^*\n]+\*|_[^_\n]+_|!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\))/g;
   const output: React.ReactNode[] = [];
   let cursor = 0;
@@ -15,14 +16,14 @@ function inline(text: string, keyPrefix = 'i'): React.ReactNode[] {
     if (raw.startsWith('\`')) {
       output.push(createElement('code', { className: 'md-inline-code', key }, raw.slice(1, -1)));
     } else if (raw.startsWith('**') || raw.startsWith('__')) {
-      output.push(createElement('strong', { key }, ...inline(raw.slice(2, -2), key)));
+      output.push(createElement('strong', { key }, ...inline(raw.slice(2, -2), key, imageFallback)));
     } else if (raw.startsWith('~~')) {
       output.push(createElement('del', { key }, ...inline(raw.slice(2, -2), key)));
     } else if (raw.startsWith('*') || raw.startsWith('_')) {
-      output.push(createElement('em', { key }, ...inline(raw.slice(1, -1), key)));
+      output.push(createElement('em', { key }, ...inline(raw.slice(1, -1), key, imageFallback)));
     } else if (raw.startsWith('![')) {
       const image = raw.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-      output.push(image ? createElement('span', { className: 'md-image-alt', key }, image[1] || '图片') : raw);
+      output.push(image ? createElement('span', { className: 'md-image-alt', key }, image[1] || imageFallback) : raw);
     } else {
       const link = raw.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (!link) output.push(raw);
@@ -30,7 +31,7 @@ function inline(text: string, keyPrefix = 'i'): React.ReactNode[] {
         const href = link[2].trim();
         const safe = /^(https?:\/\/|mailto:|\/|#)/i.test(href);
         output.push(safe
-          ? createElement('a', { href, key, target: href.startsWith('http') ? '_blank' : undefined, rel: href.startsWith('http') ? 'noopener noreferrer' : undefined }, ...inline(link[1], key))
+          ? createElement('a', { href, key, target: href.startsWith('http') ? '_blank' : undefined, rel: href.startsWith('http') ? 'noopener noreferrer' : undefined }, ...inline(link[1], key, imageFallback))
           : link[1]);
       }
     }
@@ -48,7 +49,7 @@ function cells(line: string): string[] {
   return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
 }
 
-function renderBlocks(source: string, prefix = 'b'): React.ReactNode[] {
+function renderBlocks(source: string, prefix = 'b', imageFallback = 'Image'): React.ReactNode[] {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
   const result: React.ReactNode[] = [];
   let i = 0;
@@ -74,7 +75,7 @@ function renderBlocks(source: string, prefix = 'b'): React.ReactNode[] {
     const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*\s*$/);
     if (heading) {
       const level = heading[1].length;
-      result.push(createElement('h' + level, { key: key() }, ...inline(heading[2])));
+      result.push(createElement('h' + level, { key: key() }, ...inline(heading[2], 'i', imageFallback)));
       i++;
       continue;
     }
@@ -86,7 +87,7 @@ function renderBlocks(source: string, prefix = 'b'): React.ReactNode[] {
     if (/^\s*>/.test(line)) {
       const quote: string[] = [];
       while (i < lines.length && /^\s*>/.test(lines[i])) quote.push(lines[i++].replace(/^\s*>\s?/, ''));
-      result.push(createElement('blockquote', { key: key() }, ...renderBlocks(quote.join('\n'), key())));
+      result.push(createElement('blockquote', { key: key() }, ...renderBlocks(quote.join('\n'), key(), imageFallback)));
       continue;
     }
 
@@ -97,8 +98,8 @@ function renderBlocks(source: string, prefix = 'b'): React.ReactNode[] {
       while (i < lines.length && lines[i].trim() && lines[i].includes('|')) rows.push(cells(lines[i++]));
       result.push(createElement('div', { className: 'md-table-wrap', key: key() },
         createElement('table', null,
-          createElement('thead', null, createElement('tr', null, ...headers.map((cell, n) => createElement('th', { key: n }, ...inline(cell))))),
-          createElement('tbody', null, ...rows.map((row, r) => createElement('tr', { key: r }, ...headers.map((_, c) => createElement('td', { key: c }, ...inline(row[c] ?? '')))))))));
+          createElement('thead', null, createElement('tr', null, ...headers.map((cell, n) => createElement('th', { key: n }, ...inline(cell, 'i', imageFallback))))),
+          createElement('tbody', null, ...rows.map((row, r) => createElement('tr', { key: r }, ...headers.map((_, c) => createElement('td', { key: c }, ...inline(row[c] ?? '', 'i', imageFallback)))))))));
       continue;
     }
 
@@ -110,7 +111,7 @@ function renderBlocks(source: string, prefix = 'b'): React.ReactNode[] {
       while (i < lines.length) {
         const item = lines[i].match(orderedList ? /^\s*\d+[.)]\s+(.+)$/ : /^\s*[-+*]\s+(.+)$/);
         if (!item) break;
-        items.push(createElement('li', { key: items.length }, ...inline(item[1])));
+        items.push(createElement('li', { key: items.length }, ...inline(item[1], 'i', imageFallback)));
         i++;
       }
       result.push(createElement(orderedList ? 'ol' : 'ul', { key: key() }, ...items));
@@ -125,11 +126,12 @@ function renderBlocks(source: string, prefix = 'b'): React.ReactNode[] {
       paragraph.push(lines[i++]);
     }
     if (!paragraph.length) { paragraph.push(lines[i++]); }
-    result.push(createElement('p', { key: key() }, ...inline(paragraph.join('\n').replace(/  \n/g, '\n'))));
+    result.push(createElement('p', { key: key() }, ...inline(paragraph.join('\n').replace(/  \n/g, '\n'), 'i', imageFallback)));
   }
   return result;
 }
 
 export default function MarkdownContent({ content }: { content: string }) {
-  return <div className="md-content">{renderBlocks(content)}</div>;
+  const { t } = useLocale();
+  return <div className="md-content">{renderBlocks(content, 'b', t('图片'))}</div>;
 }
