@@ -2523,3 +2523,12 @@ button {
   .diagram-path-branch { stroke-dashoffset: 0; opacity: 1; }
   .diagram-new-card { opacity: 1; transform: none; }
 }
+
+/* Keep the conversation card surface stable while streamed content resizes the node. */
+.canvas-flow .sl-node.nc:not(.nc-entry-shell).is-streaming {
+  background-color: var(--panel) !important;
+  border-width: 1px;
+  border-style: solid;
+  transition-property: height;
+  transition-duration: 100ms;
+}
