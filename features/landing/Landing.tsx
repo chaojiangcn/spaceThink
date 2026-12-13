@@ -11,21 +11,21 @@ export default function Landing({ leaving }: Props) {
     <div className={`landing${leaving ? ' leaving' : ''}`}>
       <div className="landing-glow" />
       <div className="landing-inner">
-        <Image className="landing-brand-mark" src="/brand/Cutie-Boo-Icon.png" alt="Cutie Boo" width={56} height={56} priority />
+        <Image className="landing-brand-mark" src="/brand/Cutie-Boo-Icon.png" alt="SpaceThink" width={56} height={56} priority />
         <div className="landing-tag">
           <span className="landing-dot" />
-          Cutie Boo · {t('AI Knowledge Exploration')}
+          SpaceThink · {t('AI-powered knowledge exploration')}
         </div>
 
         <h1 className="landing-title">
-          {t('Explore beyond')}
+          {t('Follow every new question.')}
           <br />
-          {t('the conversation')}
+          {t('Keep your original thread.')}
         </h1>
 
         <p className="landing-sub">
-          {t('Follow your curiosity, branch into new directions, and keep the original conversation in view.')}<br />
-          {t('Every idea can become a new path to explore.')}
+          {t('Branch from any insight in an AI response and explore it independently.')}<br />
+          {t('Your original conversation stays intact, ready whenever you want to return.')}
         </p>
 
         <div className="landing-form landing-form-placeholder" aria-hidden="true">

@@ -4,9 +4,9 @@ import './globals.css';
 import Providers from './providers';
 
 export const metadata: Metadata = {
-  title: 'Cutie Boo — AI Knowledge Exploration',
-  description: 'Explore beyond the conversation. Branch from AI conversations to investigate ideas, questions, and knowledge in a visual canvas.',
-  applicationName: 'Cutie Boo',
+  title: 'SpaceThink — AI Knowledge Exploration',
+  description: 'Follow every new question without losing your original thread. Branch from AI responses to explore ideas independently in a visual knowledge space.',
+  applicationName: 'SpaceThink',
   icons: {
     icon: [
       { url: '/brand/favicon.png', sizes: '64x64', type: 'image/png' },

@@ -12,11 +12,14 @@ useEffect(()=>{const read=<T extends string>(k:string,a:readonly T[],f:T):T=>{co
 const resolvedLanguage=useMemo(()=>(!mounted?'en':'system'===language?(typeof navigator==='undefined'?'en':(/^zh-(tw|hk)/i.test(navigator.language)?'zh-TW':/^zh/i.test(navigator.language)?'zh-CN':'en')):language),[language,mounted]);
 useEffect(()=>{if(!ready)return;document.documentElement.lang=resolvedLanguage;for(const [k,v] of Object.entries({language,region,dateFormat,timeFormat,timeZone}))localStorage.setItem('spaceThink.'+k,v)},[ready,language,region,dateFormat,timeFormat,timeZone,resolvedLanguage]);
 const english:Record<string,[string,string]> = {
-'Explore beyond':['探索对话之外','探索對話之外'],'the conversation':['延伸对话边界','延伸對話邊界'],
-'Follow your curiosity, branch into new directions, and keep the original conversation in view.':['跟随好奇心探索新方向，同时保留原始对话脉络。','跟隨好奇心探索新方向，同時保留原始對話脈絡。'],
-'Every idea can become a new path to explore.':['每个想法都能成为一条新的探索路径。','每個想法都能成為一條新的探索路徑。'],
+'Follow every new question.':['顺着每个新问题，继续探索。','沿著每個新問題，繼續探索。'],
+'Keep your original thread.':['原来的思路，不必中断。','原本的思路，不必中斷。'],
+'Branch from any insight in an AI response and explore it independently.':['从 AI 回答中的新发现出发，开启一段独立探索。','從 AI 回覆中的新發現出發，開啟一段獨立探索。'],
+'Your original conversation stays intact, ready whenever you want to return.':['原始对话始终保留，随时可以回到最初的思考。','原始對話始終保留，隨時可以回到最初的思考。'],
+'AI-powered knowledge exploration':['AI 驱动的知识探索空间','AI 驅動的知識探索空間'],
+'Follow new questions. Keep your original thread.':['顺着新问题继续探索，原来的思路始终保留。','沿著新問題繼續探索，原本的思路始終保留。'],
 'Start exploring':['开始探索','開始探索'],'Stored locally':['数据仅保存在本地','資料僅儲存在本機'],
-'Bring your own API key':['使用自己的 API Key','使用自己的 API Key'],'No account or cloud sync':['无需账号或云端同步','無需帳號或雲端同步'],'AI Knowledge Exploration':['AI 知识探索','AI 知識探索'],
+'Bring your own API key':['使用自己的 API Key','使用自己的 API Key'],'No account or cloud sync':['无需账号或云端同步','無需帳號或雲端同步'],
 'What would you like to explore?':['想研究什么？','想研究什麼？']};
 const t=(s:string)=>{const item=dict[s]||extraMessages[s];return item?(resolvedLanguage==='en'?item[0]:resolvedLanguage==='zh-TW'?item[1]:s):english[s]?(resolvedLanguage==='en'?s:english[s][resolvedLanguage==='zh-TW'?1:0]):s};
 const formatDate=(input:number|Date)=>{const d=input instanceof Date?input:new Date(input),loc=resolvedLanguage==='en'?'en-US':resolvedLanguage,deviceLocale=typeof navigator==='undefined'?'en-US':(navigator.languages?.[0]||navigator.language||'en-US'),regionMatch=deviceLocale.match(/[-_]([A-Z]{2})$/i)?.[1]?.toUpperCase(),detectedRegion:Region=regionMatch&&['US','GB','CN','TW','JP'].includes(regionMatch)?regionMatch as Region:(resolvedLanguage==='zh-TW'?'TW':resolvedLanguage==='zh-CN'?'CN':'US'),reg=region==='auto'?detectedRegion:region,parts=new Intl.DateTimeFormat(loc,{timeZone:timeZone==='auto'?undefined:timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),p=Object.fromEntries(parts.map(x=>[x.type,x.value])),fmt=dateFormat==='auto'?(reg==='US'?'MM/DD/YYYY':reg==='GB'?'DD/MM/YYYY':'YYYY/MM/DD'):dateFormat;return fmt.replace('YYYY',p.year||'').replace('MM',p.month||'').replace('DD',p.day||'')};

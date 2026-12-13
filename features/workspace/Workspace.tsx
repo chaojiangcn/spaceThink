@@ -538,7 +538,7 @@ export default function App() {
           )}
           <div className="brand-copy">
             <strong>SpaceThink</strong>
-            <small>Explore beyond the conversation</small>
+            <small>{t('Follow new questions. Keep your original thread.')}</small>
           </div>
           <button className="sidebar-collapse-btn" onClick={toggleSidebarCollapsed} title={t("收起侧边栏")} aria-label={t("收起侧边栏")}><PanelLeftClose size={17} strokeWidth={1.8} /></button>
         </div>
