@@ -218,7 +218,7 @@ export default function NodeCard({
               aria-expanded={!collapsed}
               aria-label={collapsed ? `${t('展开下级节点')} · ${descendantCount}` : `${t('折叠下级节点')} · ${descendantCount}`}
             >
-              {collapsed ? <><ChevronRight size={14} /> 展开 · {descendantCount}</> : <><ChevronDown size={14} /> 收起</>}
+              {collapsed ? <><ChevronRight size={14} /> 展开 · {descendantCount}</> : <><ChevronDown size={14} /> {t("收起")}</>}
             </button>
           )}
           {active && conv.parentId && (
@@ -228,7 +228,7 @@ export default function NodeCard({
                 e.stopPropagation();
                 onReturnToParent();
               }}
-              title="返回上一级，并定位到发起这条分支的位置"
+              title={t("返回上一级，并定位到发起这条分支的位置")}
             >
               <CornerUpLeft size={14} /> {t('返回上级')}
             </button>
@@ -240,7 +240,7 @@ export default function NodeCard({
                 e.stopPropagation();
                 onDelete();
               }}
-              title="删除此分支及其所有下级节点"
+              title={t("删除此分支及其所有下级节点")}
             >
               <Trash2 size={14} /> {t('删除分支')}
             </button>
@@ -252,7 +252,7 @@ export default function NodeCard({
                 e.stopPropagation();
                 onBranch();
               }}
-              title="从这条会话最后一条回答继续开一支"
+              title={t("从这条会话最后一条回答继续开一支")}
             >
               <GitBranch size={14} /> {t('分支')}
             </button>
@@ -260,8 +260,8 @@ export default function NodeCard({
           <button
             type="button"
             className="nc-branch nodrag nc-zoom-node"
-            title="放大并居中节点"
-            aria-label="放大并居中节点"
+            title={t("放大并居中节点")}
+            aria-label={t("放大并居中节点")}
             onClick={(event) => {
               event.stopPropagation();
               onZoomToNode();
@@ -284,7 +284,7 @@ export default function NodeCard({
             >
               <input
                 autoFocus
-                aria-label="探索主题名称"
+                aria-label={t("探索主题名称")}
                 value={titleDraft}
                 maxLength={48}
                 onChange={(event) => setTitleDraft(event.target.value)}
@@ -433,7 +433,7 @@ export default function NodeCard({
             </button>
             <button
               onClick={() => {
-                const payload = `请就下面这段内容展开深入讲解，先说明它为什么重要，再讲清机制和边界：\n\n${menu.text}`;
+                const payload = `${t('请就下面这段内容展开深入讲解，先说明它为什么重要，再讲清机制和边界：')}\n\n${menu.text}`;
                 setMenu(null);
                 onDiveIn(menu.msgId, payload);
               }}

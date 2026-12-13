@@ -197,13 +197,13 @@ export default function App() {
           [convId]: (prev[convId] ?? []).map((m) => (m.id === phId ? final : m)),
         }));
       } catch (e) {
-        const reason = e instanceof Error ? e.message : '请求失败';
+        const reason = e instanceof Error ? e.message : t('请求失败');
         const failed: Message = {
           ...ph,
           id: uid(),
           content: acc
             ? `${acc}\n\n---\n\n⚠️ 本次回复中断：${reason}`
-            : `⚠️ 请求失败：${reason}\n\n你可以检查模型接口配置后继续提问。`,
+            : `⚠️ ${t('请求失败：')}${reason}\n\n${t('你可以检查模型接口配置后继续提问。')}`,
           status: 'error',
           createdAt: Date.now(),
         };
@@ -280,7 +280,7 @@ export default function App() {
       window.alert(t('该分支中仍有 AI 回复正在生成，请等待生成结束后再删除。'));
       return;
     }
-    if (!window.confirm(`确定删除「${target.title}」及其下级的 ${ids.length} 个节点和全部对话记录吗？此操作不可撤销。`)) return;
+    if (!window.confirm(`${t('确定删除「')}${target.title}${t('」及其下级的')} ${ids.length}${t('个节点和全部对话记录吗？此操作不可撤销。')}`)) return;
 
     const parentId = target.parentId;
     const nextFocusMessage = target.branchMessageId
@@ -589,7 +589,7 @@ export default function App() {
 
       <main className="main" ref={mainRef}>
         <button className="mobile-sidebar-toggle" onClick={() => setSidebarOpen(true)} aria-label={t("打开探索空间")}><Menu size={19} strokeWidth={1.8} /></button>
-        {sidebarOpen && <button className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label="关闭侧栏" />}
+        {sidebarOpen && <button className="mobile-sidebar-backdrop" onClick={() => setSidebarOpen(false)} aria-label={t("取消侧栏")} />}
         <Canvas
           convs={convs}
           msgs={msgs}
@@ -618,7 +618,7 @@ export default function App() {
         />
         {!isConfigured(config) && (
           <button className="key-banner" onClick={() => setSettingsOpen(true)}>
-            还没配置模型接口，点这里填 Key →
+            {t('还没配置模型接口，点这里填 Key →')}
           </button>
         )}
         {activeConv && <span className="main-hint">{activeConv.title}</span>}
