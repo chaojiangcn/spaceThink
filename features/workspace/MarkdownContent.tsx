@@ -18,7 +18,7 @@ function inline(text: string, keyPrefix = 'i', imageFallback = 'Image'): React.R
     } else if (raw.startsWith('**') || raw.startsWith('__')) {
       output.push(createElement('strong', { key }, ...inline(raw.slice(2, -2), key, imageFallback)));
     } else if (raw.startsWith('~~')) {
-      output.push(createElement('del', { key }, ...inline(raw.slice(2, -2), key)));
+      output.push(createElement('del', { key }, ...inline(raw.slice(2, -2), key, imageFallback)));
     } else if (raw.startsWith('*') || raw.startsWith('_')) {
       output.push(createElement('em', { key }, ...inline(raw.slice(1, -1), key, imageFallback)));
     } else if (raw.startsWith('![')) {
