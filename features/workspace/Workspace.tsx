@@ -97,7 +97,8 @@ export default function App() {
     setConfig(loadConfig());
     setSidebarCollapsed(localStorage.getItem('spaceThink.sidebarCollapsed') === 'true');
     const savedTheme = localStorage.getItem('spaceThink.theme');
-    document.documentElement.dataset.theme = savedTheme === 'light' || savedTheme === 'system' ? savedTheme : 'dark';
+    const theme = savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system' ? savedTheme : 'system';
+    document.documentElement.dataset.theme = theme;
     const savedAccent = localStorage.getItem('spaceThink.accent');
     const accents: Record<string, { color: string; soft: string }> = {
       blue: { color: '#2f6bff', soft: 'rgba(47, 107, 255, 0.08)' },

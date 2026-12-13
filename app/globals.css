@@ -100,7 +100,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root:not([data-theme]),
+  :root[data-theme='system'] {
     /* spaceThink Design Tokens (Dark) — 详见 DESIGN.dark.md */
     --st-color-primary: #eeeeee;
     --st-color-accent: #6b8dff;

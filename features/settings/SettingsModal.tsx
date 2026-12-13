@@ -91,6 +91,7 @@ export default function SettingsModal({ open, tab = 'model', config, onSave, onC
                     type="button"
                     className={`${styles.themeOption}${theme === value ? ` ${styles.active}` : ''}`}
                     onClick={() => applyTheme(value)}
+                    aria-pressed={theme === value}
                   >
                     <span className={`${styles.themePreview} ${styles[value]}`} />
                     <span>{label}</span>
