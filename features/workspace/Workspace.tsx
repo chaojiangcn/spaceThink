@@ -202,7 +202,7 @@ export default function App() {
           ...ph,
           id: uid(),
           content: acc
-            ? `${acc}\n\n---\n\n⚠️ 本次回复中断：${reason}`
+            ? `${acc}\n\n---\n\n⚠️ ${t('本次回复中断：')}${reason}`
             : `⚠️ ${t('请求失败：')}${reason}\n\n${t('你可以检查模型接口配置后继续提问。')}`,
           status: 'error',
           createdAt: Date.now(),

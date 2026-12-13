@@ -747,7 +747,7 @@ export default function Canvas({
             setSelectedNodeIds([]);
             setNodes((current) => current.map((node) => ({ ...node, selected: false })));
           }}>
-            <X size={14} /> 清除多选 · {selectedNodeIds.length}
+            <X size={14} /> {t("清除多选")} · {selectedNodeIds.length}
           </Button>
         )}
         <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}><LocateFixed size={14} /> {t("定位当前")}</Button>
