@@ -68,6 +68,30 @@ export default function ExplorationAnimation() {
           <text x="502" y="237" className="explore-card-copy">{t("Nothing lost. Always here to return to.")}</text>
         </g>
       </svg>
+      <div className="exploration-mobile" aria-hidden="true">
+        <div className="exploration-mobile-card exploration-mobile-origin">
+          <span className="exploration-mobile-kicker">{t("ORIGINAL CONVERSATION")}</span>
+          <strong>{t("Why do ideas connect?")}</strong>
+          <span>{t("AI response · 3 insights")}</span>
+          <div className="exploration-mobile-insight">{t("A new question emerges")}</div>
+        </div>
+        <div className="exploration-mobile-fork">
+          <span />
+          <span />
+        </div>
+        <div className="exploration-mobile-branches">
+          <div className="exploration-mobile-card exploration-mobile-new">
+            <span className="exploration-mobile-kicker">{t("NEW EXPLORATION")}</span>
+            <strong>{t("Follow the new question")}</strong>
+            <span>{t("A separate path, your own context")}</span>
+          </div>
+          <div className="exploration-mobile-card exploration-mobile-return">
+            <span className="exploration-mobile-kicker">{t("ORIGINAL THREAD")}</span>
+            <strong>{t("Pick up right where you left off")}</strong>
+            <span>{t("Nothing lost. Always here to return to.")}</span>
+          </div>
+        </div>
+      </div>
       <div className="exploration-caption">
         <span className="exploration-caption-dot" />
         <span>{t("One thought becomes many. The original stays yours.")}</span>
