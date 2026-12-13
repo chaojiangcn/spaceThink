@@ -2475,3 +2475,51 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .exploration-mobile-new, .exploration-mobile-return { animation: none !important; }
 }
+
+/* Language-neutral product diagram: meaning is carried by structure, not embedded copy. */
+.exploration-visual-diagram { width: min(760px, 100%); margin: 4px 0 14px; }
+.exploration-diagram-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.diagram-card { fill: color-mix(in srgb, var(--panel) 97%, white); stroke: color-mix(in srgb, var(--border) 85%, transparent); stroke-width: 1; }
+.diagram-card-new { fill: color-mix(in srgb, #F5F2FF 76%, var(--panel)); stroke: color-mix(in srgb, #A99AF0 42%, var(--border)); }
+.diagram-skeleton-strong { fill: color-mix(in srgb, var(--text) 32%, var(--panel)); opacity: .72; }
+.diagram-skeleton-main { fill: color-mix(in srgb, var(--text) 17%, var(--panel)); opacity: .58; }
+.diagram-skeleton-muted { fill: color-mix(in srgb, var(--muted) 20%, var(--panel)); opacity: .72; }
+.diagram-insight { fill: color-mix(in srgb, #8C7CE8 9%, var(--panel)); }
+.diagram-skeleton-insight { fill: #8A7AE8; opacity: .68; }
+.diagram-path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.diagram-path-original { stroke: color-mix(in srgb, var(--border-strong) 75%, transparent); stroke-width: 1.8; }
+.diagram-path-branch-base { stroke: #A69BE8; stroke-width: 1.8; opacity: .25; }
+.diagram-path-branch { stroke: url(#diagram-branch); stroke-width: 2.3; stroke-dasharray: 260; stroke-dashoffset: 260; animation: diagramBranchDraw 5.6s cubic-bezier(.22,.75,.25,1) infinite; }
+.diagram-origin-halo { fill: #8B7CF6; opacity: .12; transform-box: fill-box; transform-origin: center; animation: diagramOriginPulse 3.4s ease-out infinite; }
+.diagram-particle { opacity: 0; }
+.diagram-new-card { transform-origin: 625px 62px; animation: diagramCardReveal 5.6s cubic-bezier(.2,.8,.2,1) infinite; }
+.diagram-branch-end { animation: diagramEndPulse 5.6s ease-in-out infinite; }
+@keyframes diagramBranchDraw {
+  0%, 14% { stroke-dashoffset: 260; opacity: .2; }
+  44%, 82% { stroke-dashoffset: 0; opacity: 1; }
+  96%, 100% { stroke-dashoffset: 0; opacity: .2; }
+}
+@keyframes diagramOriginPulse {
+  0%, 20% { opacity: .12; transform: scale(.7); }
+  45% { opacity: .34; transform: scale(1.2); }
+  75%, 100% { opacity: .12; transform: scale(.75); }
+}
+@keyframes diagramCardReveal {
+  0%, 28% { opacity: .48; transform: translateY(5px) scale(.99); }
+  48%, 84% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: .48; transform: translateY(5px) scale(.99); }
+}
+@keyframes diagramEndPulse {
+  0%, 38%, 100% { opacity: .35; }
+  54%, 78% { opacity: 1; }
+}
+@media (max-width: 700px) {
+  .exploration-visual-diagram { width: min(560px, calc(100vw - 30px)); margin: 8px 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diagram-path-branch, .diagram-origin-halo, .diagram-new-card, .diagram-branch-end {
+    animation: none !important;
+  }
+  .diagram-path-branch { stroke-dashoffset: 0; opacity: 1; }
+  .diagram-new-card { opacity: 1; transform: none; }
+}
