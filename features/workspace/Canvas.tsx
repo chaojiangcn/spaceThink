@@ -7,6 +7,7 @@ import {
   BackgroundVariant,
   Handle,
   MiniMap,
+  MarkerType,
   Position,
   ReactFlow,
   SelectionMode,
@@ -537,7 +538,15 @@ export default function Canvas({
       targetPosition: Position.Left,
       className: `edge${conv.branchMessageId ? ' branch' : ''}${activePathIds.has(conv.id) && activePathIds.has(conv.parentId!) ? ' active-path' : ''}`,
       zIndex: 1,
-      style: { stroke: 'var(--border-strong)', strokeWidth: 1.6 },
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        width: 16,
+        height: 16,
+        color: activePathIds.has(conv.id) && activePathIds.has(conv.parentId!)
+          ? 'var(--accent)'
+          : 'var(--border-strong)',
+      },
+      style: { stroke: activePathIds.has(conv.id) && activePathIds.has(conv.parentId!) ? 'var(--accent)' : 'var(--border-strong)', strokeWidth: 1.8 },
       selectable: false,
       focusable: false,
       hidden: hiddenNodeIds.has(conv.id) || hiddenNodeIds.has(conv.parentId!),
