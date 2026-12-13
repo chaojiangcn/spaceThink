@@ -187,7 +187,7 @@ export default function NodeCard({
   const submit = () => {
     const t = draft.trim();
     if (!t || streaming) return;
-    const payload = quote ? `> 引用：${quote}\n\n${t}` : t;
+    const payload = quote ? `> ${quote}\n\n${t}` : t;
     setDraft('');
     setQuote('');
     onSend(payload);
