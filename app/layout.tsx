@@ -8,11 +8,9 @@ export const metadata: Metadata = {
   description: 'Follow every new question without losing your original thread. Branch from AI responses to explore ideas independently in a visual knowledge space.',
   applicationName: 'Cutie Boo',
   icons: {
-    icon: [
-      { url: '/brand/favicon.png', sizes: '64x64', type: 'image/png' },
-      { url: '/brand/Cutie-Boo-Icon.png', sizes: '512x512', type: 'image/png' },
-    ],
-    apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    // Keep the declared dimensions aligned with the actual 512 × 512 PNG assets.
+    icon: [{ url: '/brand/favicon.png', sizes: '512x512', type: 'image/png' }],
+    apple: [{ url: '/brand/apple-touch-icon.png', sizes: '512x512', type: 'image/png' }],
   },
 };
 
