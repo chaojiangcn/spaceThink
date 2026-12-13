@@ -1077,8 +1077,14 @@ button {
 }
 
 .nc-branch {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
   font-size: 10.5px;
-  padding: 2px 8px;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: transparent;
@@ -1887,6 +1893,13 @@ button {
   overflow-wrap: anywhere;
 }
 .nc-title-edit {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  padding: 0;
   flex: none;
   padding: 2px 5px;
   border: 0;
