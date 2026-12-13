@@ -216,7 +216,7 @@ export default function NodeCard({
               aria-expanded={!collapsed}
               aria-label={collapsed ? `${t('展开下级节点')} · ${descendantCount}` : `${t('折叠下级节点')} · ${descendantCount}`}
             >
-              {collapsed ? <><ChevronRight size={14} /> {t('展开')} · {descendantCount}</> : <><ChevronDown size={14} /> {t("收起")}</>}
+              {collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
             </button>
           )}
           {active && conv.parentId && (
@@ -227,8 +227,9 @@ export default function NodeCard({
                 onReturnToParent();
               }}
               title={t("返回上一级，并定位到发起这条分支的位置")}
+              aria-label={t("返回上级")}
             >
-              <CornerUpLeft size={14} /> {t('返回上级')}
+              <CornerUpLeft size={14} />
             </button>
           )}
           {active && conv.parentId && (
@@ -239,8 +240,9 @@ export default function NodeCard({
                 onDelete();
               }}
               title={t("删除此分支及其所有下级节点")}
+              aria-label={t("删除分支")}
             >
-              <Trash2 size={14} /> {t('删除分支')}
+              <Trash2 size={14} />
             </button>
           )}
           {!streaming && active && messages.length > 0 && (
@@ -251,8 +253,9 @@ export default function NodeCard({
                 onBranch();
               }}
               title={t("从这条会话最后一条回答继续开一支")}
+              aria-label={t("分支")}
             >
-              <GitBranch size={14} /> {t('分支')}
+              <GitBranch size={14} />
             </button>
           )}
           <button
@@ -303,7 +306,7 @@ export default function NodeCard({
                   setTitleDraft(nodeTitle);
                   setRenaming(true);
                 }}
-              ><Pencil size={13} /> {t('编辑')}</button>
+              ><Pencil size={13} /></button>
             </div>
           )}
           {sourcePreview && (
