@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Pencil, Send, Trash2, X } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
@@ -78,7 +77,6 @@ export default function NodeCard({
   onHeightChangeRef.current = onHeightChange;
   const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
   const shouldStickToBottomRef = useRef(true);
-  const reduceMotion = useReducedMotion();
 
   // Report the card's natural content height to React Flow so the canvas node
   // grows with the user prompt first, then with each streamed assistant chunk.
@@ -368,21 +366,15 @@ export default function NodeCard({
                 {messages.length === 0 && (
                   <p className="nc-empty">{t("这一支还没有对话，从下面开始问。")}</p>
                 )}
-                <AnimatePresence initial={false}>
-                  {messages.map((m) => (
-                    <motion.div
-                      key={m.id}
-                      className={`nc-msg ${m.role}${m.status === 'error' ? ' is-error' : ''}`}
-                      data-msg-id={m.id}
-                      initial={reduceMotion ? false : { opacity: 0, y: 7 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                      transition={reduceMotion ? { duration: 0 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      <div className="nc-bubble">{m.role === 'assistant' ? <MarkdownContent content={m.content} /> : m.content}</div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
+                {messages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`nc-msg ${m.role}${m.status === 'error' ? ' is-error' : ''}`}
+                    data-msg-id={m.id}
+                  >
+                    <div className="nc-bubble">{m.role === 'assistant' ? <MarkdownContent content={m.content} /> : m.content}</div>
+                  </div>
+                ))}
               </div>
             </div>
 
