@@ -518,11 +518,11 @@ export default function App() {
               title="展开侧边栏"
               aria-label="展开侧边栏"
             >
-              <Image className="brand-logo-image" src="/brand/SpaceThink-Icon.svg" alt="" width={26} height={26} priority />
+              <Image className="brand-logo-image" src="/brand/Cutie-Boo-Icon.png" alt="" width={26} height={26} priority />
               <PanelLeftOpen className="brand-logo-open-icon" size={18} strokeWidth={1.8} />
             </button>
           ) : (
-            <Image className="logo" src="/brand/SpaceThink-Icon.svg" alt="SpaceThink" width={26} height={26} priority />
+            <Image className="logo" src="/brand/Cutie-Boo-Icon.png" alt="SpaceThink" width={26} height={26} priority />
           )}
           <div className="brand-copy">
             <strong>SpaceThink</strong>
