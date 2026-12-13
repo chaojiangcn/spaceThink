@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { ChevronRight, Globe2, Info, Keyboard, Menu, Palette, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
+import { Check, ChevronRight, Globe2, Info, Keyboard, Menu, Palette, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
 import { useLocale } from '@/lib/locale';
 import Canvas from '@/features/workspace/Canvas';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,7 @@ import { DEFAULT_CONFIG, isConfigured, loadConfig, saveConfig, streamChat, type 
 const ROOT_KEY = 'spaceLearn.rootId';
 
 export default function App() {
-  const { t, formatDate } = useLocale();
+  const { t, formatDate, language, setLanguage } = useLocale();
   const [config, setConfig] = useState<LLMConfig>(() => DEFAULT_CONFIG);
   const [roots, setRoots] = useState<Conversation[]>([]);
   const [rootId, setRootId] = useState<string | null>(null);
@@ -26,7 +26,6 @@ export default function App() {
   const [msgs, setMsgs] = useState<Record<string, Message[]>>({});
   const [streamingIds, setStreamingIds] = useState<Record<string, boolean>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsTab, setSettingsTab] = useState<'model' | 'personalization' | 'locale'>('model');
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -578,7 +577,12 @@ export default function App() {
             items={[
               { label: t('个性化'), icon: <Palette size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('personalization'); setSettingsOpen(true); } },
               { label: t('模型接口'), icon: <Settings2 size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('model'); setSettingsOpen(true); } },
-              { label: t('语言与地区'), icon: <Globe2 size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('locale'); setSettingsOpen(true); } },
+              { label: t('语言'), icon: <Globe2 size={16} />, trailing: <ChevronRight size={14} />, submenu: [
+                { label: '跟随系统', trailing: language === 'system' ? <Check size={14} /> : undefined, onSelect: () => setLanguage('system') },
+                { label: '简体中文', trailing: language === 'zh-CN' ? <Check size={14} /> : undefined, onSelect: () => setLanguage('zh-CN') },
+                { label: '繁體中文', trailing: language === 'zh-TW' ? <Check size={14} /> : undefined, onSelect: () => setLanguage('zh-TW') },
+                { label: 'English', trailing: language === 'en' ? <Check size={14} /> : undefined, onSelect: () => setLanguage('en') },
+              ] },
               { label: t('快捷键'), icon: <Keyboard size={16} />, trailing: 'Ctrl / B', dividerBefore: true, onSelect: toggleSidebarCollapsed },
               { label: 'About SpaceThink', icon: <Info size={16} />, trailing: <ChevronRight size={14} /> },
             ]}
@@ -656,7 +660,6 @@ export default function App() {
 
       <SettingsModal
         open={settingsOpen}
-        tab={settingsTab}
         config={config}
         onSave={handleSaveConfig}
         onClose={() => setSettingsOpen(false)}

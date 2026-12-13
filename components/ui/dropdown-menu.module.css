@@ -98,3 +98,6 @@
     bottom: 96px;
   }
 }
+
+.submenuRoot{position:relative}
+.submenu{position:absolute;right:calc(100% + 8px);bottom:-6px;width:176px;padding:6px;border:1px solid var(--border);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);z-index:2}

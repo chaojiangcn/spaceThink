@@ -11,6 +11,7 @@ export interface DropdownMenuItem {
   onSelect?: () => void;
   dividerBefore?: boolean;
   danger?: boolean;
+  submenu?: DropdownMenuItem[];
 }
 
 interface DropdownMenuProps {
@@ -35,6 +36,7 @@ export function DropdownMenu({
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [portalReady, setPortalReady] = useState(false);
+  const [activeSubmenu, setActiveSubmenu] = useState<number | null>(null);
 
   useEffect(() => setPortalReady(true), []);
 
@@ -65,14 +67,16 @@ export function DropdownMenu({
       aria-label={ariaLabel}
     >
       {items.map((item, index) => (
-        <div key={index}>
+        <div key={index} className={item.submenu ? styles.submenuRoot : undefined}>
           {item.dividerBefore && <div className={styles.divider} />}
           <button
             type="button"
             role="menuitem"
             className={`${styles.item}${item.danger ? ` ${styles.danger}` : ''}`}
             onClick={() => {
+              if (item.submenu) { setActiveSubmenu(activeSubmenu === index ? null : index); return; }
               onOpenChange(false);
+              setActiveSubmenu(null);
               item.onSelect?.();
             }}
           >
@@ -80,6 +84,15 @@ export function DropdownMenu({
             <span className={styles.label}>{item.label}</span>
             {item.trailing && <span className={styles.trailing}>{item.trailing}</span>}
           </button>
+          {item.submenu && activeSubmenu === index && (
+            <div className={styles.submenu} role="menu" aria-label={String(item.label)}>
+              {item.submenu.map((sub, subIndex) => (
+                <button key={subIndex} type="button" role="menuitem" className={styles.item} onClick={() => { onOpenChange(false); setActiveSubmenu(null); sub.onSelect?.(); }}>
+                  <span className={styles.label}>{sub.label}</span>{sub.trailing && <span className={styles.trailing}>{sub.trailing}</span>}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </div>,
