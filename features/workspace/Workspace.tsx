@@ -6,7 +6,16 @@ import { Check, ChevronRight, Globe2, Info, Keyboard, Menu, Palette, PanelLeftCl
 import { useLocale } from '@/lib/locale';
 import Canvas from '@/features/workspace/Canvas';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu } from '@/components/ui/dropdown-menu';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import Landing from '@/features/landing/Landing';
 import SettingsModal from '@/features/settings/SettingsModal';
 import { db } from '@/lib/db';
@@ -564,30 +573,46 @@ export default function App() {
         </div>
 
         <div className="side-foot">
-          <DropdownMenu
-            open={settingsMenuOpen}
-            onOpenChange={setSettingsMenuOpen}
-            ariaLabel={t("打开设置菜单")}
-            trigger={
-              <>
+          <DropdownMenu open={settingsMenuOpen} onOpenChange={setSettingsMenuOpen}>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 text-left text-[13px] text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40">
                 <span className="settings-icon" aria-hidden="true"><Settings2 size={17} strokeWidth={1.8} /></span>
                 <span className="settings-label">{t("空间设置")}</span>
-              </>
-            }
-            items={[
-              { label: t('个性化'), icon: <Palette size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('personalization'); setSettingsOpen(true); } },
-              { label: t('模型接口'), icon: <Settings2 size={16} />, trailing: <ChevronRight size={14} />, onSelect: () => { setSettingsTab('model'); setSettingsOpen(true); } },
-              { label: t('语言'), icon: <Globe2 size={16} />, trailing: <ChevronRight size={14} />, submenu: [
-                { label: '跟随系统', trailing: language === 'system' ? <Check size={14} /> : undefined, onSelect: () => setLanguage('system') },
-                { label: '简体中文', trailing: language === 'zh-CN' ? <Check size={14} /> : undefined, onSelect: () => setLanguage('zh-CN') },
-                { label: '繁體中文', trailing: language === 'zh-TW' ? <Check size={14} /> : undefined, onSelect: () => setLanguage('zh-TW') },
-                { label: 'English', trailing: language === 'en' ? <Check size={14} /> : undefined, onSelect: () => setLanguage('en') },
-              ] },
-              { label: t('快捷键'), icon: <Keyboard size={16} />, trailing: 'Ctrl / B', dividerBefore: true, onSelect: toggleSidebarCollapsed },
-              { label: 'About SpaceThink', icon: <Info size={16} />, trailing: <ChevronRight size={14} /> },
-            ]}
-          />
-          <p className="side-note">{t("数据只存在这台设备的浏览器里")}</p>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" side="top" className="w-56">
+              <DropdownMenuItem onSelect={() => { setSettingsTab('personalization'); setSettingsOpen(true); }}>
+                <Palette size={16} />{t('个性化')}<ChevronRight className="ml-auto size-3.5 text-muted-foreground" />
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => { setSettingsTab('model'); setSettingsOpen(true); }}>
+                <Settings2 size={16} />{t('模型接口')}<ChevronRight className="ml-auto size-3.5 text-muted-foreground" />
+              </DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger><Globe2 size={16} />{t('语言')}</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-44">
+                  <DropdownMenuItem onSelect={() => setLanguage('system')}>
+                    跟随系统{language === 'system' && <Check className="ml-auto size-3.5" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setLanguage('zh-CN')}>
+                    简体中文{language === 'zh-CN' && <Check className="ml-auto size-3.5" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setLanguage('zh-TW')}>
+                    繁體中文{language === 'zh-TW' && <Check className="ml-auto size-3.5" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setLanguage('en')}>
+                    English{language === 'en' && <Check className="ml-auto size-3.5" />}
+                  </DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={toggleSidebarCollapsed}>
+                <Keyboard size={16} />{t('快捷键')}<span className="ml-auto text-[11px] text-muted-foreground">Ctrl / B</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled>
+                <Info size={16} />About SpaceThink
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>          <p className="side-note">{t("数据只存在这台设备的浏览器里")}</p>
         </div>
       </aside>
 
