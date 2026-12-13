@@ -2526,11 +2526,25 @@ button {
   .diagram-new-card { opacity: 1; transform: none; }
 }
 
-/* Keep the conversation card surface stable while streamed content resizes the node. */
+/* Conversation cards own a stable surface; the generic .sl-node base is
+   intentionally borderless, so restore the card border explicitly in canvas. */
+.canvas-flow .sl-node.nc:not(.nc-entry-shell) {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: height 100ms cubic-bezier(.2,.75,.25,1);
+}
+.canvas-flow .sl-node.nc:not(.nc-entry-shell).active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+}
+/* Streaming only changes geometry. Never animate the card's visible surface. */
 .canvas-flow .sl-node.nc:not(.nc-entry-shell).is-streaming {
-  background-color: var(--panel) !important;
-  border-width: 1px;
-  border-style: solid;
+  background: var(--panel);
+  border: 1px solid var(--border);
   transition-property: height;
   transition-duration: 100ms;
+}
+.canvas-flow .sl-node.nc:not(.nc-entry-shell).active.is-streaming {
+  border-color: var(--accent);
 }
