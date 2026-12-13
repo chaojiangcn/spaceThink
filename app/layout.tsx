@@ -7,7 +7,11 @@ export const metadata: Metadata = {
   description: 'Explore beyond the conversation. Branch from AI conversations to investigate ideas, questions, and knowledge in a visual canvas.',
   applicationName: 'Cutie Boo',
   icons: {
-    icon: '/brand/favicon.svg',
+    icon: [
+      { url: '/brand/favicon.png', sizes: '64x64', type: 'image/png' },
+      { url: '/brand/Cutie-Boo-Icon.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 
