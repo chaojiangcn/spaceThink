@@ -127,6 +127,26 @@ function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
 
 const nodeTypes = { conversation: ConversationNode };
 
+// A stream chunk changes only the active conversation's message array.
+// Preserve the other nodes' data objects so React Flow does not needlessly
+// reconcile every conversation card on every chunk.
+function sameNodeCardInputs(a: CanvasNodeData, b: CanvasNodeData) {
+  return a.conv === b.conv
+    && a.messages === b.messages
+    && a.active === b.active
+    && a.streaming === b.streaming
+    && a.editing === b.editing
+    && a.focusMessageId === b.focusMessageId
+    && a.sourcePreview === b.sourcePreview
+    && a.pending === b.pending
+    && a.seed === b.seed
+    && a.focusTarget === b.focusTarget
+    && a.collapsed === b.collapsed
+    && a.descendantCount === b.descendantCount
+    && a.pathActive === b.pathActive
+    && a.rootNode === b.rootNode;
+}
+
 function layoutTree(convs: Conversation[], cardW: number, cardH: number) {
   const pos = new Map<string, Pos>();
   const byParent = new Map<string | null, Conversation[]>();
@@ -467,18 +487,39 @@ export default function Canvas({
         const existing = currentById.get(conv.id);
         const point = pos.get(conv.id);
         if (!point && !existing) return [];
+
+        const position = nodeOffsets[conv.id] && existing
+          ? existing.position
+          : point ?? existing?.position ?? { x: 0, y: 0 };
+        const width = cardW;
+        const height = conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150;
+        const selected = existing?.selected ?? false;
+        const hidden = hiddenNodeIds.has(conv.id);
+        const nextData = nodeData(conv);
+        const data = existing && sameNodeCardInputs(existing.data, nextData)
+          ? existing.data
+          : nextData;
+
+        if (
+          existing
+          && existing.position.x === position.x
+          && existing.position.y === position.y
+          && existing.style?.width === width
+          && existing.style?.height === height
+          && existing.selected === selected
+          && existing.hidden === hidden
+          && existing.data === data
+        ) return [existing];
+
         return [{
           id: conv.id,
           type: 'conversation' as const,
-          position: nodeOffsets[conv.id] && existing ? existing.position : point ?? existing?.position ?? { x: 0, y: 0 },
-          style: {
-            width: cardW,
-            height: conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150,
-          },
+          position,
+          style: { width, height },
           dragHandle: '.nc-head',
-          data: nodeData(conv),
-          selected: existing?.selected ?? false,
-          hidden: hiddenNodeIds.has(conv.id),
+          data,
+          selected,
+          hidden,
         }];
       });
     });
