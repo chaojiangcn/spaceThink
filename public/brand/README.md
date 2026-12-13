@@ -6,7 +6,9 @@
 - Product / brand name: **Cutie Boo**
 - Primary lockup: `Cutie-Boo-Logo.svg`
 - Standalone logo / app mark: `Cutie-Boo-Icon.png`
-- Browser favicon: `favicon.png` and `/app/icon.png`
+- Browser favicon: `favicon.png` (512 × 512 PNG; browsers scale it for tab display)
+- Apple touch icon: `apple-touch-icon.png` (512 × 512 PNG source)
+- Next.js app icon: `/app/icon.png` (same approved mascot artwork)
 - Tagline: `AI Knowledge Exploration`
 - Supporting line: `Explore beyond the conversation`
 
@@ -14,6 +16,7 @@
 - `Cutie-Boo-Icon.png` — standalone Cutie Boo logo mark.
 - `Cutie-Boo-Logo.svg` — mascot + Cutie Boo wordmark lockup.
 - `favicon.png` — browser favicon using the same mascot.
+- `apple-touch-icon.png` — Apple touch icon artwork.
 - `mascot/Cutie-Boo.svg` — original approved PNG artwork (raster master).
 - `promo/` — social, Open Graph, and presentation templates using the official name and mascot.
 
