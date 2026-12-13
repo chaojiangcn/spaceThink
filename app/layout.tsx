@@ -6,12 +6,7 @@ import Providers from './providers';
 export const metadata: Metadata = {
   title: 'Cutie Boo — AI Knowledge Exploration',
   description: 'Follow every new question without losing your original thread. Branch from AI responses to explore ideas independently in a visual knowledge space.',
-  applicationName: 'Cutie Boo',
-  icons: {
-    // Keep the declared dimensions aligned with the actual 512 × 512 PNG assets.
-    icon: [{ url: '/brand/favicon.png', sizes: '512x512', type: 'image/png' }],
-    apple: [{ url: '/brand/apple-touch-icon.png', sizes: '512x512', type: 'image/png' }],
-  },
+  applicationName: 'Cutie Boo'
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
