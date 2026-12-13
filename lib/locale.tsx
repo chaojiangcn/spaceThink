@@ -20,7 +20,19 @@ const english:Record<string,[string,string]> = {
 'Follow new questions. Keep your original thread.':['顺着新问题继续探索，原来的思路不被打扰。','沿著新問題繼續探索，原本的思路不受打擾。'],
 'Start exploring':['开始探索','開始探索'],'Stored locally':['数据仅保存在本地','資料僅儲存在本機'],
 'Bring your own API key':['使用自己的 API Key','使用自己的 API Key'],'No account or cloud sync':['无需账号或云端同步','無需帳號或雲端同步'],
-'What would you like to explore?':['想研究什么？','想研究什麼？']};
+'What would you like to explore?':['想研究什么？','想研究什麼？'],
+'ORIGINAL CONVERSATION':['原始对话','原始對話'],
+'Why do ideas connect?':['为什么想法会彼此连接？','為什麼想法會彼此連結？'],
+'AI response · 3 insights':['AI 回答 · 3 个新发现','AI 回覆 · 3 個新發現'],
+'A new question emerges':['一个新问题浮现','一個新問題浮現'],
+'NEW EXPLORATION':['开启新探索','開啟新探索'],
+'Follow the new question':['沿着新问题继续探索','沿著新問題繼續探索'],
+'A separate path, your own context':['独立分支，独立上下文','獨立分支，獨立上下文'],
+'ORIGINAL THREAD':['原来的思路','原本的思路'],
+'Pick up right where you left off':['随时回到原来的位置','隨時回到原本的位置'],
+'Nothing lost. Always here to return to.':['原始对话完整保留，随时可以回来。','原始對話完整保留，隨時可以回來。'],
+'One thought becomes many. The original stays yours.':['一个想法，延伸出更多可能。原来的思路，不被打扰。','一個想法，延伸出更多可能。原本的思路，不受打擾。'],
+'A conversation branches into an independent exploration while the original thread remains intact.':['对话可以延伸出独立探索，同时完整保留原来的思路。','對話可以延伸出獨立探索，同時完整保留原本的思路。']};
 const t=(s:string)=>{const item=dict[s]||extraMessages[s];return item?(resolvedLanguage==='en'?item[0]:resolvedLanguage==='zh-TW'?item[1]:s):english[s]?(resolvedLanguage==='en'?s:english[s][resolvedLanguage==='zh-TW'?1:0]):s};
 const formatDate=(input:number|Date)=>{const d=input instanceof Date?input:new Date(input),loc=resolvedLanguage==='en'?'en-US':resolvedLanguage,deviceLocale=typeof navigator==='undefined'?'en-US':(navigator.languages?.[0]||navigator.language||'en-US'),regionMatch=deviceLocale.match(/[-_]([A-Z]{2})$/i)?.[1]?.toUpperCase(),detectedRegion:Region=regionMatch&&['US','GB','CN','TW','JP'].includes(regionMatch)?regionMatch as Region:(resolvedLanguage==='zh-TW'?'TW':resolvedLanguage==='zh-CN'?'CN':'US'),reg=region==='auto'?detectedRegion:region,parts=new Intl.DateTimeFormat(loc,{timeZone:timeZone==='auto'?undefined:timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),p=Object.fromEntries(parts.map(x=>[x.type,x.value])),fmt=dateFormat==='auto'?(reg==='US'?'MM/DD/YYYY':reg==='GB'?'DD/MM/YYYY':'YYYY/MM/DD'):dateFormat;return fmt.replace('YYYY',p.year||'').replace('MM',p.month||'').replace('DD',p.day||'')};
 return <Context.Provider value={{language,region,dateFormat,timeFormat,timeZone,resolvedLanguage,setLanguage,setRegion,setDateFormat,setTimeFormat,setTimeZone,t,formatDate}}>{children}</Context.Provider>

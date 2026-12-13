@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { useLocale } from '@/lib/locale';
+import ExplorationAnimation from './ExplorationAnimation';
 
 interface Props {
   leaving: boolean;
@@ -27,6 +28,8 @@ export default function Landing({ leaving }: Props) {
           {t('Branch from any insight in an AI response and explore it independently.')}<br />
           {t('Your original conversation stays intact, ready whenever you want to return.')}
         </p>
+
+        <ExplorationAnimation />
 
         <div className="landing-form landing-form-placeholder" aria-hidden="true">
           <span>{t('What would you like to explore?')}</span>
