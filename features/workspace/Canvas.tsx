@@ -780,7 +780,6 @@ export default function Canvas({
 
   return (
     <div ref={hostRef} className="canvas">
-      <div className="canvas-hint">{t("滚轮缩放 · 空白处拖拽平移 · Shift 多选节点 · 选中文字可「引用 / 深入了解」")}</div>
       <div className="canvas-tools">
         <div className="canvas-search-wrap">
           <input
@@ -837,7 +836,7 @@ export default function Canvas({
         className="canvas-flow"
       >
         <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--grid)" />
-        <MiniMap width={96} height={68} pannable zoomable nodeColor="var(--st-color-accent)" maskColor="rgba(248, 248, 248, 0.72)" />
+        <MiniMap style={{ width: 120, height: 86 }} pannable zoomable nodeColor="var(--st-color-accent)" maskColor="rgba(248, 248, 248, 0.72)" />
         <div className="canvas-zoom-controls nodrag nopan">
           <button type="button" title={t("放大画布")} aria-label={t("放大画布")} onClick={() => void flowRef.current?.zoomIn({ duration: 160 })}><ZoomIn size={16} /></button>
           <button type="button" title={t("缩小画布")} aria-label={t("缩小画布")} onClick={() => void flowRef.current?.zoomOut({ duration: 160 })}><ZoomOut size={16} /></button>
