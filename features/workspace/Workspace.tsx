@@ -35,6 +35,7 @@ export default function App() {
   const [msgs, setMsgs] = useState<Record<string, Message[]>>({});
   const [streamingIds, setStreamingIds] = useState<Record<string, boolean>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<'model' | 'personalization'>('model');
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -685,6 +686,7 @@ export default function App() {
 
       <SettingsModal
         open={settingsOpen}
+        tab={settingsTab}
         config={config}
         onSave={handleSaveConfig}
         onClose={() => setSettingsOpen(false)}
