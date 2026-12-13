@@ -237,13 +237,15 @@ export default function Canvas({
 
   const cardW = cardSize.width;
   const cardH = cardSize.height;
+  // Keep nodeHeights as the single source of truth for measured card height.
+  // The nodes-sync effect below applies it to React Flow; updating both states
+  // here caused two competing setNodes passes for every ResizeObserver event.
   const updateNodeHeight = useCallback((id: string, height: number) => {
-    setNodeHeights((current) => current[id] === height ? current : { ...current, [id]: height });
-    setNodes((current) => {
-      const node = current.find((item) => item.id === id);
-      if (!node || Math.abs((node.height ?? 0) - height) < 1) return current;
-      return current.map((item) => item.id === id ? { ...item, style: { ...item.style, height } } : item);
-    });
+    setNodeHeights((current) => (
+      Math.abs((current[id] ?? 0) - height) < 1
+        ? current
+        : { ...current, [id]: height }
+    ));
   }, []);
   const basePos = useMemo(() => layoutTree(convs, cardW, cardH), [convs, cardW, cardH]);
 
