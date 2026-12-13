@@ -204,9 +204,9 @@ export default function NodeCard({
       >
         <div className="nc-head">
           <span className="nc-meta">
-            {conv.depth === 0 ? t('主体会话') : `${t('分支探索')} · ${conv.depth}`} · {messages.length} 条消息
+            {conv.depth === 0 ? t('主体会话') : `${t('分支探索')} · ${conv.depth}`} · {messages.length} {t('条消息')}
           </span>
-          {streaming && <span className="nc-live">生成中</span>}
+          {streaming && <span className="nc-live">{t('生成中')}</span>}
           {descendantCount > 0 && (
             <button
               className="nc-branch nodrag nc-collapse"
@@ -216,7 +216,7 @@ export default function NodeCard({
               }}
               title={collapsed ? t('展开下级节点') : t('折叠下级节点')}
               aria-expanded={!collapsed}
-              aria-label={collapsed ? `展开下级节点，共 ${descendantCount} 个` : `折叠下级节点，共 ${descendantCount} 个`}
+              aria-label={collapsed ? `${t('展开下级节点')} · ${descendantCount}` : `${t('折叠下级节点')} · ${descendantCount}`}
             >
               {collapsed ? <><ChevronRight size={14} /> 展开 · {descendantCount}</> : <><ChevronDown size={14} /> 收起</>}
             </button>
@@ -290,7 +290,7 @@ export default function NodeCard({
                 onChange={(event) => setTitleDraft(event.target.value)}
                 onKeyDown={(event) => { if (event.key === 'Escape') setRenaming(false); }}
               />
-              <button type="submit" aria-label="保存主题名称"><Check size={14} /> {t('保存')}</button>
+              <button type="submit" aria-label={t("保存主题名称")}><Check size={14} /> {t('保存')}</button>
             </form>
           ) : (
             <div className="nc-title-row">
@@ -298,8 +298,8 @@ export default function NodeCard({
               <button
                 type="button"
                 className="nc-title-edit nodrag"
-                aria-label="编辑探索主题名称"
-                title="编辑探索主题名称"
+                aria-label={t("编辑探索主题名称")}
+                title={t("编辑探索主题名称")}
                 onClick={(event) => {
                   event.stopPropagation();
                   setTitleDraft(nodeTitle);
@@ -325,7 +325,7 @@ export default function NodeCard({
                   ref={entryInputRef}
                   rows={1}
                   value={draft}
-                  placeholder={t("想研究什么？")}
+                  placeholder={t("写下你要研究的问题，Enter 开始")}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => e.stopPropagation()}
                   onChange={(e) => setDraft(e.target.value)}
@@ -411,7 +411,7 @@ export default function NodeCard({
                     }}
                   />
                   <Button type="button" size="sm" className="nc-send" onClick={submit} disabled={!draft.trim() || streaming}>
-                    <Send size={14} /> {streaming ? t('生成中') : '发送'}
+                    <Send size={14} /> {streaming ? t('生成中') : t('发送')}
                   </Button>
                 </div>
               </div>
@@ -429,7 +429,7 @@ export default function NodeCard({
                 setMenu(null);
               }}
             >
-              引用
+              {t('引用')}
             </button>
             <button
               onClick={() => {
@@ -438,7 +438,7 @@ export default function NodeCard({
                 onDiveIn(menu.msgId, payload);
               }}
             >
-              深入了解
+              {t('深入了解')}
             </button>
           </div>,
           document.body,
