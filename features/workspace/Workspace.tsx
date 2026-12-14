@@ -330,7 +330,7 @@ export default function App() {
   const renameRoot = async (target: Conversation) => {
     const value = window.prompt(t('重命名探索主题'), target.title);
     if (value === null) return;
-    const title = value.replace(/\\s+/g, ' ').trim().slice(0, 48);
+    const title = value.replace(/\s+/g, ' ').trim().slice(0, 48);
     if (!title || title === target.title) return;
     await db.conversations.update(target.id, { title, updatedAt: Date.now() });
     setRoots((current) => current.map((conv) => conv.id === target.id ? { ...conv, title } : conv));
