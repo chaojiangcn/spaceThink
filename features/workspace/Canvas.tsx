@@ -92,7 +92,7 @@ type CanvasNode = Node<CanvasNodeData, 'conversation'>;
 function ConversationNode({ data }: NodeProps<CanvasNode>) {
   return (
     <div
-      className={`node-frame${data.active ? ' active' : ''}${data.focusTarget ? ' focus-target' : ''}${data.pathActive ? ' path-active' : ''}${data.rootNode ? ' root-node' : ''}`}
+      className={`node-frame${data.active ? ' active' : ''}${data.focusTarget ? ' focus-target' : ''}${data.pathActive ? ' path-active' : ''}${data.rootNode ? ' root-node' : ''}${data.expanded ? ' expanded' : ''}`}
       style={{ position: 'relative', width: '100%', height: '100%', overflow: 'visible' }}
     >
       <Handle type="target" position={Position.Left} className="canvas-handle" isConnectable={false} />
