@@ -485,7 +485,7 @@ export default function Canvas({
     if (layoutRootId !== fitKey) return;
     setNodes((current) => {
       const currentById = new Map(current.map((node) => [node.id, node]));
-      return convs.flatMap((conv) => {
+      const nextNodes = convs.flatMap((conv) => {
         const existing = currentById.get(conv.id);
         const point = pos.get(conv.id);
         if (!point && !existing) return [];
@@ -524,6 +524,10 @@ export default function Canvas({
           hidden,
         }];
       });
+      return nextNodes.length === current.length
+        && nextNodes.every((node, index) => node === current[index])
+        ? current
+        : nextNodes;
     });
   }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds, editingId, nodeHeights]);
 
