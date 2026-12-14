@@ -245,6 +245,7 @@ export default function Canvas({
   const knownConversationIdsRef = useRef<Set<string>>(new Set());
   const initializedPlacementRootRef = useRef<string | null>(null);
   const placementInitializedAtRef = useRef<number | null>(null);
+  const autoPlacedChildIdsRef = useRef<Set<string>>(new Set());
   const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({});
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
@@ -339,6 +340,7 @@ export default function Canvas({
     knownConversationIdsRef.current = new Set();
     initializedPlacementRootRef.current = null;
     placementInitializedAtRef.current = null;
+    autoPlacedChildIdsRef.current = new Set();
     fitRootRef.current = null;
     centeredRef.current = null;
     viewportRef.current = null;
@@ -389,7 +391,9 @@ export default function Canvas({
     // Existing persisted nodes predate this timestamp and keep their manual positions.
     const initializedAt = placementInitializedAtRef.current ?? Date.now();
     const added = convs.filter((conv) =>
-      !knownConversationIdsRef.current.has(conv.id) || conv.createdAt >= initializedAt
+      !autoPlacedChildIdsRef.current.has(conv.id) && (
+        !knownConversationIdsRef.current.has(conv.id) || conv.createdAt >= initializedAt
+      )
     );
     if (!added.length) return;
 
@@ -412,6 +416,7 @@ export default function Canvas({
     for (const child of added) {
       if (!child.parentId) {
         knownConversationIdsRef.current.add(child.id);
+        autoPlacedChildIdsRef.current.add(child.id);
         continue;
       }
       // A new child may already have a stale auto-placement offset from an
@@ -451,6 +456,7 @@ export default function Canvas({
         y: candidateY - childBase.y,
       };
       knownConversationIdsRef.current.add(child.id);
+      autoPlacedChildIdsRef.current.add(child.id);
       occupied.push({
         id: child.id,
         x: targetX,
