@@ -19,6 +19,7 @@ import {
 } from '@xyflow/react';
 import { LocateFixed, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import NodeCard from '@/features/workspace/NodeCard';
+import { setNodeMessages } from '@/features/workspace/nodeMessageStore';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/db';
 import type { Conversation, Message } from '@/types';
@@ -59,7 +60,6 @@ interface Pos {
 interface CanvasNodeData {
   [key: string]: unknown;
   conv: Conversation;
-  messages: Message[];
   active: boolean;
   streaming: boolean;
   editing: boolean;
@@ -97,7 +97,6 @@ function ConversationNode({ data }: NodeProps<CanvasNode>) {
       <Handle type="target" position={Position.Left} className="canvas-handle" isConnectable={false} />
       <NodeCard
         conv={data.conv}
-        messages={data.messages}
         active={data.active}
         streaming={data.streaming}
         editing={data.editing}
@@ -132,7 +131,6 @@ const nodeTypes = { conversation: ConversationNode };
 // reconcile every conversation card on every chunk.
 function sameNodeCardInputs(a: CanvasNodeData, b: CanvasNodeData) {
   return a.conv === b.conv
-    && a.messages === b.messages
     && a.active === b.active
     && a.streaming === b.streaming
     && a.editing === b.editing
@@ -444,7 +442,6 @@ export default function Canvas({
 
   const nodeData = useCallback((conv: Conversation): CanvasNodeData => ({
     conv,
-    messages: msgs[conv.id] ?? [],
     active: conv.id === activeId,
     streaming: conv.id === streamingId,
     editing: conv.id === editingId,
@@ -479,6 +476,10 @@ export default function Canvas({
     collapsedNodeIds, descendantsById, activePathIds, toggleCollapse, zoomToNode,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
   ]);
+
+  useEffect(() => {
+    for (const conv of convs) setNodeMessages(conv.id, msgs[conv.id] ?? []);
+  }, [convs, msgs]);
 
   useEffect(() => {
     if (layoutRootId !== fitKey) return;
@@ -517,6 +518,8 @@ export default function Canvas({
           style: { width, height },
           zIndex: 2,
           dragHandle: '.nc-head',
+          selected: existing?.selected ?? false,
+          dragging: existing?.dragging ?? false,
           data,
           hidden,
         }];
@@ -568,6 +571,7 @@ export default function Canvas({
             previous.width === node.width &&
             previous.height === node.height &&
             previous.hidden === node.hidden &&
+            previous.selected === node.selected &&
             previous.dragging === node.dragging &&
             previous.measured?.width === node.measured?.width &&
             previous.measured?.height === node.measured?.height
