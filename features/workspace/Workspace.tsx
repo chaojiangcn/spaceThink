@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Check, ChevronRight, Globe2, Info, Keyboard, Menu, Palette, PanelLeftClose, PanelLeftOpen, Plus, Settings2, X } from 'lucide-react';
+import { Check, ChevronRight, Globe2, Info, Keyboard, Menu, MoreHorizontal, Palette, PanelLeftClose, PanelLeftOpen, Pencil, Plus, Settings2, Trash2, X } from 'lucide-react';
 import { useLocale } from '@/lib/locale';
 import Canvas from '@/features/workspace/Canvas';
 import { Button } from '@/components/ui/button';
@@ -327,6 +327,52 @@ export default function App() {
     setFocusId(null);
   };
 
+  const renameRoot = async (target: Conversation) => {
+    const value = window.prompt(t('重命名探索主题'), target.title);
+    if (value === null) return;
+    const title = value.replace(/\\s+/g, ' ').trim().slice(0, 48);
+    if (!title || title === target.title) return;
+    await db.conversations.update(target.id, { title, updatedAt: Date.now() });
+    setRoots((current) => current.map((conv) => conv.id === target.id ? { ...conv, title } : conv));
+    setConvs((current) => current.map((conv) => conv.id === target.id ? { ...conv, title } : conv));
+  };
+
+  const deleteRoot = async (target: Conversation) => {
+    const ids = convs.filter((conv) => conv.rootId === target.id).map((conv) => conv.id);
+    if (ids.some((id) => streamingIds[id])) {
+      window.alert(t('该主题中仍有 AI 回复正在生成，请等待生成结束后再删除。'));
+      return;
+    }
+    if (!window.confirm(`${t('确定删除「')}${target.title}${t('」及其下级的')} ${ids.length}${t('个节点和全部对话记录吗？此操作不可撤销。')}`)) return;
+
+    await db.transaction('rw', db.conversations, db.messages, db.canvasLayouts, async () => {
+      await db.messages.where('convId').anyOf(ids).delete();
+      await db.conversations.bulkDelete(ids);
+      await db.canvasLayouts.delete(target.id);
+    });
+
+    setRoots((current) => current.filter((root) => root.id !== target.id));
+    setConvs((current) => current.filter((conv) => !ids.includes(conv.id)));
+    setMsgs((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
+    setStreamingIds((current) => {
+      const next = { ...current };
+      ids.forEach((id) => { delete next[id]; });
+      return next;
+    });
+    if (rootId === target.id) {
+      const nextRoot = roots.find((root) => root.id !== target.id) ?? null;
+      setRootId(nextRoot?.id ?? null);
+      setActiveId(nextRoot?.id ?? null);
+      setFocusId(null);
+      setFocusMessage(null);
+      if (!nextRoot) {
+        setConvs([]);
+        setMsgs({});
+        setLandingVisible(true);
+      }
+    }
+  };
+
   const returnToParent = (child: Conversation) => {
     if (!child.parentId) return;
     setActiveId(child.parentId);
@@ -551,22 +597,45 @@ export default function App() {
           </div>
           <div className="root-list">
             {roots.map((r) => (
-              <button
-                key={r.id}
-                className={`root-item${r.id === rootId ? ' on' : ''}`}
-                title={r.title}
-                aria-label={`${t("切换到探索主题：")}${r.title}`}
-                onClick={() => {
-                  setFocusId(null);
-                  setFocusMessage(null);
-                  setRootId(r.id);
-                  setSidebarOpen(false);
-                }}
-              >
-                <span className="root-rail-icon" aria-hidden="true">{Array.from(r.title.trim())[0] || '·'}</span>
-                <span className="root-title">{r.title}</span>
-                <span className="root-sub">{formatDate(r.createdAt)}</span>
-              </button>
+              <div className={`root-item-row${r.id === rootId ? ' on' : ''}`} key={r.id}>
+                <button
+                  className={`root-item${r.id === rootId ? ' on' : ''}`}
+                  title={r.title}
+                  aria-label={`${t("切换到探索主题：")}${r.title}`}
+                  onClick={() => {
+                    setFocusId(null);
+                    setFocusMessage(null);
+                    setRootId(r.id);
+                    setSidebarOpen(false);
+                  }}
+                >
+                  <span className="root-rail-icon" aria-hidden="true">{Array.from(r.title.trim())[0] || '·'}</span>
+                  <span className="root-title">{r.title}</span>
+                  <span className="root-sub">{formatDate(r.createdAt)}</span>
+                </button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="root-item-more"
+                      aria-label={t('更多操作')}
+                      title={t('更多操作')}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <MoreHorizontal size={17} strokeWidth={1.9} />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" side="right" sideOffset={6} className="w-36">
+                    <DropdownMenuItem onSelect={() => void renameRoot(r)}>
+                      <Pencil size={15} />{t('重命名')}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => void deleteRoot(r)}>
+                      <Trash2 size={15} />{t('删除')}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             ))}
             {!roots.length && <p className="side-empty">{t("还没有探索主题，点击右上角加号开始。")}</p>}
           </div>
