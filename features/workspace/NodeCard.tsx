@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getNodeMessages, subscribeNodeMessages } from '@/features/workspace/nodeMessageStore';
-import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Pencil, Send, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Minimize2, Pencil, Send, Trash2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
@@ -31,6 +31,7 @@ interface Props {
   descendantCount: number;
   onToggleCollapse: () => void;
   onZoomToNode: () => void;
+  expanded: boolean;
 }
 
 function useNodeMessages(convId: string) {
@@ -159,6 +160,7 @@ function NodeCard({
   descendantCount,
   onToggleCollapse,
   onZoomToNode,
+  expanded,
 }: Props) {
   const { t } = useLocale();
   const [draft, setDraft] = useState('');
@@ -175,7 +177,7 @@ function NodeCard({
   // grows with the user prompt first, then with each streamed assistant chunk.
   useEffect(() => {
     const card = cardRef.current;
-    if (!card) return;
+    if (!card || expanded) return;
     const report = () => {
       const height = Math.ceil(card.getBoundingClientRect().height);
       if (height > 0) onHeightChangeRef.current(height);
@@ -184,7 +186,7 @@ function NodeCard({
     const observer = new ResizeObserver(report);
     observer.observe(card);
     return () => observer.disconnect();
-  }, []);
+  }, [expanded]);
 
   // 输入框飞进节点后，把这句话放到编辑态输入框里
   useEffect(() => {
@@ -258,7 +260,7 @@ function NodeCard({
       <div
         ref={cardRef}
         className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${editing && getNodeMessages(conv.id).length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
-        style={{ height: editing ? 68 : 'auto' }}
+        style={{ height: expanded ? '100%' : editing ? 68 : 'auto' }}
         data-node-id={conv.id}
         onClick={onSelect}
       >
@@ -311,14 +313,14 @@ function NodeCard({
           <button
             type="button"
             className="nc-branch nodrag nc-zoom-node"
-            title={t("放大并居中节点")}
-            aria-label={t("放大并居中节点")}
+            title={expanded ? t("恢复节点大小") : t("展开为聊天窗口")}
+            aria-label={expanded ? t("恢复节点大小") : t("展开为聊天窗口")}
             onClick={(event) => {
               event.stopPropagation();
               onZoomToNode();
             }}
           >
-            <Maximize2 size={14} />
+            {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
         </div>
 

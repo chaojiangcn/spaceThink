@@ -84,6 +84,7 @@ interface CanvasNodeData {
   onRename: (title: string) => void;
   pathActive: boolean;
   rootNode: boolean;
+  expanded: boolean;
 }
 
 type CanvasNode = Node<CanvasNodeData, 'conversation'>;
@@ -118,6 +119,7 @@ function ConversationNode({ data }: NodeProps<CanvasNode>) {
         descendantCount={data.descendantCount}
         onToggleCollapse={data.onToggleCollapse}
         onZoomToNode={data.onZoomToNode}
+        expanded={data.expanded}
       />
       <Handle type="source" position={Position.Right} className="canvas-handle" isConnectable={false} />
     </div>
@@ -142,7 +144,8 @@ function sameNodeCardInputs(a: CanvasNodeData, b: CanvasNodeData) {
     && a.collapsed === b.collapsed
     && a.descendantCount === b.descendantCount
     && a.pathActive === b.pathActive
-    && a.rootNode === b.rootNode;
+    && a.rootNode === b.rootNode
+    && a.expanded === b.expanded;
 }
 
 function layoutTree(convs: Conversation[], cardW: number, cardH: number) {
@@ -239,6 +242,9 @@ export default function Canvas({
   const hostRef = useRef<HTMLDivElement | null>(null);
   const flowRef = useRef<ReactFlowInstance<CanvasNode, Edge> | null>(null);
   const [cardSize, setCardSize] = useState({ width: CARD_W, height: CARD_H });
+  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const [expandedNodeId, setExpandedNodeId] = useState<string | null>(null);
+  const preExpandViewportRef = useRef<Viewport | null>(null);
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
   const nodesRef = useRef<CanvasNode[]>([]);
   nodesRef.current = nodes;
@@ -316,7 +322,9 @@ export default function Canvas({
     const host = hostRef.current;
     if (!host) return;
     const update = () => {
-      const compact = host.getBoundingClientRect().width < 700;
+      const bounds = host.getBoundingClientRect();
+      setCanvasSize({ width: bounds.width, height: bounds.height });
+      const compact = bounds.width < 700;
       const next = {
         width: compact ? Math.max(300, Math.min(360, host.clientWidth - 28)) : CARD_W,
         height: compact ? Math.max(420, Math.min(520, host.clientHeight - 132)) : CARD_H,
@@ -344,6 +352,8 @@ export default function Canvas({
     autoPlacedChildIdsRef.current = new Set();
     fitRootRef.current = null;
     centeredRef.current = null;
+    setExpandedNodeId(null);
+    preExpandViewportRef.current = null;
     viewportRef.current = null;
     setSavedViewport(null);
   }, [fitKey]);
@@ -568,17 +578,36 @@ export default function Canvas({
     const node = flow?.getNode(id);
     if (!node || node.hidden || !flow) return;
 
-    const canvasHeight = hostRef.current?.getBoundingClientRect().height ?? window.innerHeight;
-    const nodeWidth = node.measured?.width ?? node.width ?? cardW;
-    const nodeHeight = nodeHeights[id] ?? node.measured?.height ?? node.height ?? CARD_H;
-    const zoom = Math.max(0.15, (canvasHeight - 40) / nodeHeight);
+    if (expandedNodeId === id) {
+      const previousViewport = preExpandViewportRef.current;
+      setExpandedNodeId(null);
+      preExpandViewportRef.current = null;
+      if (previousViewport) {
+        window.requestAnimationFrame(() => {
+          void flow.setViewport(previousViewport, { duration: 420 });
+        });
+      }
+      return;
+    }
 
-    void flow.setCenter(
-      node.position.x + nodeWidth / 2,
-      node.position.y + nodeHeight / 2,
-      { zoom, duration: 420 },
-    );
-  }, [cardW, nodeHeights]);
+    preExpandViewportRef.current = flow.getViewport();
+    const width = Math.max(280, Math.min(960, canvasSize.width - (canvasSize.width < 700 ? 20 : 48)));
+    const height = Math.max(320, canvasSize.height - 28);
+    setExpandedNodeId(id);
+
+    // Wait for React Flow to apply the expanded node dimensions before centering it.
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const expandedNode = flow.getNode(id);
+        if (!expandedNode) return;
+        void flow.setCenter(
+          expandedNode.position.x + width / 2,
+          expandedNode.position.y + height / 2,
+          { zoom: 1, duration: 460 },
+        );
+      });
+    });
+  }, [expandedNodeId, canvasSize]);
 
   const nodeData = useCallback((conv: Conversation): CanvasNodeData => ({
     conv,
@@ -588,6 +617,7 @@ export default function Canvas({
     focusMessageId: focusMessage?.convId === conv.id ? focusMessage.msgId : null,
     pathActive: activePathIds.has(conv.id),
     rootNode: conv.parentId === null,
+    expanded: expandedNodeId === conv.id,
     sourcePreview: conv.parentId && conv.branchMessageId
       ? msgs[conv.parentId]?.find((message) => message.id === conv.branchMessageId)?.content?.replace(/\s+/g, ' ').trim().slice(0, 160)
       : undefined,
@@ -616,7 +646,7 @@ export default function Canvas({
     onRename: (title) => onRename(conv.id, title),
   }), [
     msgs, activeId, streamingId, editingId, focusMessage, seed, focusId, updateNodeHeight,
-    collapsedNodeIds, descendantsById, activePathIds, toggleCollapse, zoomToNode,
+    collapsedNodeIds, descendantsById, activePathIds, toggleCollapse, zoomToNode, expandedNodeId,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
   ]);
 
@@ -636,8 +666,13 @@ export default function Canvas({
         const position = nodeOffsets[conv.id] && existing
           ? existing.position
           : point ?? existing?.position ?? { x: 0, y: 0 };
-        const width = cardW;
-        const height = conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150;
+        const expanded = expandedNodeId === conv.id;
+        const width = expanded
+          ? Math.max(280, Math.min(960, canvasSize.width - (canvasSize.width < 700 ? 20 : 48)))
+          : cardW;
+        const height = expanded
+          ? Math.max(320, canvasSize.height - 28)
+          : conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150;
         const hidden = hiddenNodeIds.has(conv.id);
         const nextData = nodeData(conv);
         const data = existing && sameNodeCardInputs(existing.data, nextData)
@@ -659,7 +694,7 @@ export default function Canvas({
           type: 'conversation' as const,
           position,
           style: { width, height },
-          zIndex: 2,
+          zIndex: expanded ? 100 : 2,
           dragHandle: '.nc-head',
           selected: existing?.selected ?? false,
           dragging: existing?.dragging ?? false,
@@ -672,7 +707,7 @@ export default function Canvas({
         ? current
         : nextNodes;
     });
-  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds, editingId, nodeHeights]);
+  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds, editingId, nodeHeights, expandedNodeId, canvasSize]);
 
   const edges = useMemo<Edge[]>(() => convs
     .filter((conv) => conv.parentId && pos.has(conv.id) && pos.has(conv.parentId))
