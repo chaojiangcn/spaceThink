@@ -48,7 +48,7 @@ function getNodeTitle(conv: Conversation): string {
   const firstUserMessage = getNodeMessages(conv.id).find((message) => message.role === 'user');
   const isDivePrompt = conv.title.startsWith('请就下面这段内容展开深入讲解');
   const inferredDiveTitle = isDivePrompt
-    ? firstUserMessage?.content.split('\\n\\n').slice(1).join(' ').replace(/\\s+/g, ' ').trim()
+    ? firstUserMessage?.content.split('\n\n').slice(1).join(' ').replace(/\s+/g, ' ').trim()
     : '';
   return (inferredDiveTitle || conv.title || DEFAULT_TITLE).slice(0, 48);
 }
