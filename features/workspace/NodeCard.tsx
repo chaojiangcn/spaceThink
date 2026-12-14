@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getNodeMessages, subscribeNodeMessages } from '@/features/workspace/nodeMessageStore';
-import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Pencil, Send, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Minimize2, Pencil, Send, Trash2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
@@ -31,6 +31,7 @@ interface Props {
   descendantCount: number;
   onToggleCollapse: () => void;
   onZoomToNode: () => void;
+  expanded: boolean;
 }
 
 function useNodeMessages(convId: string) {
@@ -159,6 +160,7 @@ function NodeCard({
   descendantCount,
   onToggleCollapse,
   onZoomToNode,
+  expanded,
 }: Props) {
   const { t } = useLocale();
   const [draft, setDraft] = useState('');
@@ -311,14 +313,14 @@ function NodeCard({
           <button
             type="button"
             className="nc-branch nodrag nc-zoom-node"
-            title={t("放大并居中节点")}
-            aria-label={t("放大并居中节点")}
+            title={expanded ? t("恢复节点大小") : t("展开为聊天窗口")}
+            aria-label={expanded ? t("恢复节点大小") : t("展开为聊天窗口")}
             onClick={(event) => {
               event.stopPropagation();
               onZoomToNode();
             }}
           >
-            <Maximize2 size={14} />
+            {expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
           </button>
         </div>
 
