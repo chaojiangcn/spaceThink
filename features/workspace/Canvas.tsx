@@ -112,7 +112,7 @@ function ConversationNode({ data }: NodeProps<CanvasNode>) {
         onBranch={data.onBranch}
         onCommitEdit={data.onCommitEdit}
         onCancelEdit={data.onCancelEdit}
-        onDelete={() => data.onDelete()}
+        onDelete={data.onDelete}
         onRename={data.onRename}
         collapsed={data.collapsed}
         descendantCount={data.descendantCount}
