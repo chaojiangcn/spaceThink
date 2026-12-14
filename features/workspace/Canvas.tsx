@@ -240,6 +240,10 @@ export default function Canvas({
   const flowRef = useRef<ReactFlowInstance<CanvasNode, Edge> | null>(null);
   const [cardSize, setCardSize] = useState({ width: CARD_W, height: CARD_H });
   const [nodes, setNodes] = useState<CanvasNode[]>([]);
+  const nodesRef = useRef<CanvasNode[]>([]);
+  nodesRef.current = nodes;
+  const knownConversationIdsRef = useRef<Set<string>>(new Set());
+  const initializedPlacementRootRef = useRef<string | null>(null);
   const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({});
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
@@ -331,6 +335,8 @@ export default function Canvas({
     setNodeOffsets({});
     setCollapsedNodeIds([]);
     nodeOffsetsRef.current = {};
+    knownConversationIdsRef.current = new Set();
+    initializedPlacementRootRef.current = null;
     fitRootRef.current = null;
     centeredRef.current = null;
     viewportRef.current = null;
@@ -363,6 +369,96 @@ export default function Canvas({
 
     return () => { cancelled = true; };
   }, [fitKey, convs, layoutRootId]);
+
+  // Newly created child conversations are placed relative to their actual
+  // parent position (including a manually dragged parent), not merely by tree depth.
+  // This keeps "深入了解" branches visibly to the parent's right.
+  useEffect(() => {
+    if (!fitKey || layoutRootId !== fitKey) return;
+
+    if (initializedPlacementRootRef.current !== fitKey) {
+      knownConversationIdsRef.current = new Set(convs.map((conv) => conv.id));
+      initializedPlacementRootRef.current = fitKey;
+      return;
+    }
+
+    const added = convs.filter((conv) => !knownConversationIdsRef.current.has(conv.id));
+    if (!added.length) return;
+
+    const nextOffsets = { ...nodeOffsetsRef.current };
+    const occupied = nodesRef.current
+      .filter((node) => !node.hidden)
+      .map((node) => {
+        const width = node.measured?.width ?? node.width ?? cardW;
+        const height = nodeHeights[node.id] ?? node.measured?.height ?? node.height ?? cardH;
+        return {
+          id: node.id,
+          x: node.position.x,
+          y: node.position.y,
+          width,
+          height,
+        };
+      });
+    let changed = false;
+
+    for (const child of added) {
+      if (!child.parentId || nextOffsets[child.id]) {
+        knownConversationIdsRef.current.add(child.id);
+        continue;
+      }
+      const parentNode = flowRef.current?.getNode(child.parentId)
+        ?? nodesRef.current.find((node) => node.id === child.parentId);
+      const childBase = basePos.get(child.id);
+      // A just-created node can arrive before React Flow has registered its
+      // parent. Leave it untracked and retry when the controlled nodes update.
+      if (!parentNode || !childBase) continue;
+
+      const parentWidth = parentNode.measured?.width ?? parentNode.width ?? cardW;
+      const childHeight = nodeHeights[child.id] ?? cardH;
+      const targetX = parentNode.position.x + parentWidth + GAP_X;
+      let candidateY = parentNode.position.y;
+      let attempts = 0;
+
+      // Keep the child in the immediate right-hand column. If that space is
+      // occupied, move it downward until its card no longer overlaps another.
+      while (attempts++ < 1000) {
+        const collisions = occupied.filter((other) =>
+          other.id !== child.parentId &&
+          targetX < other.x + other.width &&
+          targetX + cardW > other.x &&
+          candidateY < other.y + other.height &&
+          candidateY + childHeight > other.y
+        );
+        if (!collisions.length) break;
+        candidateY = Math.max(...collisions.map((item) => item.y + item.height)) + GAP_Y;
+      }
+
+      nextOffsets[child.id] = {
+        x: targetX - childBase.x,
+        y: candidateY - childBase.y,
+      };
+      knownConversationIdsRef.current.add(child.id);
+      occupied.push({
+        id: child.id,
+        x: targetX,
+        y: candidateY,
+        width: cardW,
+        height: childHeight,
+      });
+      changed = true;
+    }
+
+    if (!changed) return;
+    nodeOffsetsRef.current = nextOffsets;
+    setNodeOffsets(nextOffsets);
+    void db.canvasLayouts.put({
+      rootId: fitKey,
+      nodeOffsets: nextOffsets,
+      collapsedNodeIds,
+      ...(viewportRef.current?.rootId === fitKey ? { viewport: viewportRef.current.viewport } : {}),
+      updatedAt: Date.now(),
+    }).catch((error) => console.error('Failed to save child node placement:', error));
+  }, [convs, nodes, fitKey, layoutRootId, basePos, cardW, cardH, nodeHeights, collapsedNodeIds]);
 
   const activePathIds = useMemo(() => {
     const path = new Set<string>();
