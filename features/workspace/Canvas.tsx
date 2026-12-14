@@ -257,6 +257,7 @@ export default function Canvas({
   const viewportRef = useRef<{ rootId: string; viewport: Viewport } | null>(null);
   const fitRootRef = useRef<string | null>(null);
   const centeredRef = useRef<string | null>(null);
+  const pendingDiveParentIdRef = useRef<string | null>(null);
 
   const cardW = cardSize.width;
   const cardH = cardSize.height;
@@ -479,6 +480,30 @@ export default function Canvas({
     }).catch((error) => console.error('Failed to save child node placement:', error));
   }, [convs, nodes, fitKey, layoutRootId, basePos, cardW, cardH, nodeHeights, collapsedNodeIds]);
 
+  // After "深入了解" creates a child conversation, move the viewport to that
+  // child once its right-hand placement has been applied to the React Flow nodes.
+  useEffect(() => {
+    const parentId = pendingDiveParentIdRef.current;
+    if (!parentId || !activeId) return;
+    const child = convs.find((conv) => conv.parentId === parentId && conv.id === activeId);
+    if (!child || !autoPlacedChildIdsRef.current.has(child.id)) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      const flow = flowRef.current;
+      const node = flow?.getNode(child.id);
+      if (!flow || !node || node.hidden) return;
+      const width = node.measured?.width ?? node.width ?? cardW;
+      const height = nodeHeights[child.id] ?? node.measured?.height ?? node.height ?? cardH;
+      void flow.setCenter(
+        node.position.x + width / 2,
+        node.position.y + height / 2,
+        { zoom: flow.getViewport().zoom, duration: 460 },
+      );
+      pendingDiveParentIdRef.current = null;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeId, convs, nodes, cardW, cardH, nodeHeights]);
+
   const activePathIds = useMemo(() => {
     const path = new Set<string>();
     let current = convs.find((conv) => conv.id === activeId);
@@ -580,7 +605,10 @@ export default function Canvas({
       onSend(conv.id, text);
     },
     onHeightChange: (height) => updateNodeHeight(conv.id, height),
-    onDiveIn: (msgId, text) => onDiveIn(conv, msgId, text),
+    onDiveIn: (msgId, text) => {
+      pendingDiveParentIdRef.current = conv.id;
+      onDiveIn(conv, msgId, text);
+    },
     onBranch: () => onBranch(conv),
     onCommitEdit: (text) => onCommitEdit(conv.id, text, true),
     onCancelEdit,
