@@ -244,6 +244,7 @@ export default function Canvas({
   nodesRef.current = nodes;
   const knownConversationIdsRef = useRef<Set<string>>(new Set());
   const initializedPlacementRootRef = useRef<string | null>(null);
+  const placementInitializedAtRef = useRef<number | null>(null);
   const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({});
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
@@ -337,6 +338,7 @@ export default function Canvas({
     nodeOffsetsRef.current = {};
     knownConversationIdsRef.current = new Set();
     initializedPlacementRootRef.current = null;
+    placementInitializedAtRef.current = null;
     fitRootRef.current = null;
     centeredRef.current = null;
     viewportRef.current = null;
@@ -378,11 +380,17 @@ export default function Canvas({
 
     if (initializedPlacementRootRef.current !== fitKey) {
       knownConversationIdsRef.current = new Set(convs.map((conv) => conv.id));
+      placementInitializedAtRef.current = Date.now();
       initializedPlacementRootRef.current = fitKey;
       return;
     }
 
-    const added = convs.filter((conv) => !knownConversationIdsRef.current.has(conv.id));
+    // Also catch conversations created during the initial layout/restore race.
+    // Existing persisted nodes predate this timestamp and keep their manual positions.
+    const initializedAt = placementInitializedAtRef.current ?? Date.now();
+    const added = convs.filter((conv) =>
+      !knownConversationIdsRef.current.has(conv.id) || conv.createdAt >= initializedAt
+    );
     if (!added.length) return;
 
     const nextOffsets = { ...nodeOffsetsRef.current };
@@ -402,10 +410,14 @@ export default function Canvas({
     let changed = false;
 
     for (const child of added) {
-      if (!child.parentId || nextOffsets[child.id]) {
+      if (!child.parentId) {
         knownConversationIdsRef.current.add(child.id);
         continue;
       }
+      // A new child may already have a stale auto-placement offset from an
+      // earlier attempt. Recompute it from the live parent position instead
+      // of treating that offset as a user drag.
+
       const parentNode = flowRef.current?.getNode(child.parentId)
         ?? nodesRef.current.find((node) => node.id === child.parentId);
       const childBase = basePos.get(child.id);
@@ -424,6 +436,7 @@ export default function Canvas({
       while (attempts++ < 1000) {
         const collisions = occupied.filter((other) =>
           other.id !== child.parentId &&
+          other.id !== child.id &&
           targetX < other.x + other.width &&
           targetX + cardW > other.x &&
           candidateY < other.y + other.height &&
