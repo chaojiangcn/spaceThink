@@ -2618,3 +2618,20 @@ button {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow) !important;
 }
+
+
+/* Stable conversation frame: streamed message updates are isolated from the
+   React Flow node data and must not animate or repaint the selected shell. */
+.canvas-flow .react-flow__node .node-frame > .sl-node.nc:not(.nc-entry-shell) {
+  box-sizing: border-box;
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  outline: none !important;
+  box-shadow: var(--shadow);
+  transition: none !important;
+  animation: none !important;
+}
+.canvas-flow .react-flow__node .node-frame.active > .sl-node.nc:not(.nc-entry-shell) {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow) !important;
+}
