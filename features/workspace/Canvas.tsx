@@ -568,7 +568,6 @@ export default function Canvas({
             previous.width === node.width &&
             previous.height === node.height &&
             previous.hidden === node.hidden &&
-            previous.selected === node.selected &&
             previous.dragging === node.dragging &&
             previous.measured?.width === node.measured?.width &&
             previous.measured?.height === node.measured?.height
@@ -662,7 +661,7 @@ export default function Canvas({
     }
   }, [focusId, convs, collapsedNodeIds, persistCollapsedState]);
 
-  // 等待目标节点进入 React Flow 的受控节点集合后再聚焦，避免只移动视口却未真正选中节点。
+  // 等待目标节点进入 React Flow 的受控节点集合后再移动视口；业务聚焦始终由 activeId 管理。
   useEffect(() => {
     if (!focusId) {
       centeredRef.current = null;
@@ -781,7 +780,6 @@ export default function Canvas({
         onNodesChange={onNodesChange}
         onNodeDragStop={onNodeDragStop}
         onMoveEnd={(_, viewport) => persistViewport(viewport)}
-        onNodeClick={(_, node) => onSelect(node.id)}
         nodeOrigin={NODE_ORIGIN}
         nodesDraggable
         nodesConnectable={false}
