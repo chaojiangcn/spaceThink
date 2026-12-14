@@ -44,14 +44,17 @@ function NodeMessageCount({ convId }: { convId: string }) {
   return <>{messages.length}</>;
 }
 
-function NodeTitle({ conv }: { conv: Conversation }) {
-  const messages = useNodeMessages(conv.id);
-  const firstUserMessage = messages.find((message) => message.role === 'user');
+function getNodeTitle(conv: Conversation): string {
+  const firstUserMessage = getNodeMessages(conv.id).find((message) => message.role === 'user');
   const isDivePrompt = conv.title.startsWith('请就下面这段内容展开深入讲解');
   const inferredDiveTitle = isDivePrompt
     ? firstUserMessage?.content.split('\\n\\n').slice(1).join(' ').replace(/\\s+/g, ' ').trim()
     : '';
-  return <>{(inferredDiveTitle || conv.title || DEFAULT_TITLE).slice(0, 48)}</>;
+  return (inferredDiveTitle || conv.title || DEFAULT_TITLE).slice(0, 48);
+}
+
+function NodeTitle({ conv }: { conv: Conversation }) {
+  return <>{getNodeTitle(conv)}</>;
 }
 
 function NodeBranchButton({ convId, streaming, onBranch, t }: {
@@ -318,14 +321,14 @@ function NodeCard({
           </button>
         </div>
 
-        <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0, display: editing && messages.length === 0 ? 'none' : undefined }}>
+        <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0, display: editing && !!seed ? 'none' : undefined }}>
           {renaming ? (
             <form
               className="nc-title-form nodrag"
               onSubmit={(event) => {
                 event.preventDefault();
                 const nextTitle = titleDraft.replace(/\s+/g, ' ').trim();
-                if (nextTitle && nextTitle !== nodeTitle) onRename(nextTitle);
+                if (nextTitle && nextTitle !== getNodeTitle(conv)) onRename(nextTitle);
                 setRenaming(false);
               }}
             >
@@ -349,7 +352,7 @@ function NodeCard({
                 title={t("编辑探索主题名称")}
                 onClick={(event) => {
                   event.stopPropagation();
-                  setTitleDraft(nodeTitle);
+                  setTitleDraft(getNodeTitle(conv));
                   setRenaming(true);
                 }}
               ><Pencil size={13} /></button>
