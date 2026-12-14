@@ -25,7 +25,8 @@ export function subscribeNodeMessages(id: string, listener: () => void): () => v
 
 export function setNodeMessages(id: string, messages: Message[]): void {
   const store = getStore(id);
-  if (store.messages === messages) return;
-  store.messages = messages;
+  const nextMessages = messages.length ? messages : EMPTY_MESSAGES;
+  if (store.messages === nextMessages) return;
+  store.messages = nextMessages;
   for (const listener of store.listeners) listener();
 }
