@@ -1810,7 +1810,6 @@ button {
 .canvas-flow .react-flow__edge { pointer-events: none; }
 .canvas-flow .react-flow__background { background: transparent; }
 .canvas-flow .node-frame { position: relative; width: 100%; height: 100%; }
-.canvas-flow .node-frame.is-selected .sl-node { outline: 2px solid var(--accent); outline-offset: 3px; }
 .canvas-flow .nc-head { cursor: grab; }
 .canvas-flow .nc-head:active { cursor: grabbing; }
 .canvas-tools { z-index: 10; }
@@ -2221,9 +2220,6 @@ button {
 .nc-entry-shell .nc-input textarea {
   min-height: 36px;
   max-height: 44px;
-}
-.canvas-flow .node-frame.is-selected .sl-node.nc-entry-shell {
-  outline: none;
 }
 .node-frame.focus-target .nc-entry-mode {
   min-height: 0;
