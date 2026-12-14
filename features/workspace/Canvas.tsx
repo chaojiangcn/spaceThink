@@ -384,7 +384,6 @@ export default function Canvas({
 
     const added = convs.filter((conv) => !knownConversationIdsRef.current.has(conv.id));
     if (!added.length) return;
-    for (const conv of added) knownConversationIdsRef.current.add(conv.id);
 
     const nextOffsets = { ...nodeOffsetsRef.current };
     const occupied = nodesRef.current
@@ -403,10 +402,15 @@ export default function Canvas({
     let changed = false;
 
     for (const child of added) {
-      if (!child.parentId || nextOffsets[child.id]) continue;
+      if (!child.parentId || nextOffsets[child.id]) {
+        knownConversationIdsRef.current.add(child.id);
+        continue;
+      }
       const parentNode = flowRef.current?.getNode(child.parentId)
         ?? nodesRef.current.find((node) => node.id === child.parentId);
       const childBase = basePos.get(child.id);
+      // A just-created node can arrive before React Flow has registered its
+      // parent. Leave it untracked and retry when the controlled nodes update.
       if (!parentNode || !childBase) continue;
 
       const parentWidth = parentNode.measured?.width ?? parentNode.width ?? cardW;
@@ -433,6 +437,7 @@ export default function Canvas({
         x: targetX - childBase.x,
         y: candidateY - childBase.y,
       };
+      knownConversationIdsRef.current.add(child.id);
       occupied.push({
         id: child.id,
         x: targetX,
@@ -453,7 +458,7 @@ export default function Canvas({
       ...(viewportRef.current?.rootId === fitKey ? { viewport: viewportRef.current.viewport } : {}),
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save child node placement:', error));
-  }, [convs, fitKey, layoutRootId, basePos, cardW, cardH, nodeHeights, collapsedNodeIds]);
+  }, [convs, nodes, fitKey, layoutRootId, basePos, cardW, cardH, nodeHeights, collapsedNodeIds]);
 
   const activePathIds = useMemo(() => {
     const path = new Set<string>();
