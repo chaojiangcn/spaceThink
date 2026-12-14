@@ -326,7 +326,9 @@ button {
   flex-direction: column;
   gap: 3px;
   align-items: flex-start;
-  padding: 9px 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 38px 9px 10px;
   border: none;
   border-radius: 10px;
   background: transparent;
