@@ -177,7 +177,7 @@ function NodeCard({
   // grows with the user prompt first, then with each streamed assistant chunk.
   useEffect(() => {
     const card = cardRef.current;
-    if (!card) return;
+    if (!card || expanded) return;
     const report = () => {
       const height = Math.ceil(card.getBoundingClientRect().height);
       if (height > 0) onHeightChangeRef.current(height);
@@ -186,7 +186,7 @@ function NodeCard({
     const observer = new ResizeObserver(report);
     observer.observe(card);
     return () => observer.disconnect();
-  }, []);
+  }, [expanded]);
 
   // 输入框飞进节点后，把这句话放到编辑态输入框里
   useEffect(() => {
@@ -260,7 +260,7 @@ function NodeCard({
       <div
         ref={cardRef}
         className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${editing && getNodeMessages(conv.id).length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
-        style={{ height: editing ? 68 : 'auto' }}
+        style={{ height: expanded ? '100%' : editing ? 68 : 'auto' }}
         data-node-id={conv.id}
         onClick={onSelect}
       >
