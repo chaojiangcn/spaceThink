@@ -466,7 +466,15 @@ export default function Canvas({
     onZoomToNode: () => zoomToNode(conv.id),
     onSelect: () => onSelect(conv.id),
     onReturnToParent: () => onReturnToParent(conv),
-    onSend: (text) => onSend(conv.id, text),
+    onSend: (text) => {
+      onSelect(conv.id);
+      setSelectedNodeIds([conv.id]);
+      setNodes((current) => current.map((node) => ({
+        ...node,
+        selected: node.id === conv.id,
+      })));
+      onSend(conv.id, text);
+    },
     onHeightChange: (height) => updateNodeHeight(conv.id, height),
     onDiveIn: (msgId, text) => onDiveIn(conv, msgId, text),
     onBranch: () => onBranch(conv),
