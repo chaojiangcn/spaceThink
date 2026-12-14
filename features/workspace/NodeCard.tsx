@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { getNodeMessages, subscribeNodeMessages } from '@/features/workspace/nodeMessageStore';
 import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Pencil, Send, Trash2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
 import MarkdownContent from '@/features/workspace/MarkdownContent';
-import type { Conversation, Message } from '@/types';
+import type { Conversation } from '@/types';
 import { useLocale } from '@/lib/locale';
 
 interface Props {
   conv: Conversation;
-  messages: Message[];
   active: boolean;
   streaming: boolean;
   editing: boolean;
@@ -33,6 +33,102 @@ interface Props {
   onZoomToNode: () => void;
 }
 
+function useNodeMessages(convId: string) {
+  const subscribe = useCallback((listener: () => void) => subscribeNodeMessages(convId, listener), [convId]);
+  const getSnapshot = useCallback(() => getNodeMessages(convId), [convId]);
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+function NodeMessageCount({ convId }: { convId: string }) {
+  const messages = useNodeMessages(convId);
+  return <>{messages.length}</>;
+}
+
+function getNodeTitle(conv: Conversation): string {
+  const firstUserMessage = getNodeMessages(conv.id).find((message) => message.role === 'user');
+  const isDivePrompt = conv.title.startsWith('请就下面这段内容展开深入讲解');
+  const inferredDiveTitle = isDivePrompt
+    ? firstUserMessage?.content.split('\n\n').slice(1).join(' ').replace(/\s+/g, ' ').trim()
+    : '';
+  return (inferredDiveTitle || conv.title || DEFAULT_TITLE).slice(0, 48);
+}
+
+function NodeTitle({ conv }: { conv: Conversation }) {
+  useNodeMessages(conv.id);
+  return <>{getNodeTitle(conv)}</>;
+}
+
+function NodeBranchButton({ convId, streaming, onBranch, t }: {
+  convId: string;
+  streaming: boolean;
+  onBranch: () => void;
+  t: (value: string) => string;
+}) {
+  const messages = useNodeMessages(convId);
+  if (streaming || !messages.length) return null;
+  return (
+    <button className="nc-branch nodrag" onClick={(e) => { e.stopPropagation(); onBranch(); }}
+      title={t("从这条会话最后一条回答继续开一支")} aria-label={t("分支")}>
+      <GitBranch size={14} />
+    </button>
+  );
+}
+
+function NodeMessages({ convId, active, focusMessageId, onMouseUp, emptyLabel }: {
+  convId: string;
+  active: boolean;
+  focusMessageId?: string | null;
+  onMouseUp: () => void;
+  emptyLabel: string;
+}) {
+  const messages = useNodeMessages(convId);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const shouldStickToBottomRef = useRef(true);
+
+  useEffect(() => {
+    if (!active || !shouldStickToBottomRef.current) return;
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages, active]);
+
+  useEffect(() => {
+    if (!active || !focusMessageId) return;
+    const frame = window.requestAnimationFrame(() => {
+      const list = listRef.current;
+      const target = list?.querySelector<HTMLElement>(`[data-msg-id="${focusMessageId}"]`);
+      if (!list || !target) return;
+      const listRect = list.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      list.scrollTo({
+        top: Math.max(0, list.scrollTop + targetRect.top - listRect.top - (list.clientHeight - targetRect.height) / 2),
+        behavior: 'auto',
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [active, focusMessageId, messages]);
+
+  return (
+    <div className="nc-msgs nodrag nopan nowheel" ref={listRef} onMouseUp={onMouseUp}
+      onScroll={(event) => {
+        const el = event.currentTarget;
+        shouldStickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+      }}>
+      <div className="nc-msg-content">
+        {messages.length === 0 && <p className="nc-empty">{emptyLabel}</p>}
+        {messages.map((message) => (
+          <div key={message.id}
+            className={`nc-msg ${message.role}${message.status === 'error' ? ' is-error' : ''}`}
+            data-msg-id={message.id}>
+            <div className="nc-bubble">
+              {message.role === 'assistant' ? <MarkdownContent content={message.content} /> : message.content}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface MenuState {
   x: number;
   y: number;
@@ -40,9 +136,8 @@ interface MenuState {
   msgId: string | null;
 }
 
-export default function NodeCard({
+function NodeCard({
   conv,
-  messages,
   active,
   streaming,
   editing,
@@ -71,12 +166,10 @@ export default function NodeCard({
   const [titleDraft, setTitleDraft] = useState('');
   const [quote, setQuote] = useState('');
   const [menu, setMenu] = useState<MenuState | null>(null);
-  const listRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const onHeightChangeRef = useRef(onHeightChange);
   onHeightChangeRef.current = onHeightChange;
   const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
-  const shouldStickToBottomRef = useRef(true);
 
   // Report the card's natural content height to React Flow so the canvas node
   // grows with the user prompt first, then with each streamed assistant chunk.
@@ -92,30 +185,6 @@ export default function NodeCard({
     observer.observe(card);
     return () => observer.disconnect();
   }, []);
-
-  // 仅在用户仍停留在底部时自动跟随；主动向上阅读时不抢滚动位置。
-  useEffect(() => {
-    if (!active || !shouldStickToBottomRef.current) return;
-    const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [messages, active]);
-
-  // 从分支返回时，恢复到父会话中发起分支的那条消息，而不是跳回对话末尾。
-  useEffect(() => {
-    if (!active || !focusMessageId) return;
-    const frame = window.requestAnimationFrame(() => {
-      const list = listRef.current;
-      const target = list?.querySelector<HTMLElement>(`[data-msg-id="${focusMessageId}"]`);
-      if (!list || !target) return;
-      const listRect = list.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
-      list.scrollTo({
-        top: Math.max(0, list.scrollTop + targetRect.top - listRect.top - (list.clientHeight - targetRect.height) / 2),
-        behavior: 'auto',
-      });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [active, focusMessageId, messages]);
 
   // 输入框飞进节点后，把这句话放到编辑态输入框里
   useEffect(() => {
@@ -138,13 +207,6 @@ export default function NodeCard({
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, [menu]);
-
-  const firstUserMessage = messages.find((message) => message.role === 'user');
-  const isDivePrompt = conv.title.startsWith('请就下面这段内容展开深入讲解');
-  const inferredDiveTitle = isDivePrompt
-    ? firstUserMessage?.content.split('\n\n').slice(1).join(' ').replace(/\s+/g, ' ').trim()
-    : '';
-  const nodeTitle = (inferredDiveTitle || conv.title || DEFAULT_TITLE).slice(0, 48);
 
   const onMouseUp = () => {
     const sel = window.getSelection();
@@ -195,14 +257,14 @@ export default function NodeCard({
     <>
       <div
         ref={cardRef}
-        className={`sl-node nc${active ? ' active' : ''}${streaming ? ' is-streaming' : ''}${editing ? ' editing' : ''}${editing && messages.length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
+        className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${editing && getNodeMessages(conv.id).length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
         style={{ height: editing ? 68 : 'auto' }}
         data-node-id={conv.id}
         onClick={onSelect}
       >
         <div className="nc-head">
           <span className="nc-meta">
-            {conv.depth === 0 ? t('主体会话') : `${t('分支探索')} · ${conv.depth}`} · {messages.length} {t('条消息')}
+            {conv.depth === 0 ? t('主体会话') : `${t('分支探索')} · ${conv.depth}`} · <NodeMessageCount convId={conv.id} /> {t('条消息')}
           </span>
           {streaming && <span className="nc-live">{t('生成中')}</span>}
           {descendantCount > 0 && (
@@ -245,19 +307,7 @@ export default function NodeCard({
               <Trash2 size={14} />
             </button>
           )}
-          {!streaming && active && messages.length > 0 && (
-            <button
-              className="nc-branch nodrag"
-              onClick={(e) => {
-                e.stopPropagation();
-                onBranch();
-              }}
-              title={t("从这条会话最后一条回答继续开一支")}
-              aria-label={t("分支")}
-            >
-              <GitBranch size={14} />
-            </button>
-          )}
+          {active && <NodeBranchButton convId={conv.id} streaming={streaming} onBranch={onBranch} t={t} />}
           <button
             type="button"
             className="nc-branch nodrag nc-zoom-node"
@@ -272,14 +322,14 @@ export default function NodeCard({
           </button>
         </div>
 
-        <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0, display: editing && messages.length === 0 ? 'none' : undefined }}>
+        <div className="nc-identity" style={{ padding: '0 16px 10px', borderBottom: '1px solid var(--border)', flexShrink: 0, display: editing && !!seed ? 'none' : undefined }}>
           {renaming ? (
             <form
               className="nc-title-form nodrag"
               onSubmit={(event) => {
                 event.preventDefault();
                 const nextTitle = titleDraft.replace(/\s+/g, ' ').trim();
-                if (nextTitle && nextTitle !== nodeTitle) onRename(nextTitle);
+                if (nextTitle && nextTitle !== getNodeTitle(conv)) onRename(nextTitle);
                 setRenaming(false);
               }}
             >
@@ -295,7 +345,7 @@ export default function NodeCard({
             </form>
           ) : (
             <div className="nc-title-row">
-              <div className="nc-title-text">{nodeTitle}</div>
+              <div className="nc-title-text"><NodeTitle conv={conv} /></div>
               <button
                 type="button"
                 className="nc-title-edit nodrag"
@@ -303,7 +353,7 @@ export default function NodeCard({
                 title={t("编辑探索主题名称")}
                 onClick={(event) => {
                   event.stopPropagation();
-                  setTitleDraft(nodeTitle);
+                  setTitleDraft(getNodeTitle(conv));
                   setRenaming(true);
                 }}
               ><Pencil size={13} /></button>
@@ -356,30 +406,8 @@ export default function NodeCard({
           </>
         ) : (
           <>
-            <div
-              className="nc-msgs nodrag nopan nowheel"
-              ref={listRef}
-              onMouseUp={onMouseUp}
-              onScroll={(event) => {
-                const el = event.currentTarget;
-                shouldStickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-              }}
-            >
-              <div className="nc-msg-content">
-                {messages.length === 0 && (
-                  <p className="nc-empty">{t("这一支还没有对话，从下面开始问。")}</p>
-                )}
-                {messages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`nc-msg ${m.role}${m.status === 'error' ? ' is-error' : ''}`}
-                    data-msg-id={m.id}
-                  >
-                    <div className="nc-bubble">{m.role === 'assistant' ? <MarkdownContent content={m.content} /> : m.content}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <NodeMessages convId={conv.id} active={active} focusMessageId={focusMessageId}
+              onMouseUp={onMouseUp} emptyLabel={t("这一支还没有对话，从下面开始问。")} />
 
             {active && (
               <div className="nc-composer">
@@ -441,3 +469,5 @@ export default function NodeCard({
     </>
   );
 }
+
+export default memo(NodeCard);
