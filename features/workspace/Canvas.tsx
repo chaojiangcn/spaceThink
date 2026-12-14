@@ -89,10 +89,10 @@ interface CanvasNodeData {
 
 type CanvasNode = Node<CanvasNodeData, 'conversation'>;
 
-function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
+function ConversationNode({ data }: NodeProps<CanvasNode>) {
   return (
     <div
-      className={`node-frame${data.active ? ' active' : ''}${data.focusTarget ? ' focus-target' : ''}${selected ? ' is-selected' : ''}${data.pathActive ? ' path-active' : ''}${data.rootNode ? ' root-node' : ''}`}
+      className={`node-frame${data.active ? ' active' : ''}${data.focusTarget ? ' focus-target' : ''}${data.pathActive ? ' path-active' : ''}${data.rootNode ? ' root-node' : ''}`}
       style={{ position: 'relative', width: '100%', height: '100%', overflow: 'visible' }}
     >
       <Handle type="target" position={Position.Left} className="canvas-handle" isConnectable={false} />
@@ -248,7 +248,6 @@ export default function Canvas({
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
   const [collapsedNodeIds, setCollapsedNodeIds] = useState<string[]>([]);
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
-  const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchStatus, setSearchStatus] = useState('');
   const [savedViewport, setSavedViewport] = useState<{ rootId: string; viewport: Viewport } | null>(null);
@@ -330,7 +329,6 @@ export default function Canvas({
 
   useEffect(() => {
     setNodes([]);
-    setSelectedNodeIds([]);
     setNodeHeights({});
     setLayoutRootId(null);
     setNodeOffsets({});
@@ -497,9 +495,6 @@ export default function Canvas({
           : point ?? existing?.position ?? { x: 0, y: 0 };
         const width = cardW;
         const height = conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150;
-        // Keep React Flow selection aligned with the persistent active conversation.
-        // A stream/layout update must not let an internal deselection erase focus.
-        const selected = selectedNodeIds.includes(conv.id);
         const hidden = hiddenNodeIds.has(conv.id);
         const nextData = nodeData(conv);
         const data = existing && sameNodeCardInputs(existing.data, nextData)
@@ -512,7 +507,6 @@ export default function Canvas({
           && existing.position.y === position.y
           && existing.style?.width === width
           && existing.style?.height === height
-          && existing.selected === selected
           && existing.hidden === hidden
           && existing.data === data
         ) return [existing];
@@ -525,12 +519,11 @@ export default function Canvas({
           zIndex: 2,
           dragHandle: '.nc-head',
           data,
-          selected,
           hidden,
         }];
       });
     });
-  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds, editingId, nodeHeights, selectedNodeIds]);
+  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds, editingId, nodeHeights]);
 
   const edges = useMemo<Edge[]>(() => convs
     .filter((conv) => conv.parentId && pos.has(conv.id) && pos.has(conv.parentId))
@@ -680,17 +673,6 @@ export default function Canvas({
     const target = nodes.find((node) => node.id === focusId && !node.hidden);
     if (!target || !flowRef.current) return;
     centeredRef.current = focusId;
-    setSelectedNodeIds((current) => current.length === 1 && current[0] === focusId ? current : [focusId]);
-    setNodes((current) => {
-      let changed = false;
-      const next = current.map((node) => {
-        const selected = node.id === focusId;
-        if (node.selected === selected) return node;
-        changed = true;
-        return { ...node, selected };
-      });
-      return changed ? next : current;
-    });
     void flowRef.current.setCenter(
       target.position.x + cardW / 2,
       target.position.y + 95,
@@ -738,8 +720,6 @@ export default function Canvas({
     }
     setSearchStatus(`${t('已定位：')}${match.title}`);
     onSelect(match.id);
-    setSelectedNodeIds([match.id]);
-    setNodes((current) => current.map((node) => ({ ...node, selected: node.id === match.id })));
     const point = pos.get(match.id);
     if (point) {
       void flowRef.current?.setCenter(
@@ -749,17 +729,6 @@ export default function Canvas({
       );
     }
   }, [searchQuery, convs, msgs, onSelect, pos, cardW, cardH, collapsedNodeIds, persistCollapsedState]);
-
-  const onSelectionChange = useCallback(({ nodes: selected }: { nodes: CanvasNode[] }) => {
-    const nextIds = selected.map((node) => node.id).sort();
-    setSelectedNodeIds((current) => {
-      const currentIds = [...current].sort();
-      if (currentIds.length === nextIds.length && currentIds.every((id, index) => id === nextIds[index])) {
-        return current;
-      }
-      return nextIds;
-    });
-  }, []);
 
   const onInit = useCallback((instance: ReactFlowInstance<CanvasNode, Edge>) => {
     flowRef.current = instance;
@@ -801,14 +770,6 @@ export default function Canvas({
           </Button>
           {searchStatus && <span className="canvas-search-status" role="status">{searchStatus}</span>}
         </div>
-        {selectedNodeIds.length > 1 && (
-          <Button variant="outline" size="sm" onClick={() => {
-            setSelectedNodeIds([]);
-            setNodes((current) => current.map((node) => ({ ...node, selected: false })));
-          }}>
-            <X size={14} /> {t("清除多选")} · {selectedNodeIds.length}
-          </Button>
-        )}
         <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}><LocateFixed size={14} /> {t("定位当前")}</Button>
         <Button variant="outline" size="sm" onClick={() => fit(true)}><Maximize2 size={14} /> {t("适应视图")}</Button>
       </div>
@@ -821,13 +782,12 @@ export default function Canvas({
         onNodesChange={onNodesChange}
         onNodeDragStop={onNodeDragStop}
         onMoveEnd={(_, viewport) => persistViewport(viewport)}
-        onSelectionChange={onSelectionChange}
         onNodeClick={(_, node) => onSelect(node.id)}
         nodeOrigin={NODE_ORIGIN}
         nodesDraggable
         nodesConnectable={false}
         edgesFocusable={false}
-        elementsSelectable
+        elementsSelectable={false}
         selectionOnDrag={false}
         selectionMode={SelectionMode.Partial}
         multiSelectionKeyCode="Shift"
