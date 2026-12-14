@@ -92,7 +92,7 @@ type CanvasNode = Node<CanvasNodeData, 'conversation'>;
 function ConversationNode({ data, selected }: NodeProps<CanvasNode>) {
   return (
     <div
-      className={`node-frame${data.focusTarget ? ' focus-target' : ''}${selected ? ' is-selected' : ''}${data.pathActive ? ' path-active' : ''}${data.rootNode ? ' root-node' : ''}`}
+      className={`node-frame${data.active ? ' active' : ''}${data.focusTarget ? ' focus-target' : ''}${selected ? ' is-selected' : ''}${data.pathActive ? ' path-active' : ''}${data.rootNode ? ' root-node' : ''}`}
       style={{ position: 'relative', width: '100%', height: '100%', overflow: 'visible' }}
     >
       <Handle type="target" position={Position.Left} className="canvas-handle" isConnectable={false} />
@@ -468,11 +468,6 @@ export default function Canvas({
     onReturnToParent: () => onReturnToParent(conv),
     onSend: (text) => {
       onSelect(conv.id);
-      setSelectedNodeIds([conv.id]);
-      setNodes((current) => current.map((node) => ({
-        ...node,
-        selected: node.id === conv.id,
-      })));
       onSend(conv.id, text);
     },
     onHeightChange: (height) => updateNodeHeight(conv.id, height),
@@ -504,7 +499,7 @@ export default function Canvas({
         const height = conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150;
         // Keep React Flow selection aligned with the persistent active conversation.
         // A stream/layout update must not let an internal deselection erase focus.
-        const selected = conv.id === activeId || selectedNodeIds.includes(conv.id);
+        const selected = selectedNodeIds.includes(conv.id);
         const hidden = hiddenNodeIds.has(conv.id);
         const nextData = nodeData(conv);
         const data = existing && sameNodeCardInputs(existing.data, nextData)
@@ -535,7 +530,7 @@ export default function Canvas({
         }];
       });
     });
-  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds, editingId, nodeHeights, activeId, selectedNodeIds]);
+  }, [convs, pos, cardW, cardH, nodeData, layoutRootId, fitKey, nodeOffsets, hiddenNodeIds, editingId, nodeHeights, selectedNodeIds]);
 
   const edges = useMemo<Edge[]>(() => convs
     .filter((conv) => conv.parentId && pos.has(conv.id) && pos.has(conv.parentId))
@@ -764,12 +759,7 @@ export default function Canvas({
       }
       return nextIds;
     });
-    // A single React Flow selection becomes the active conversation too.
-    // Empty/multi-selection events must not clear the current conversation.
-    if (selected.length === 1 && selected[0].id !== activeId) {
-      onSelect(selected[0].id);
-    }
-  }, [activeId, onSelect]);
+  }, []);
 
   const onInit = useCallback((instance: ReactFlowInstance<CanvasNode, Edge>) => {
     flowRef.current = instance;
@@ -832,6 +822,7 @@ export default function Canvas({
         onNodeDragStop={onNodeDragStop}
         onMoveEnd={(_, viewport) => persistViewport(viewport)}
         onSelectionChange={onSelectionChange}
+        onNodeClick={(_, node) => onSelect(node.id)}
         nodeOrigin={NODE_ORIGIN}
         nodesDraggable
         nodesConnectable={false}
