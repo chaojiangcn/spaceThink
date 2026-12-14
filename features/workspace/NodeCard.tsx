@@ -46,6 +46,164 @@ function NodeMessageCount({ convId }: { convId: string }) {
 
 function NodeTitle({ conv }: { conv: Conversation }) {
   const messages = useNodeMessages(conv.id);
+  const firstUserMessage = messages.find((message) => message.role === 'user');
+  const isDivePrompt = conv.title.startsWith('请就下面这段内容展开深入讲解');
+  const inferredDiveTitle = isDivePrompt
+    ? firstUserMessage?.content.split('\\n\\n').slice(1).join(' ').replace(/\\s+/g, ' ').trim()
+    : '';
+  return <>{(inferredDiveTitle || conv.title || DEFAULT_TITLE).slice(0, 48)}</>;
+}
+
+function NodeBranchButton({ convId, streaming, onBranch, t }: {
+  convId: string;
+  streaming: boolean;
+  onBranch: () => void;
+  t: (value: string) => string;
+}) {
+  const messages = useNodeMessages(convId);
+  if (streaming || !messages.length) return null;
+  return (
+    <button className="nc-branch nodrag" onClick={(e) => { e.stopPropagation(); onBranch(); }}
+      title={t("从这条会话最后一条回答继续开一支")} aria-label={t("分支")}>
+      <GitBranch size={14} />
+    </button>
+  );
+}
+
+function NodeMessages({ convId, active, focusMessageId, onMouseUp, emptyLabel }: {
+  convId: string;
+  active: boolean;
+  focusMessageId?: string | null;
+  onMouseUp: () => void;
+  emptyLabel: string;
+}) {
+  const messages = useNodeMessages(convId);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const shouldStickToBottomRef = useRef(true);
+
+  useEffect(() => {
+    if (!active || !shouldStickToBottomRef.current) return;
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages, active]);
+
+  useEffect(() => {
+    if (!active || !focusMessageId) return;
+    const frame = window.requestAnimationFrame(() => {
+      const list = listRef.current;
+      const target = list?.querySelector<HTMLElement>(`[data-msg-id="${focusMessageId}"]`);
+      if (!list || !target) return;
+      const listRect = list.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      list.scrollTo({
+        top: Math.max(0, list.scrollTop + targetRect.top - listRect.top - (list.clientHeight - targetRect.height) / 2),
+        behavior: 'auto',
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [active, focusMessageId, messages]);
+
+  return (
+    <div className="nc-msgs nodrag nopan nowheel" ref={listRef} onMouseUp={onMouseUp}
+      onScroll={(event) => {
+        const el = event.currentTarget;
+        shouldStickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+      }}>
+      <div className="nc-msg-content">
+        {messages.length === 0 && <p className="nc-empty">{emptyLabel}</p>}
+        {messages.map((message) => (
+          <div key={message.id}
+            className={`nc-msg ${message.role}${message.status === 'error' ? ' is-error' : ''}`}
+            data-msg-id={message.id}>
+            <div className="nc-bubble">
+              {message.role === 'assistant' ? <MarkdownContent content={message.content} /> : message.content}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface MenuState {
+  x: number;
+  y: number;
+  text: string;
+  msgId: string | null;
+}
+
+function NodeCard({
+  conv,
+  active,
+  streaming,
+  editing,
+  pending,
+  seed,
+  focusMessageId,
+  sourcePreview,
+  onSelect,
+  onReturnToParent,
+  onSend,
+  onHeightChange,
+  onDiveIn,
+  onBranch,
+  onCommitEdit,
+  onCancelEdit,
+  onDelete,
+  onRename,
+  collapsed,
+  descendantCount,
+  onToggleCollapse,
+  onZoomToNode,
+}: Props) {
+  const { t } = useLocale();
+  const [draft, setDraft] = useState('');
+  const [renaming, setRenaming] = useState(false);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [quote, setQuote] = useState('');
+  const [menu, setMenu] = useState<MenuState | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const onHeightChangeRef = useRef(onHeightChange);
+  onHeightChangeRef.current = onHeightChange;
+  const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  // Report the card's natural content height to React Flow so the canvas node
+  // grows with the user prompt first, then with each streamed assistant chunk.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const report = () => {
+      const height = Math.ceil(card.getBoundingClientRect().height);
+      if (height > 0) onHeightChangeRef.current(height);
+    };
+    report();
+    const observer = new ResizeObserver(report);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
+
+  // 输入框飞进节点后，把这句话放到编辑态输入框里
+  useEffect(() => {
+    if (!editing || !seed) return;
+    setDraft(seed);
+    // 桌面端进入后聚焦但不触发页面滚动；触屏设备不主动弹出键盘。
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      entryInputRef.current?.focus({ preventScroll: true });
+    }
+  }, [editing, seed]);
+
+  // 点击别处收起选区菜单
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('.sel-menu')) return;
+      setMenu(null);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [menu]);
+
   const onMouseUp = () => {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed) {
@@ -145,19 +303,7 @@ function NodeTitle({ conv }: { conv: Conversation }) {
               <Trash2 size={14} />
             </button>
           )}
-          {!streaming && active && messages.length > 0 && (
-            <button
-              className="nc-branch nodrag"
-              onClick={(e) => {
-                e.stopPropagation();
-                onBranch();
-              }}
-              title={t("从这条会话最后一条回答继续开一支")}
-              aria-label={t("分支")}
-            >
-              <GitBranch size={14} />
-            </button>
-          )}
+          {active && <NodeBranchButton convId={conv.id} streaming={streaming} onBranch={onBranch} t={t} />}
           <button
             type="button"
             className="nc-branch nodrag nc-zoom-node"
@@ -256,12 +402,8 @@ function NodeTitle({ conv }: { conv: Conversation }) {
           </>
         ) : (
           <>
-            <NodeMessages
-              convId={conv.id}
-              active={active}
-              focusMessageId={focusMessageId}
-              onMouseUp={onMouseUp}
-            />
+            <NodeMessages convId={conv.id} active={active} focusMessageId={focusMessageId}
+              onMouseUp={onMouseUp} emptyLabel={t("这一支还没有对话，从下面开始问。")} />
 
             {active && (
               <div className="nc-composer">
