@@ -259,7 +259,7 @@ function NodeCard({
     <>
       <div
         ref={cardRef}
-        className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${editing && getNodeMessages(conv.id).length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
+        className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${expanded ? ' expanded' : ''}${editing && getNodeMessages(conv.id).length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
         style={{ height: expanded ? '100%' : editing ? 68 : 'auto' }}
         data-node-id={conv.id}
         onClick={onSelect}
