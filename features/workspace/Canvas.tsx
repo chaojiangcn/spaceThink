@@ -10,7 +10,6 @@ import {
   MarkerType,
   Position,
   ReactFlow,
-  SelectionMode,
   type Edge,
   type Node,
   type NodeChange,
@@ -18,7 +17,7 @@ import {
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
-import { LocateFixed, Maximize2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { LocateFixed, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/db';
@@ -789,8 +788,6 @@ export default function Canvas({
         edgesFocusable={false}
         elementsSelectable={false}
         selectionOnDrag={false}
-        selectionMode={SelectionMode.Partial}
-        multiSelectionKeyCode="Shift"
         panOnDrag
         zoomOnScroll
         zoomOnPinch
