@@ -591,7 +591,7 @@ export default function Canvas({
     }
 
     preExpandViewportRef.current = flow.getViewport();
-    const width = Math.max(280, Math.min(960, canvasSize.width - (canvasSize.width < 700 ? 20 : 48)));
+    const width = Math.max(280, Math.min(800, canvasSize.width - (canvasSize.width < 700 ? 20 : 64)));
     const height = Math.max(320, canvasSize.height - 28);
     setExpandedNodeId(id);
 
@@ -668,7 +668,7 @@ export default function Canvas({
           : point ?? existing?.position ?? { x: 0, y: 0 };
         const expanded = expandedNodeId === conv.id;
         const width = expanded
-          ? Math.max(280, Math.min(960, canvasSize.width - (canvasSize.width < 700 ? 20 : 48)))
+          ? Math.max(280, Math.min(800, canvasSize.width - (canvasSize.width < 700 ? 20 : 64)))
           : cardW;
         const height = expanded
           ? Math.max(320, canvasSize.height - 28)
