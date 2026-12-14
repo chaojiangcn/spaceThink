@@ -54,6 +54,7 @@ function getNodeTitle(conv: Conversation): string {
 }
 
 function NodeTitle({ conv }: { conv: Conversation }) {
+  useNodeMessages(conv.id);
   return <>{getNodeTitle(conv)}</>;
 }
 
@@ -256,7 +257,7 @@ function NodeCard({
     <>
       <div
         ref={cardRef}
-        className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${editing && !!seed ? ' nc-entry-mode nc-entry-shell' : ''}`}
+        className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${editing && getNodeMessages(conv.id).length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
         style={{ height: editing ? 68 : 'auto' }}
         data-node-id={conv.id}
         onClick={onSelect}
