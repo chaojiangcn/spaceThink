@@ -2595,18 +2595,6 @@ button {
   box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
 }
 /* Streaming only changes geometry; keep the frame continuously painted. */
-.canvas-flow .sl-node.nc:not(.nc-entry-shell).is-streaming {
-  background: var(--panel);
-  outline: 1px solid var(--border);
-  outline-offset: -1px;
-  transition-property: height;
-  transition-duration: 100ms;
-}
-.canvas-flow .sl-node.nc:not(.nc-entry-shell).active.is-streaming {
-  outline-color: var(--accent);
-}
-
-
 /* Keep conversation cards painted continuously while streamed content grows.
    Message-level transforms and card height transitions caused repeated layer
    invalidation during ResizeObserver measurements. */
@@ -2623,17 +2611,6 @@ button {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
 }
-.canvas-flow .react-flow__node .node-frame > .sl-node.nc:not(.nc-entry-shell).is-streaming {
-  background: var(--panel) !important;
-  border-color: var(--border) !important;
-  outline: none !important;
-  transition: none !important;
-}
-.canvas-flow .react-flow__node .node-frame > .sl-node.nc:not(.nc-entry-shell).active.is-streaming {
-  border-color: var(--accent) !important;
-}
-
-
 /* The active conversation is the persistent focus target, independent of
    transient React Flow selection events emitted during streaming updates. */
 .canvas-flow .react-flow__node .node-frame.active > .sl-node.nc:not(.nc-entry-shell) {
