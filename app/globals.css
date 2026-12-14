@@ -2620,6 +2620,33 @@ button {
 }
 
 
+/* Expanded conversation overrides compact-card intrinsic height and message caps. */
+.canvas-flow .react-flow__node .node-frame.expanded {
+  height: 100% !important;
+  min-height: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+.canvas-flow .react-flow__node .node-frame.expanded > .sl-node.nc:not(.nc-entry-shell) {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: 1 1 auto;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+.canvas-flow .react-flow__node .node-frame.expanded > .sl-node.nc:not(.nc-entry-shell) .nc-msgs {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+}
+.canvas-flow .react-flow__node .node-frame.expanded > .sl-node.nc:not(.nc-entry-shell) .nc-composer {
+  flex: 0 0 auto !important;
+}
+
 /* Stable conversation frame: streamed message updates are isolated from the
    React Flow node data and must not animate or repaint the selected shell. */
 .canvas-flow .react-flow__node .node-frame > .sl-node.nc:not(.nc-entry-shell) {
