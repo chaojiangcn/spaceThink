@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { getNodeMessages, subscribeNodeMessages } from '@/features/workspace/nodeMessageStore';
 import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Pencil, Send, Trash2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
 import MarkdownContent from '@/features/workspace/MarkdownContent';
-import type { Conversation, Message } from '@/types';
+import type { Conversation } from '@/types';
 import { useLocale } from '@/lib/locale';
 
 interface Props {
   conv: Conversation;
-  messages: Message[];
   active: boolean;
   streaming: boolean;
   editing: boolean;
@@ -33,119 +33,19 @@ interface Props {
   onZoomToNode: () => void;
 }
 
-interface MenuState {
-  x: number;
-  y: number;
-  text: string;
-  msgId: string | null;
+function useNodeMessages(convId: string) {
+  const subscribe = useCallback((listener: () => void) => subscribeNodeMessages(convId, listener), [convId]);
+  const getSnapshot = useCallback(() => getNodeMessages(convId), [convId]);
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
-export default function NodeCard({
-  conv,
-  messages,
-  active,
-  streaming,
-  editing,
-  pending,
-  seed,
-  focusMessageId,
-  sourcePreview,
-  onSelect,
-  onReturnToParent,
-  onSend,
-  onHeightChange,
-  onDiveIn,
-  onBranch,
-  onCommitEdit,
-  onCancelEdit,
-  onDelete,
-  onRename,
-  collapsed,
-  descendantCount,
-  onToggleCollapse,
-  onZoomToNode,
-}: Props) {
-  const { t } = useLocale();
-  const [draft, setDraft] = useState('');
-  const [renaming, setRenaming] = useState(false);
-  const [titleDraft, setTitleDraft] = useState('');
-  const [quote, setQuote] = useState('');
-  const [menu, setMenu] = useState<MenuState | null>(null);
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const onHeightChangeRef = useRef(onHeightChange);
-  onHeightChangeRef.current = onHeightChange;
-  const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
-  const shouldStickToBottomRef = useRef(true);
+function NodeMessageCount({ convId }: { convId: string }) {
+  const messages = useNodeMessages(convId);
+  return <>{messages.length}</>;
+}
 
-  // Report the card's natural content height to React Flow so the canvas node
-  // grows with the user prompt first, then with each streamed assistant chunk.
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
-    const report = () => {
-      const height = Math.ceil(card.getBoundingClientRect().height);
-      if (height > 0) onHeightChangeRef.current(height);
-    };
-    report();
-    const observer = new ResizeObserver(report);
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, []);
-
-  // 仅在用户仍停留在底部时自动跟随；主动向上阅读时不抢滚动位置。
-  useEffect(() => {
-    if (!active || !shouldStickToBottomRef.current) return;
-    const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [messages, active]);
-
-  // 从分支返回时，恢复到父会话中发起分支的那条消息，而不是跳回对话末尾。
-  useEffect(() => {
-    if (!active || !focusMessageId) return;
-    const frame = window.requestAnimationFrame(() => {
-      const list = listRef.current;
-      const target = list?.querySelector<HTMLElement>(`[data-msg-id="${focusMessageId}"]`);
-      if (!list || !target) return;
-      const listRect = list.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
-      list.scrollTo({
-        top: Math.max(0, list.scrollTop + targetRect.top - listRect.top - (list.clientHeight - targetRect.height) / 2),
-        behavior: 'auto',
-      });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [active, focusMessageId, messages]);
-
-  // 输入框飞进节点后，把这句话放到编辑态输入框里
-  useEffect(() => {
-    if (!editing || !seed) return;
-    setDraft(seed);
-    // 桌面端进入后聚焦但不触发页面滚动；触屏设备不主动弹出键盘。
-    if (!window.matchMedia('(pointer: coarse)').matches) {
-      entryInputRef.current?.focus({ preventScroll: true });
-    }
-  }, [editing, seed]);
-
-  // 点击别处收起选区菜单
-  useEffect(() => {
-    if (!menu) return;
-    const close = (e: MouseEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t?.closest('.sel-menu')) return;
-      setMenu(null);
-    };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, [menu]);
-
-  const firstUserMessage = messages.find((message) => message.role === 'user');
-  const isDivePrompt = conv.title.startsWith('请就下面这段内容展开深入讲解');
-  const inferredDiveTitle = isDivePrompt
-    ? firstUserMessage?.content.split('\n\n').slice(1).join(' ').replace(/\s+/g, ' ').trim()
-    : '';
-  const nodeTitle = (inferredDiveTitle || conv.title || DEFAULT_TITLE).slice(0, 48);
-
+function NodeTitle({ conv }: { conv: Conversation }) {
+  const messages = useNodeMessages(conv.id);
   const onMouseUp = () => {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed) {
@@ -195,14 +95,14 @@ export default function NodeCard({
     <>
       <div
         ref={cardRef}
-        className={`sl-node nc${active ? ' active' : ''}${streaming ? ' is-streaming' : ''}${editing ? ' editing' : ''}${editing && messages.length === 0 ? ' nc-entry-mode nc-entry-shell' : ''}`}
+        className={`sl-node nc${active ? ' active' : ''}${editing ? ' editing' : ''}${editing && !!seed ? ' nc-entry-mode nc-entry-shell' : ''}`}
         style={{ height: editing ? 68 : 'auto' }}
         data-node-id={conv.id}
         onClick={onSelect}
       >
         <div className="nc-head">
           <span className="nc-meta">
-            {conv.depth === 0 ? t('主体会话') : `${t('分支探索')} · ${conv.depth}`} · {messages.length} {t('条消息')}
+            {conv.depth === 0 ? t('主体会话') : `${t('分支探索')} · ${conv.depth}`} · <NodeMessageCount convId={conv.id} /> {t('条消息')}
           </span>
           {streaming && <span className="nc-live">{t('生成中')}</span>}
           {descendantCount > 0 && (
@@ -295,7 +195,7 @@ export default function NodeCard({
             </form>
           ) : (
             <div className="nc-title-row">
-              <div className="nc-title-text">{nodeTitle}</div>
+              <div className="nc-title-text"><NodeTitle conv={conv} /></div>
               <button
                 type="button"
                 className="nc-title-edit nodrag"
@@ -356,30 +256,12 @@ export default function NodeCard({
           </>
         ) : (
           <>
-            <div
-              className="nc-msgs nodrag nopan nowheel"
-              ref={listRef}
+            <NodeMessages
+              convId={conv.id}
+              active={active}
+              focusMessageId={focusMessageId}
               onMouseUp={onMouseUp}
-              onScroll={(event) => {
-                const el = event.currentTarget;
-                shouldStickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-              }}
-            >
-              <div className="nc-msg-content">
-                {messages.length === 0 && (
-                  <p className="nc-empty">{t("这一支还没有对话，从下面开始问。")}</p>
-                )}
-                {messages.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`nc-msg ${m.role}${m.status === 'error' ? ' is-error' : ''}`}
-                    data-msg-id={m.id}
-                  >
-                    <div className="nc-bubble">{m.role === 'assistant' ? <MarkdownContent content={m.content} /> : m.content}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            />
 
             {active && (
               <div className="nc-composer">
@@ -441,3 +323,5 @@ export default function NodeCard({
     </>
   );
 }
+
+export default memo(NodeCard);
