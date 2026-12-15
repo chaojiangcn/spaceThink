@@ -1937,7 +1937,7 @@ button {
 }
 .canvas-search::placeholder { color: var(--st-color-text-tertiary); }
 /* 外层容器已有边框与底色，内部按钮保持无边框、透明背景。 */
-.canvas-search-wrap button {
+.canvas-search-wrap > button {
   height: var(--st-control-height-sm);
   min-height: var(--st-control-height-sm);
   padding: 0 var(--st-space-xs);
