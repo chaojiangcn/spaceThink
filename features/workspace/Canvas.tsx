@@ -312,6 +312,15 @@ export default function Canvas({
   const viewportRef = useRef<{ rootId: string; viewport: Viewport } | null>(null);
   const fitRootRef = useRef<string | null>(null);
   const centeredRef = useRef<string | null>(null);
+  const [zoomPercent, setZoomPercent] = useState(100);
+
+  /**
+   * 将 React Flow 的 zoom 同步为百分比展示。
+   * @param {number} zoom React Flow viewport.zoom
+   */
+  const syncZoomPercent = useCallback((zoom: number) => {
+    setZoomPercent(Math.round(zoom * 100));
+  }, []);
 
   const cardW = cardSize.width;
   const cardH = cardSize.height;
@@ -825,16 +834,20 @@ export default function Canvas({
     };
   }, [arrangeVersion, fit]);
 
-  const centerActive = useCallback(() => {
-    if (!activeId) return;
-    const point = nodes.find((node) => node.id === activeId)?.position;
+  /**
+   * 将视口居中到当前探索的主节点（根节点），并选中它。
+   */
+  const centerRoot = useCallback(() => {
+    if (!fitKey) return;
+    const point = nodes.find((node) => node.id === fitKey)?.position;
     if (!point) return;
+    onSelect(fitKey);
     void flowRef.current?.setCenter(
       point.x + cardW / 2,
       point.y + cardH / 2,
       { duration: 420 },
     );
-  }, [activeId, nodes, cardW, cardH]);
+  }, [fitKey, nodes, cardW, cardH, onSelect]);
 
   useEffect(() => {
     if (!fitKey || !convs.length || !nodes.length || layoutRootId !== fitKey || fitRootRef.current === fitKey) return;
@@ -956,7 +969,8 @@ export default function Canvas({
 
   const onInit = useCallback((instance: ReactFlowInstance<CanvasNode, Edge>) => {
     flowRef.current = instance;
-  }, []);
+    syncZoomPercent(instance.getZoom());
+  }, [syncZoomPercent]);
 
   const onNodeDragStop = useCallback((_: unknown, __: unknown, dragged: Node[]) => {
     persistPositions(dragged as CanvasNode[]);
@@ -1056,7 +1070,7 @@ export default function Canvas({
           </Button>
           {searchStatus && <span className="canvas-search-status" role="status">{searchStatus}</span>}
         </div>
-        <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}><LocateFixed size={14} /> {t("定位当前")}</Button>
+        <Button variant="outline" size="sm" onClick={centerRoot} disabled={!fitKey}><LocateFixed size={14} /> {t("回到主节点")}</Button>
         <Button variant="outline" size="sm" onClick={arrangeNodes}><Workflow size={14} /> {t("整理节点")}</Button>
       </div>
 
@@ -1067,7 +1081,11 @@ export default function Canvas({
         onInit={onInit}
         onNodesChange={onNodesChange}
         onNodeDragStop={onNodeDragStop}
-        onMoveEnd={(_, viewport) => persistViewport(viewport)}
+        onMove={(_, viewport) => syncZoomPercent(viewport.zoom)}
+        onMoveEnd={(_, viewport) => {
+          syncZoomPercent(viewport.zoom);
+          persistViewport(viewport);
+        }}
         nodeOrigin={NODE_ORIGIN}
         nodesDraggable
         nodesConnectable={false}
@@ -1088,8 +1106,16 @@ export default function Canvas({
         <MiniMap style={{ width: 120, height: 86 }} pannable zoomable nodeColor="var(--st-color-accent)" maskColor="rgba(248, 248, 248, 0.72)" />
         <div className="canvas-zoom-controls nodrag nopan">
           <button type="button" title={t("放大画布")} aria-label={t("放大画布")} onClick={() => void flowRef.current?.zoomIn({ duration: 160 })}><ZoomIn size={16} /></button>
+          <button
+            type="button"
+            className="canvas-zoom-percent"
+            title={t("重置为 100%")}
+            aria-label={`${t("当前缩放")} ${zoomPercent}%`}
+            onClick={() => void flowRef.current?.zoomTo(1, { duration: 160 })}
+          >
+            {zoomPercent}%
+          </button>
           <button type="button" title={t("缩小画布")} aria-label={t("缩小画布")} onClick={() => void flowRef.current?.zoomOut({ duration: 160 })}><ZoomOut size={16} /></button>
-
         </div>
       </ReactFlow>
     </div>

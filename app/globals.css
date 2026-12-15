@@ -420,8 +420,9 @@ button {
 }
 
 /* 画布右上工具条：搜索框与各按钮共用同一套控件样式。 */
-.canvas-tools button,
-.canvas-search-wrap {
+.canvas-tools > button,
+.canvas-search-wrap > button,
+.canvas-search-field {
   height: var(--st-control-height);
   border: 1px solid var(--st-color-border-secondary);
   border-radius: var(--st-radius);
@@ -430,7 +431,8 @@ button {
   box-shadow: var(--shadow);
 }
 
-.canvas-tools button {
+.canvas-tools > button,
+.canvas-search-wrap > button {
   padding: 0 var(--st-space-sm);
   font-size: var(--st-font-size-sm);
 }
@@ -1208,7 +1210,8 @@ button {
 
 .nc-composer {
   flex: none;
-  padding: 10px 12px 12px;
+  /* 水平内边距与 .nc-msgs 对齐，输入框两侧留白一致 */
+  padding: var(--st-space-sm) var(--st-space-base) var(--st-space-sm);
   border-top: 1px solid var(--border);
   background: var(--panel);
   /* 与卡片外框内圆角对齐，避免底角遮住外框边框 */
@@ -1223,16 +1226,14 @@ button {
 
 .nc-input {
   display: flex;
-  gap: 6px;
+  gap: var(--st-space-xs);
   /* 单行时与发送按钮垂直居中对齐 */
   align-items: center;
-  padding: 8px 8px 8px 12px;
+  width: 100%;
+  padding: var(--st-space-xs) var(--st-space-xs) var(--st-space-xs) var(--st-space-sm);
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  /* 输入框收窄并水平居中，两侧留白 */
-  max-width: 360px;
-  margin: 0 auto;
+  border-radius: var(--st-radius-lg);
 }
 
 .nc-input:focus-within {
@@ -1835,13 +1836,13 @@ button {
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--st-radius-lg);
   background: var(--panel);
   box-shadow: var(--shadow);
 }
 .canvas-zoom-controls button {
   display: grid;
-  width: 34px;
+  width: 40px;
   height: 34px;
   place-items: center;
   border: 0;
@@ -1854,6 +1855,19 @@ button {
 .canvas-zoom-controls button:last-child { border-bottom: 0; }
 .canvas-zoom-controls button:hover { background: var(--panel-2); color: var(--accent); }
 .canvas-zoom-controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.canvas-zoom-controls .canvas-zoom-percent {
+  height: 28px;
+  padding: 0 var(--st-space-xxs);
+  color: var(--st-color-text-secondary);
+  font-size: var(--st-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.canvas-zoom-controls .canvas-zoom-percent:hover {
+  color: var(--st-color-text);
+}
 @media (max-width: 700px) {
   .canvas-flow .react-flow__minimap { display: none; }
   .canvas-zoom-controls { bottom: 12px; left: 12px; }
@@ -1862,58 +1876,72 @@ button {
 .canvas-search-wrap {
   display: flex;
   align-items: center;
-  gap: var(--st-space-xxs);
-  padding: 3px;
+  gap: var(--st-space-xs);
+  min-width: 0;
 }
 .canvas-search-field {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--st-space-xxs);
+  box-sizing: border-box;
+  width: 220px;
   min-width: 0;
+  padding: 0 var(--st-space-xs);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.canvas-search-field:focus-within {
+  border-color: var(--st-color-accent);
+  box-shadow: 0 0 0 3px var(--st-color-accent-soft), var(--shadow);
 }
 .canvas-search-results {
   position: absolute;
   z-index: 50;
-  top: calc(100% + 7px);
+  top: calc(100% + var(--st-space-xs));
   left: 0;
-  width: min(320px, calc(100vw - 24px));
+  width: max(100%, min(280px, calc(100vw - 24px)));
   max-height: 300px;
   overflow-y: auto;
-  padding: 5px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--st-color-bg-container, var(--panel));
-  box-shadow: 0 10px 28px rgba(25, 20, 15, 0.14), 0 2px 6px rgba(25, 20, 15, 0.05);
-  animation: canvasSearchReveal 120ms ease-out;
+  padding: var(--st-space-xxs);
+  border: 1px solid var(--st-color-border-secondary);
+  border-radius: var(--st-radius-lg);
+  background: var(--st-color-bg-elevated);
+  box-shadow: var(--st-shadow-secondary);
+  animation: canvasSearchReveal 150ms ease-out;
 }
 @keyframes canvasSearchReveal {
-  from { opacity: 0; transform: translateY(-4px) scale(.99); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas-search-results { animation: none; }
 }
 .canvas-search-results-head,
 .canvas-search-results-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 8px;
+  padding: var(--st-space-xxs) var(--st-space-xs);
   color: var(--st-color-text-tertiary);
-  font-size: 10px;
+  font-size: var(--st-font-size-sm);
+  line-height: var(--st-line-height-sm);
 }
 .canvas-search-results-head { font-weight: 600; }
 .canvas-search-results-foot {
   justify-content: flex-end;
-  gap: 12px;
-  margin-top: 4px;
-  border-top: 0;
-  font-size: 10px;
+  gap: var(--st-space-sm);
+  margin-top: var(--st-space-xxs);
+  border-top: 1px solid var(--st-color-border-secondary);
 }
 .canvas-search-result {
   display: flex;
   width: 100%;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
-  padding: 7px 8px;
+  gap: var(--st-space-xxs);
+  padding: var(--st-space-xs);
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--st-radius-sm);
   background: transparent;
   color: var(--st-color-text);
   text-align: left;
@@ -1923,28 +1951,28 @@ button {
 .canvas-search-result:focus-visible,
 .canvas-search-result.is-active {
   outline: 0;
-  background: var(--st-color-surface-secondary, rgba(0, 0, 0, 0.05));
+  background: var(--st-color-fill-tertiary);
 }
 .canvas-search-result-topline {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--st-space-sm);
   width: 100%;
   min-width: 0;
 }
 .canvas-search-result-type {
   flex: none;
-  padding: 2px 6px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--st-color-text-secondary) 9%, transparent);
+  padding: 0 var(--st-space-xxs);
+  border-radius: var(--st-radius-xs);
+  background: var(--st-color-fill-secondary);
   color: var(--st-color-text-secondary);
-  font-size: 10px;
-  line-height: 1.5;
+  font-size: var(--st-font-size-sm);
+  line-height: var(--st-control-height-sm);
 }
 .canvas-search-result-type.is-title {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--accent);
+  background: var(--st-color-accent-soft);
+  color: var(--st-color-accent);
 }
 .canvas-search-result-title {
   min-width: 0;
@@ -1958,7 +1986,7 @@ button {
   width: 100%;
   overflow: hidden;
   color: var(--st-color-text-secondary);
-  font-size: 11px;
+  font-size: var(--st-font-size-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1966,15 +1994,19 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 16px 10px;
+  gap: var(--st-space-xs);
+  padding: var(--st-space-base) var(--st-space-sm);
   color: var(--st-color-text-secondary);
   font-size: var(--st-font-size-sm);
 }
 .canvas-search-icon {
   flex: none;
-  margin-left: 8px;
+  width: 16px;
+  height: 16px;
   color: var(--st-color-text-tertiary);
+}
+.canvas-search-field:focus-within .canvas-search-icon {
+  color: var(--st-color-text-secondary);
 }
 .canvas-tools .canvas-search-clear {
   display: inline-flex;
@@ -1985,38 +2017,40 @@ button {
   flex: none;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--st-radius-sm);
   background: transparent;
+  box-shadow: none;
   color: var(--st-color-text-tertiary);
   cursor: pointer;
 }
-.canvas-tools .canvas-search-clear:hover { background: var(--st-color-surface-secondary, rgba(0,0,0,.06)); color: var(--st-color-text); }
+.canvas-tools .canvas-search-clear:hover {
+  background: var(--st-color-fill-tertiary);
+  color: var(--st-color-text);
+}
 .canvas-search {
-  width: 176px;
+  flex: 1;
+  width: 100%;
   min-width: 0;
-  height: var(--st-control-height-sm);
-  padding: 0 var(--st-space-xs);
+  height: 100%;
+  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--st-color-text);
   font: inherit;
   font-size: var(--st-font-size-sm);
+  line-height: 1;
 }
 .canvas-search::placeholder { color: var(--st-color-text-tertiary); }
-/* 外层容器已有边框与底色，内部按钮保持无边框、透明背景。 */
 .canvas-search-wrap > button {
-  height: var(--st-control-height-sm);
-  min-height: var(--st-control-height-sm);
-  padding: 0 var(--st-space-xs);
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  /* 与工具条其他按钮一致；覆盖 Button size=sm 的 h-8 */
+  height: var(--st-control-height);
+  min-height: var(--st-control-height);
 }
 @media (max-width: 700px) {
   .canvas-tools { left: 10px; right: 10px; top: 10px; gap: var(--st-space-xxs); flex-wrap: wrap; justify-content: flex-end; }
   .canvas-search-wrap { margin-right: auto; }
-  .canvas-search { width: min(150px, 34vw); }
+  .canvas-search-field { width: min(180px, 42vw); }
   .canvas-search-results { width: min(320px, calc(100vw - 24px)); }
 }
 
@@ -2024,7 +2058,7 @@ button {
   max-width: 190px;
   overflow: hidden;
   color: var(--st-color-text-secondary);
-  font-size: 11px;
+  font-size: var(--st-font-size-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
