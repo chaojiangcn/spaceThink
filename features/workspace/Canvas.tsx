@@ -420,8 +420,30 @@ export default function Canvas({
       if (!parentNode || !childBase) continue;
 
       const parentWidth = parentNode.measured?.width ?? parentNode.width ?? cardW;
+      const childHeight = nodeHeights[child.id] ?? cardH;
+      // X is fixed to the immediate right-hand column. If occupied,
+      // search downward only; never move to another column or side.
       const targetX = parentNode.position.x + parentWidth + GAP_X;
-      const targetY = parentNode.position.y;
+      let targetY = parentNode.position.y;
+      const occupied = nodesRef.current
+        .filter((node) => !node.hidden && node.id !== child.parentId && node.id !== child.id)
+        .map((node) => ({
+          x: node.position.x,
+          y: node.position.y,
+          width: node.measured?.width ?? node.width ?? cardW,
+          height: nodeHeights[node.id] ?? node.measured?.height ?? node.height ?? cardH,
+        }));
+      let attempts = 0;
+      while (attempts++ < 1000) {
+        const collisions = occupied.filter((other) =>
+          targetX < other.x + other.width &&
+          targetX + cardW > other.x &&
+          targetY < other.y + other.height &&
+          targetY + childHeight > other.y
+        );
+        if (!collisions.length) break;
+        targetY = Math.max(...collisions.map((item) => item.y + item.height)) + GAP_Y;
+      }
       nextOffsets[child.id] = {
         x: targetX - childBase.x,
         y: targetY - childBase.y,
