@@ -263,7 +263,6 @@ export default function Canvas({
   const viewportRef = useRef<{ rootId: string; viewport: Viewport } | null>(null);
   const fitRootRef = useRef<string | null>(null);
   const centeredRef = useRef<string | null>(null);
-  const pendingDiveParentIdRef = useRef<string | null>(null);
 
   const cardW = cardSize.width;
   const cardH = cardSize.height;
@@ -385,9 +384,8 @@ export default function Canvas({
     return () => { cancelled = true; };
   }, [fitKey, convs, layoutRootId]);
 
-  // Newly created child conversations are placed relative to their actual
-  // parent position (including a manually dragged parent), not merely by tree depth.
-  // This keeps "深入了解" branches visibly to the parent's right.
+  // New child nodes always appear directly to the parent's right, top-aligned.
+  // Deliberately do not avoid collisions or move the viewport.
   useEffect(() => {
     if (!fitKey || layoutRootId !== fitKey) return;
 
@@ -398,8 +396,6 @@ export default function Canvas({
       return;
     }
 
-    // Also catch conversations created during the initial layout/restore race.
-    // Existing persisted nodes predate this timestamp and keep their manual positions.
     const initializedAt = placementInitializedAtRef.current ?? Date.now();
     const added = convs.filter((conv) =>
       !autoPlacedChildIdsRef.current.has(conv.id) && (
@@ -409,19 +405,6 @@ export default function Canvas({
     if (!added.length) return;
 
     const nextOffsets = { ...nodeOffsetsRef.current };
-    const occupied = nodesRef.current
-      .filter((node) => !node.hidden)
-      .map((node) => {
-        const width = node.measured?.width ?? node.width ?? cardW;
-        const height = nodeHeights[node.id] ?? node.measured?.height ?? node.height ?? cardH;
-        return {
-          id: node.id,
-          x: node.position.x,
-          y: node.position.y,
-          width,
-          height,
-        };
-      });
     let changed = false;
 
     for (const child of added) {
@@ -430,51 +413,21 @@ export default function Canvas({
         autoPlacedChildIdsRef.current.add(child.id);
         continue;
       }
-      // A new child may already have a stale auto-placement offset from an
-      // earlier attempt. Recompute it from the live parent position instead
-      // of treating that offset as a user drag.
 
       const parentNode = flowRef.current?.getNode(child.parentId)
         ?? nodesRef.current.find((node) => node.id === child.parentId);
       const childBase = basePos.get(child.id);
-      // A just-created node can arrive before React Flow has registered its
-      // parent. Leave it untracked and retry when the controlled nodes update.
       if (!parentNode || !childBase) continue;
 
       const parentWidth = parentNode.measured?.width ?? parentNode.width ?? cardW;
-      const childHeight = nodeHeights[child.id] ?? cardH;
       const targetX = parentNode.position.x + parentWidth + GAP_X;
-      let candidateY = parentNode.position.y;
-      let attempts = 0;
-
-      // Keep the child in the immediate right-hand column. If that space is
-      // occupied, move it downward until its card no longer overlaps another.
-      while (attempts++ < 1000) {
-        const collisions = occupied.filter((other) =>
-          other.id !== child.parentId &&
-          other.id !== child.id &&
-          targetX < other.x + other.width &&
-          targetX + cardW > other.x &&
-          candidateY < other.y + other.height &&
-          candidateY + childHeight > other.y
-        );
-        if (!collisions.length) break;
-        candidateY = Math.max(...collisions.map((item) => item.y + item.height)) + GAP_Y;
-      }
-
+      const targetY = parentNode.position.y;
       nextOffsets[child.id] = {
         x: targetX - childBase.x,
-        y: candidateY - childBase.y,
+        y: targetY - childBase.y,
       };
       knownConversationIdsRef.current.add(child.id);
       autoPlacedChildIdsRef.current.add(child.id);
-      occupied.push({
-        id: child.id,
-        x: targetX,
-        y: candidateY,
-        width: cardW,
-        height: childHeight,
-      });
       changed = true;
     }
 
@@ -488,32 +441,7 @@ export default function Canvas({
       ...(viewportRef.current?.rootId === fitKey ? { viewport: viewportRef.current.viewport } : {}),
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save child node placement:', error));
-  }, [convs, nodes, fitKey, layoutRootId, basePos, cardW, cardH, nodeHeights, collapsedNodeIds]);
-
-  // After "深入了解" creates a child conversation, move the viewport to that
-  // child once its right-hand placement has been applied to the React Flow nodes.
-  useEffect(() => {
-    const parentId = pendingDiveParentIdRef.current;
-    if (!parentId || !activeId) return;
-    const child = convs.find((conv) => conv.parentId === parentId && conv.id === activeId);
-    if (!child || !autoPlacedChildIdsRef.current.has(child.id)) return;
-
-    const frame = window.requestAnimationFrame(() => {
-      const flow = flowRef.current;
-      const node = flow?.getNode(child.id);
-      if (!flow || !node || node.hidden) return;
-      const width = node.measured?.width ?? node.width ?? cardW;
-      const height = nodeHeights[child.id] ?? node.measured?.height ?? node.height ?? cardH;
-      void flow.setCenter(
-        node.position.x + width / 2,
-        node.position.y + height / 2,
-        { zoom: flow.getViewport().zoom, duration: 460 },
-      );
-      pendingDiveParentIdRef.current = null;
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [activeId, convs, nodes, cardW, cardH, nodeHeights]);
-
+  }, [convs, nodes, fitKey, layoutRootId, basePos, cardW, collapsedNodeIds]);
   const activePathIds = useMemo(() => {
     const path = new Set<string>();
     let current = convs.find((conv) => conv.id === activeId);
@@ -636,7 +564,6 @@ export default function Canvas({
     },
     onHeightChange: (height) => updateNodeHeight(conv.id, height),
     onDiveIn: (msgId, text) => {
-      pendingDiveParentIdRef.current = conv.id;
       onDiveIn(conv, msgId, text);
     },
     onBranch: () => onBranch(conv),
@@ -663,9 +590,7 @@ export default function Canvas({
         const point = pos.get(conv.id);
         if (!point && !existing) return [];
 
-        const position = nodeOffsets[conv.id] && existing
-          ? existing.position
-          : point ?? existing?.position ?? { x: 0, y: 0 };
+        const position = point ?? existing?.position ?? { x: 0, y: 0 };
         const expanded = expandedNodeId === conv.id;
         const width = expanded
           ? Math.max(280, Math.min(800, canvasSize.width - (canvasSize.width < 700 ? 20 : 64)))
