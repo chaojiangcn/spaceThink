@@ -169,7 +169,30 @@ function fuzzyTextScore(query: string, value: string): number {
     last = found;
     cursor = found + 1;
   }
-  return 4 + (last - first - q.length) / 20 + first / 100;
+  const orderedScore = 4 + (last - first - q.length) / 20 + first / 100;
+
+  // Allow a small number of character substitutions/omissions for longer
+  // queries, so a minor typo still produces useful title suggestions.
+  if (q.length >= 3) {
+    const a = [...q];
+    const b = [...v];
+    let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+    for (let i = 1; i <= a.length; i += 1) {
+      const current = [i];
+      for (let j = 1; j <= b.length; j += 1) {
+        current[j] = Math.min(
+          current[j - 1] + 1,
+          previous[j] + 1,
+          previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+        );
+      }
+      previous = current;
+    }
+    const distance = previous[b.length];
+    const allowedDistance = q.length >= 6 ? 2 : 1;
+    if (distance <= allowedDistance) return 5 + distance;
+  }
+  return orderedScore;
 
 }
 
