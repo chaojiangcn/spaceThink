@@ -742,6 +742,40 @@ export default function Canvas({
     });
   }, []);
 
+  const [arrangeVersion, setArrangeVersion] = useState(0);
+  const arrangeNodes = useCallback(() => {
+    if (!fitKey) return;
+
+    // Restore the canonical parent/child tree layout, discarding manual offsets.
+    nodeOffsetsRef.current = {};
+    setNodeOffsets({});
+    setCollapsedNodeIds([]);
+    setExpandedNodeId(null);
+    preExpandViewportRef.current = null;
+
+    void db.canvasLayouts.put({
+      rootId: fitKey,
+      nodeOffsets: {},
+      collapsedNodeIds: [],
+      updatedAt: Date.now(),
+    }).catch((error) => console.error('Failed to save arranged canvas layout:', error));
+
+    setArrangeVersion((version) => version + 1);
+  }, [fitKey]);
+
+  useEffect(() => {
+    if (!arrangeVersion) return;
+    // Let the canonical positions and uncollapsed nodes reach React Flow first.
+    let secondFrame = 0;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => fit(true));
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      if (secondFrame) window.cancelAnimationFrame(secondFrame);
+    };
+  }, [arrangeVersion, fit]);
+
   const centerActive = useCallback(() => {
     if (!activeId) return;
     const point = nodes.find((node) => node.id === activeId)?.position;
@@ -902,7 +936,7 @@ export default function Canvas({
           {searchStatus && <span className="canvas-search-status" role="status">{searchStatus}</span>}
         </div>
         <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}><LocateFixed size={14} /> {t("定位当前")}</Button>
-        <Button variant="outline" size="sm" onClick={() => fit(true)}><Maximize2 size={14} /> {t("适应视图")}</Button>
+        <Button variant="outline" size="sm" onClick={arrangeNodes}><Maximize2 size={14} /> {t("整理节点")}</Button>
       </div>
 
       <ReactFlow<CanvasNode, Edge>
@@ -934,7 +968,7 @@ export default function Canvas({
         <div className="canvas-zoom-controls nodrag nopan">
           <button type="button" title={t("放大画布")} aria-label={t("放大画布")} onClick={() => void flowRef.current?.zoomIn({ duration: 160 })}><ZoomIn size={16} /></button>
           <button type="button" title={t("缩小画布")} aria-label={t("缩小画布")} onClick={() => void flowRef.current?.zoomOut({ duration: 160 })}><ZoomOut size={16} /></button>
-          <button type="button" title={t("适应视图")} aria-label={t("适应视图")} onClick={() => fit(true)}><Maximize2 size={15} /></button>
+
         </div>
       </ReactFlow>
     </div>
