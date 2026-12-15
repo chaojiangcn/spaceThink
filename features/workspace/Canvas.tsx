@@ -17,7 +17,7 @@ import {
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
-import { LocateFixed, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
+import { LocateFixed, Workflow, ZoomIn, ZoomOut } from 'lucide-react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { setNodeMessages } from '@/features/workspace/nodeMessageStore';
 import { Button } from '@/components/ui/button';
@@ -936,7 +936,7 @@ export default function Canvas({
           {searchStatus && <span className="canvas-search-status" role="status">{searchStatus}</span>}
         </div>
         <Button variant="outline" size="sm" onClick={centerActive} disabled={!activeId}><LocateFixed size={14} /> {t("定位当前")}</Button>
-        <Button variant="outline" size="sm" onClick={arrangeNodes}><Maximize2 size={14} /> {t("整理节点")}</Button>
+        <Button variant="outline" size="sm" onClick={arrangeNodes}><Workflow size={14} /> {t("整理节点")}</Button>
       </div>
 
       <ReactFlow<CanvasNode, Edge>
