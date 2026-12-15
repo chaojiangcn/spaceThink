@@ -984,7 +984,7 @@ export default function Canvas({
             <Search className="canvas-search-icon" size={15} aria-hidden="true" />
             <input
               className="canvas-search"
-              type="search"
+              type="text"
               value={searchQuery}
               onChange={(event) => { setSearchQuery(event.target.value); setActiveSearchIndex(0); setSearchStatus(''); }}
               onKeyDown={(event) => {
@@ -1018,7 +1018,6 @@ export default function Canvas({
               <div className="canvas-search-results" id="canvas-search-results" role="listbox" aria-label={t("匹配的节点")}>
                 <div className="canvas-search-results-head">
                   <span>{t("搜索结果")}</span>
-                  <span>{searchResults.length ? `${searchResults.length} ${t("个匹配")}` : ""}</span>
                 </div>
                 {searchResults.length ? searchResults.map(({ conv, matchType, preview }, index) => (
                   <button
