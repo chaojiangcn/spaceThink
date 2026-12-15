@@ -17,7 +17,7 @@ import {
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
-import { LocateFixed, Workflow, ZoomIn, ZoomOut } from 'lucide-react';
+import { LocateFixed, Search, Workflow, X, ZoomIn, ZoomOut } from 'lucide-react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { setNodeMessages } from '@/features/workspace/nodeMessageStore';
 import { Button } from '@/components/ui/button';
@@ -306,6 +306,7 @@ export default function Canvas({
   const [collapsedNodeIds, setCollapsedNodeIds] = useState<string[]>([]);
   const [layoutRootId, setLayoutRootId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeSearchIndex, setActiveSearchIndex] = useState(0);
   const [searchStatus, setSearchStatus] = useState('');
   const [savedViewport, setSavedViewport] = useState<{ rootId: string; viewport: Viewport } | null>(null);
   const viewportRef = useRef<{ rootId: string; viewport: Viewport } | null>(null);
@@ -980,42 +981,73 @@ export default function Canvas({
       <div className="canvas-tools">
         <div className="canvas-search-wrap">
           <div className="canvas-search-field">
+            <Search className="canvas-search-icon" size={15} aria-hidden="true" />
             <input
               className="canvas-search"
               type="search"
               value={searchQuery}
-              onChange={(event) => { setSearchQuery(event.target.value); setSearchStatus(''); }}
+              onChange={(event) => { setSearchQuery(event.target.value); setActiveSearchIndex(0); setSearchStatus(''); }}
               onKeyDown={(event) => {
+                if (event.key === 'ArrowDown' && searchResults.length) {
+                  event.preventDefault();
+                  setActiveSearchIndex((index) => (index + 1) % searchResults.length);
+                }
+                if (event.key === 'ArrowUp' && searchResults.length) {
+                  event.preventDefault();
+                  setActiveSearchIndex((index) => (index - 1 + searchResults.length) % searchResults.length);
+                }
                 if (event.key === 'Enter') {
                   event.preventDefault();
-                  locateNode();
+                  locateNode(searchResults[activeSearchIndex]?.conv.id);
                 }
-                if (event.key === 'Escape') setSearchQuery('');
+                if (event.key === 'Escape') { setSearchQuery(''); setActiveSearchIndex(0); }
               }}
               placeholder={t("搜索节点或对话内容")}
               aria-label={t("搜索节点或对话内容")}
               aria-autocomplete="list"
-              aria-expanded={searchResults.length > 0}
+              aria-expanded={Boolean(searchQuery.trim())}
+              aria-controls="canvas-search-results"
+              aria-activedescendant={searchResults[activeSearchIndex] ? `canvas-search-option-${searchResults[activeSearchIndex].conv.id}` : undefined}
             />
+            {searchQuery && (
+              <button type="button" className="canvas-search-clear" aria-label={t("清空搜索")} onClick={() => { setSearchQuery(""); setActiveSearchIndex(0); setSearchStatus(""); }}>
+                <X size={14} />
+              </button>
+            )}
             {searchQuery.trim() && (
-              <div className="canvas-search-results" role="listbox" aria-label={t("匹配的节点")}>
-                {searchResults.length ? searchResults.map(({ conv, matchType, preview }) => (
+              <div className="canvas-search-results" id="canvas-search-results" role="listbox" aria-label={t("匹配的节点")}>
+                <div className="canvas-search-results-head">
+                  <span>{t("搜索结果")}</span>
+                  <span>{searchResults.length ? `${searchResults.length} ${t("个匹配")}` : ""}</span>
+                </div>
+                {searchResults.length ? searchResults.map(({ conv, matchType, preview }, index) => (
                   <button
                     key={conv.id}
+                    id={`canvas-search-option-${conv.id}`}
                     type="button"
-                    className="canvas-search-result"
+                    className={`canvas-search-result${index === activeSearchIndex ? " is-active" : ""}`}
                     role="option"
-                    aria-selected="false"
+                    aria-selected={index === activeSearchIndex}
+                    onMouseEnter={() => setActiveSearchIndex(index)}
                     onClick={() => locateNode(conv.id)}
                   >
-                    <span className="canvas-search-result-title">{conv.title || t("未命名节点")}</span>
-                    <span className="canvas-search-result-meta">
-                      {matchType === 'title' ? t("标题匹配") : t("内容匹配")}
-                      {preview ? ` · ${preview}` : ''}
+                    <span className="canvas-search-result-topline">
+                      <span className="canvas-search-result-title">{conv.title || t("未命名节点")}</span>
+                      <span className={`canvas-search-result-type ${matchType === "title" ? "is-title" : "is-content"}`}>
+                        {matchType === "title" ? t("标题") : t("内容")}
+                      </span>
                     </span>
+                    {matchType === "content" && preview && (
+                      <span className="canvas-search-result-meta">{preview}</span>
+                    )}
                   </button>
                 )) : (
-                  <div className="canvas-search-empty">{t("没有找到匹配的节点")}</div>
+                  <div className="canvas-search-empty"><Search size={15} /><span>{t("没有找到匹配的节点")}</span></div>
+                )}
+                {searchResults.length > 0 && (
+                  <div className="canvas-search-results-foot">
+                    <span>↑ ↓ {t("选择")}</span><span>↵ {t("定位")}</span><span>esc {t("清空")}</span>
+                  </div>
                 )}
               </div>
             )}
