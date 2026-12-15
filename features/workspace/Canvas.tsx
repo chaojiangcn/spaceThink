@@ -148,6 +148,31 @@ function sameNodeCardInputs(a: CanvasNodeData, b: CanvasNodeData) {
     && a.expanded === b.expanded;
 }
 
+function fuzzyTextScore(query: string, value: string): number {
+  if (!query || !value) return Number.POSITIVE_INFINITY;
+  const q = query.toLocaleLowerCase().trim();
+  const v = value.toLocaleLowerCase().trim();
+  if (v === q) return 0;
+  if (v.startsWith(q)) return 1;
+  const containsAt = v.indexOf(q);
+  if (containsAt >= 0) return 2 + containsAt / 100;
+
+  // Ordered-character matching supports partial and slightly imprecise queries,
+  // including Chinese input where word segmentation is not reliable.
+  let cursor = 0;
+  let first = -1;
+  let last = -1;
+  for (const char of q) {
+    const found = v.indexOf(char, cursor);
+    if (found < 0) return Number.POSITIVE_INFINITY;
+    if (first < 0) first = found;
+    last = found;
+    cursor = found + 1;
+  }
+  return 4 + (last - first - q.length) / 20 + first / 100;
+
+}
+
 function layoutTree(convs: Conversation[], cardW: number, cardH: number) {
   const pos = new Map<string, Pos>();
   const byParent = new Map<string | null, Conversation[]>();
@@ -845,28 +870,37 @@ export default function Canvas({
     );
   }, [focusId, nodes, cardW]);
 
-  const locateNode = useCallback(() => {
-    const query = searchQuery.trim().toLocaleLowerCase();
-    if (!query) {
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim();
+    if (!query) return [];
+    return convs
+      .map((conv) => {
+        const titleScore = fuzzyTextScore(query, conv.title);
+        const matchingMessage = (msgs[conv.id] ?? []).find((message) =>
+          message.content.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+        );
+        const contentScore = matchingMessage ? 8 : Number.POSITIVE_INFINITY;
+        const score = Math.min(titleScore, contentScore);
+        return {
+          conv,
+          score,
+          matchType: titleScore <= contentScore ? 'title' as const : 'content' as const,
+          preview: matchingMessage?.content.replace(/\\s+/g, ' ').trim().slice(0, 90) ?? '',
+        };
+      })
+      .filter((item) => Number.isFinite(item.score))
+      .sort((a, b) => a.score - b.score || b.conv.updatedAt - a.conv.updatedAt)
+      .slice(0, 6);
+  }, [searchQuery, convs, msgs]);
+
+  const locateNode = useCallback((targetId?: string) => {
+    if (!searchQuery.trim()) {
       setSearchStatus(t('请输入要查找的内容'));
       return;
     }
-    const ranked = convs
-      .map((conv) => {
-        const title = conv.title.toLocaleLowerCase();
-        const content = (msgs[conv.id] ?? [])
-          .map((message) => message.content.toLocaleLowerCase())
-          .join('\\n');
-        const score = title === query ? 0
-          : title.startsWith(query) ? 1
-          : title.includes(query) ? 2
-          : content.includes(query) ? 3
-          : Number.POSITIVE_INFINITY;
-        return { conv, score };
-      })
-      .filter((item) => Number.isFinite(item.score))
-      .sort((a, b) => a.score - b.score || b.conv.updatedAt - a.conv.updatedAt);
-    const match = ranked[0]?.conv;
+    const match = targetId
+      ? convs.find((conv) => conv.id === targetId)
+      : searchResults[0]?.conv;
     if (!match) {
       setSearchStatus(t('没有找到匹配的节点或对话内容'));
       return;
@@ -884,6 +918,7 @@ export default function Canvas({
       persistCollapsedState(expanded);
     }
     setSearchStatus(`${t('已定位：')}${match.title}`);
+    setSearchQuery('');
     onSelect(match.id);
     const point = pos.get(match.id);
     if (point) {
@@ -893,7 +928,7 @@ export default function Canvas({
         { zoom: 0.85, duration: 420 },
       );
     }
-  }, [searchQuery, convs, msgs, onSelect, pos, cardW, cardH, collapsedNodeIds, persistCollapsedState]);
+  }, [searchQuery, searchResults, convs, onSelect, pos, cardW, cardH, collapsedNodeIds, persistCollapsedState]);
 
   const onInit = useCallback((instance: ReactFlowInstance<CanvasNode, Edge>) => {
     flowRef.current = instance;
@@ -921,16 +956,48 @@ export default function Canvas({
     <div ref={hostRef} className="canvas">
       <div className="canvas-tools">
         <div className="canvas-search-wrap">
-          <input
-            className="canvas-search"
-            type="search"
-            value={searchQuery}
-            onChange={(event) => { setSearchQuery(event.target.value); setSearchStatus(''); }}
-            onKeyDown={(event) => { if (event.key === 'Enter') locateNode(); }}
-            placeholder={t("搜索节点或对话内容")}
-            aria-label={t("搜索节点或对话内容")}
-          />
-          <Button variant="outline" size="sm" onClick={locateNode} disabled={!searchQuery.trim()}>
+          <div className="canvas-search-field">
+            <input
+              className="canvas-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => { setSearchQuery(event.target.value); setSearchStatus(''); }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  locateNode();
+                }
+                if (event.key === 'Escape') setSearchQuery('');
+              }}
+              placeholder={t("搜索节点或对话内容")}
+              aria-label={t("搜索节点或对话内容")}
+              aria-autocomplete="list"
+              aria-expanded={searchResults.length > 0}
+            />
+            {searchQuery.trim() && (
+              <div className="canvas-search-results" role="listbox" aria-label={t("匹配的节点")}>
+                {searchResults.length ? searchResults.map(({ conv, matchType, preview }) => (
+                  <button
+                    key={conv.id}
+                    type="button"
+                    className="canvas-search-result"
+                    role="option"
+                    aria-selected="false"
+                    onClick={() => locateNode(conv.id)}
+                  >
+                    <span className="canvas-search-result-title">{conv.title || t("未命名节点")}</span>
+                    <span className="canvas-search-result-meta">
+                      {matchType === 'title' ? t("标题匹配") : t("内容匹配")}
+                      {preview ? ` · ${preview}` : ''}
+                    </span>
+                  </button>
+                )) : (
+                  <div className="canvas-search-empty">{t("没有找到匹配的节点")}</div>
+                )}
+              </div>
+            )}
+          </div>
+          <Button variant="outline" size="sm" onClick={() => locateNode()} disabled={!searchQuery.trim() || !searchResults.length}>
             <LocateFixed size={14} /> {t('定位')}
           </Button>
           {searchStatus && <span className="canvas-search-status" role="status">{searchStatus}</span>}
