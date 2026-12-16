@@ -7,7 +7,7 @@ export interface Message {
   content: string;
   createdAt: number;
   /** Failed assistant responses remain visible after reload but are excluded from model context. */
-  status?: 'error';
+  status?: 'streaming' | 'interrupted' | 'error';
 }
 
 export interface CanvasLayout {
