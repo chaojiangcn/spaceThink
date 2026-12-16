@@ -316,7 +316,7 @@ function NodeCard({
             </button>
           )}
           {active && <NodeBranchButton convId={conv.id} streaming={streaming} onBranch={onBranch} t={t} />}
-          {active && <button type="button" className="nc-branch nodrag nc-knowledge-action" disabled={knowledgeGenerating || streaming} onClick={(event) => { event.stopPropagation(); onGenerateKnowledge(); }} title={t('整理本节点知识')} aria-label={t('整理本节点知识')}>{knowledgeGenerating ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}</button>}
+          {active && <button type="button" className="nc-branch nodrag nc-knowledge-action" disabled={knowledgeGenerating || streaming || getNodeMessages(conv.id).length === 0} onClick={(event) => { event.stopPropagation(); onGenerateKnowledge(); }} title={t('整理本节点知识')} aria-label={t('整理本节点知识')}>{knowledgeGenerating ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}</button>}
           <button
             type="button"
             className="nc-branch nodrag nc-zoom-node"

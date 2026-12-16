@@ -1965,7 +1965,7 @@ button {
   flex: none;
   padding: 0 var(--st-space-xxs);
   border-radius: var(--st-radius-xs);
-  background: var(--st-color-fill-secondary);
+  background: var(--st-color-fill-secondary, var(--panel-2));
   color: var(--st-color-text-secondary);
   font-size: var(--st-font-size-sm);
   line-height: var(--st-control-height-sm);

@@ -148,7 +148,8 @@ function sameNodeCardInputs(a: CanvasNodeData, b: CanvasNodeData) {
     && a.pathActive === b.pathActive
     && a.rootNode === b.rootNode
     && a.expanded === b.expanded
-    && a.knowledgeGenerating === b.knowledgeGenerating;
+    && a.knowledgeGenerating === b.knowledgeGenerating
+    && a.onGenerateKnowledge === b.onGenerateKnowledge;
 }
 
 function fuzzyTextScore(query: string, value: string): number {
