@@ -20,7 +20,7 @@ import {
 import { LocateFixed, Search, Workflow, X, ZoomIn, ZoomOut } from 'lucide-react';
 import NodeCard from '@/features/workspace/NodeCard';
 import { getNodeMessages, setNodeMessages } from '@/features/workspace/nodeMessageStore';
-import { layoutTree, type CanvasPosition } from '@/features/workspace/layoutTree';
+import { GAP_X, GAP_Y, layoutTree, type CanvasPosition } from '@/features/workspace/layoutTree';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/db';
 import type { Conversation, Message } from '@/types';
@@ -28,8 +28,6 @@ import { useLocale } from '@/lib/locale';
 
 const CARD_W = 440;
 const CARD_H = 540;
-const GAP_X = 104;
-const GAP_Y = 84;
 const NODE_ORIGIN: [number, number] = [0, 0];
 
 interface Props {
