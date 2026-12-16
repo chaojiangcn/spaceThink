@@ -17,4 +17,5 @@ jobs:
           node-version: 22
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run test:unit
       - run: pnpm run build
