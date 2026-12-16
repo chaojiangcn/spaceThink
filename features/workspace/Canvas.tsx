@@ -336,44 +336,20 @@ export default function Canvas({
   }, []);
   const basePos = useMemo(() => layoutTree(convs, cardW, cardH), [convs, cardW, cardH]);
 
+  // Manual offsets are independent positions, not collision instructions.
+  // Moving one node must never cause unrelated nodes to be repositioned.
+  // Collision avoidance is handled only when a new child is created; the
+  // explicit "整理节点" action is the only operation that resets the layout.
   const pos = useMemo(() => {
     const next = new Map<string, Pos>();
-    const occupied: Array<{ x: number; y: number; width: number; height: number }> = [];
-    const ordered = [...basePos.entries()].sort((a, b) => {
-      const dy = a[1].y - b[1].y;
-      return Math.abs(dy) > 1 ? dy : a[1].x - b[1].x;
-    });
-
-    for (const [id, point] of ordered) {
+    for (const [id, point] of basePos) {
       const offset = nodeOffsets[id];
-      if (!offset) continue;
-      const fixed = { x: point.x + offset.x, y: point.y + offset.y };
-      next.set(id, fixed);
-      occupied.push({ ...fixed, width: cardW, height: cardH });
-    }
-
-    for (const [id, point] of ordered) {
-      if (nodeOffsets[id]) continue;
-      let candidate = { ...point };
-      let attempts = 0;
-      while (attempts++ < 1000) {
-        const collisions = occupied.filter((other) =>
-          candidate.x < other.x + other.width &&
-          candidate.x + cardW > other.x &&
-          candidate.y < other.y + other.height &&
-          candidate.y + cardH > other.y
-        );
-        if (!collisions.length) break;
-        candidate = {
-          x: candidate.x,
-          y: Math.max(...collisions.map((item) => item.y + item.height)) + GAP_Y,
-        };
-      }
-      next.set(id, candidate);
-      occupied.push({ ...candidate, width: cardW, height: cardH });
+      next.set(id, offset
+        ? { x: point.x + offset.x, y: point.y + offset.y }
+        : point);
     }
     return next;
-  }, [basePos, nodeOffsets, cardW, cardH]);
+  }, [basePos, nodeOffsets]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -626,8 +602,11 @@ export default function Canvas({
     pathActive: activePathIds.has(conv.id),
     rootNode: conv.parentId === null,
     expanded: expandedNodeId === conv.id,
+    // The branch origin is a persisted, completed message. Read it from the
+    // per-node store so streaming updates to the parent's unrelated messages
+    // do not rebuild every node's data object.
     sourcePreview: conv.parentId && conv.branchMessageId
-      ? msgs[conv.parentId]?.find((message) => message.id === conv.branchMessageId)?.content?.replace(/\s+/g, ' ').trim().slice(0, 160)
+      ? getNodeMessages(conv.parentId).find((message) => message.id === conv.branchMessageId)?.content?.replace(/\s+/g, ' ').trim().slice(0, 160)
       : undefined,
     pending: conv.id === editingId && !(seed && seed.id === conv.id),
     seed: seed?.id === conv.id ? seed.text : undefined,
@@ -652,7 +631,7 @@ export default function Canvas({
     onDelete: () => onDelete(conv),
     onRename: (title) => onRename(conv.id, title),
   }), [
-    msgs, activeId, streamingId, editingId, focusMessage, seed, focusId, updateNodeHeight,
+    activeId, streamingId, editingId, focusMessage, seed, focusId, updateNodeHeight,
     collapsedNodeIds, descendantsById, activePathIds, toggleCollapse, zoomToNode, expandedNodeId,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
   ]);
