@@ -56,6 +56,7 @@ export default function App() {
   const transitionTimerRef = useRef<number | null>(null);
   const entryConversationIdRef = useRef<string | null>(null);
   const pendingSendRef = useRef<{ convId: string; text: string } | null>(null);
+  const activeRequestsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!landingVisible || entryActive) return;
@@ -175,62 +176,88 @@ export default function App() {
         return;
       }
 
-      const userMsg: Message = { id: uid(), convId, role: 'user', content: text, createdAt: Date.now() };
-      await db.messages.add(userMsg);
-      setMsgs((prev) => ({ ...prev, [convId]: [...(prev[convId] ?? []), userMsg] }));
-      await setTitleIfDefault(convId, text);
+      // A node can have at most one in-flight request. Acquire the lock before
+      // the first await so rapid double-clicks cannot enqueue duplicate turns.
+      if (activeRequestsRef.current.has(convId)) return;
+      activeRequestsRef.current.add(convId);
 
-      const conv = await db.conversations.get(convId);
-      if (!conv) return;
-
-      const ctx = await buildContext(conv);
-      const phId = `tmp-${convId}`;
-      const ph: Message = { id: phId, convId, role: 'assistant', content: '', createdAt: Date.now() + 1 };
-      setMsgs((prev) => ({ ...prev, [convId]: [...(prev[convId] ?? []), ph] }));
-      setStreamingIds((prev) => ({ ...prev, [convId]: true }));
-
-      let acc = '';
       try {
-        await streamChat(activeConfig, ctx, (delta) => {
-          acc += delta;
+        const userMsg: Message = { id: uid(), convId, role: 'user', content: text, createdAt: Date.now() };
+        await db.messages.add(userMsg);
+        setMsgs((prev) => ({ ...prev, [convId]: [...(prev[convId] ?? []), userMsg] }));
+        await setTitleIfDefault(convId, text);
+
+        const conv = await db.conversations.get(convId);
+        if (!conv) return;
+
+        const ctx = await buildContext(conv);
+        const assistantId = uid();
+        const placeholder: Message = {
+          id: assistantId,
+          convId,
+          role: 'assistant',
+          content: '',
+          createdAt: Date.now() + 1,
+          status: 'streaming',
+        };
+
+        // Persist the in-flight message before contacting the provider. If the
+        // tab closes, the next load can recover it as an interrupted response.
+        await db.messages.add(placeholder);
+        setMsgs((prev) => ({ ...prev, [convId]: [...(prev[convId] ?? []), placeholder] }));
+        setStreamingIds((prev) => ({ ...prev, [convId]: true }));
+
+        let acc = '';
+        try {
+          await streamChat(activeConfig, ctx, (delta) => {
+            acc += delta;
+            setMsgs((prev) => ({
+              ...prev,
+              [convId]: (prev[convId] ?? []).map((message) => (
+                message.id === assistantId ? { ...message, content: acc } : message
+              )),
+            }));
+          });
+
+          const completed: Message = { ...placeholder, content: acc, status: undefined, createdAt: Date.now() };
+          await db.messages.update(assistantId, { content: acc, status: undefined, createdAt: completed.createdAt });
+          await db.conversations.update(convId, { updatedAt: Date.now() });
           setMsgs((prev) => ({
             ...prev,
-            [convId]: (prev[convId] ?? []).map((m) => (m.id === phId ? { ...m, content: acc } : m)),
+            [convId]: (prev[convId] ?? []).map((message) => message.id === assistantId ? completed : message),
           }));
-        });
-        const final: Message = { ...ph, id: uid(), content: acc, createdAt: Date.now() };
-        await db.messages.add(final);
-        await db.conversations.update(convId, { updatedAt: Date.now() });
-        setMsgs((prev) => ({
-          ...prev,
-          [convId]: (prev[convId] ?? []).map((m) => (m.id === phId ? final : m)),
-        }));
-      } catch (e) {
-        const reason = e instanceof Error ? e.message : t('请求失败');
-        const failed: Message = {
-          ...ph,
-          id: uid(),
-          content: acc
-            ? `${acc}\n\n---\n\n⚠️ ${t('本次回复中断：')}${reason}`
-            : `⚠️ ${t('请求失败：')}${reason}\n\n${t('你可以检查模型接口配置后继续提问。')}`,
-          status: 'error',
-          createdAt: Date.now(),
-        };
-        try {
-          await db.messages.add(failed);
-        } catch (persistError) {
-          console.error('Failed to persist assistant error message:', persistError);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : t('请求失败');
+          const failed: Message = {
+            ...placeholder,
+            content: acc
+              ? `${acc}\\n\\n---\\n\\n⚠️ ${t('本次回复中断：')}${reason}`
+              : `⚠️ ${t('请求失败：')}${reason}\\n\\n${t('你可以检查模型接口配置后继续提问。')}`,
+            status: 'error',
+            createdAt: Date.now(),
+          };
+          try {
+            await db.messages.update(assistantId, {
+              content: failed.content,
+              status: 'error',
+              createdAt: failed.createdAt,
+            });
+          } catch (persistError) {
+            console.error('Failed to persist assistant error message:', persistError);
+          }
+          setMsgs((prev) => ({
+            ...prev,
+            [convId]: (prev[convId] ?? []).map((message) => message.id === assistantId ? failed : message),
+          }));
+        } finally {
+          setStreamingIds((prev) => {
+            const next = { ...prev };
+            delete next[convId];
+            return next;
+          });
         }
-        setMsgs((prev) => ({
-          ...prev,
-          [convId]: (prev[convId] ?? []).map((m) => (m.id === phId ? failed : m)),
-        }));
       } finally {
-        setStreamingIds((prev) => {
-          const next = { ...prev };
-          delete next[convId];
-          return next;
-        });
+        activeRequestsRef.current.delete(convId);
       }
     },
     [config],
