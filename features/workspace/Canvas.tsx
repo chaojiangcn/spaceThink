@@ -339,9 +339,9 @@ export default function Canvas({
 
   const cardW = cardSize.width;
   const cardH = cardSize.height;
-  // Keep nodeHeights as the single source of truth for measured card height.
-  // The nodes-sync effect below applies it to React Flow; updating both states
-  // here caused two competing setNodes passes for every ResizeObserver event.
+  // Keep live DOM measurements separate from stable tree-layout heights.
+  // The nodes-sync effect applies live measurements; layout slots are committed
+  // separately so a streamed response does not reflow siblings on every chunk.
   const updateNodeHeight = useCallback((id: string, height: number) => {
     setNodeHeights((current) => (
       Math.abs((current[id] ?? 0) - height) < 1
@@ -350,14 +350,16 @@ export default function Canvas({
     ));
     // Non-streaming content can update its layout slot immediately. Streaming
     // content is committed once when generation ends, not on every token.
-    if (id !== streamingId) {
+    // Expanded and inline-editing dimensions are temporary presentation states,
+    // not the node's canonical tree-layout height.
+    if (id !== streamingId && id !== expandedNodeId && id !== editingId) {
       setLayoutHeights((current) => (
         Math.abs((current[id] ?? 0) - height) < 1
           ? current
           : { ...current, [id]: height }
       ));
     }
-  }, [streamingId]);
+  }, [streamingId, expandedNodeId, editingId]);
   const basePos = useMemo(
     () => layoutTree(convs, cardW, cardH, layoutHeights),
     [convs, cardW, cardH, layoutHeights],
@@ -515,7 +517,7 @@ export default function Canvas({
     });
 
     return () => { cancelled = true; };
-  }, [fitKey, convs, layoutRootId]);
+  }, [fitKey, convs, layoutRootId, cardW, cardH]);
 
   useEffect(() => {
     if (!fitKey || layoutRootId !== fitKey) return;
