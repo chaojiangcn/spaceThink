@@ -734,7 +734,7 @@ export default function App() {
           convs={convs}
           msgs={msgs}
           activeId={activeId}
-          streamingId={activeId && streamingIds[activeId] ? activeId : null}
+          streamingIds={streamingIds}
           fitKey={rootId}
           editingId={editingId}
           focusId={focusId}
