@@ -19,7 +19,7 @@ import {
 } from '@xyflow/react';
 import { LocateFixed, Search, Workflow, X, ZoomIn, ZoomOut } from 'lucide-react';
 import NodeCard from '@/features/workspace/NodeCard';
-import { setNodeMessages } from '@/features/workspace/nodeMessageStore';
+import { getNodeMessages, setNodeMessages } from '@/features/workspace/nodeMessageStore';
 import { Button } from '@/components/ui/button';
 import { db } from '@/lib/db';
 import type { Conversation, Message } from '@/types';
