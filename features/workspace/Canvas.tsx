@@ -278,7 +278,7 @@ export default function Canvas({
   convs,
   msgs,
   activeId,
-  streamingId,
+  streamingIds,
   fitKey,
   editingId,
   focusId,
@@ -471,7 +471,7 @@ export default function Canvas({
     setNodeHeights({});
     setLayoutHeights({});
     previousBaseLayoutRef.current = null;
-    pendingHeightCommitRef.current = null;
+    pendingHeightCommitRef.current.clear();
     previousStreamingIdsRef.current = streamingIds;
     setLayoutRootId(null);
     setNodeOffsets({});
