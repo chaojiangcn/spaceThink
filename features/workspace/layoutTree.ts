@@ -1,3 +1,6 @@
+export const GAP_X = 104;
+export const GAP_Y = 84;
+
 export interface LayoutConversation {
   id: string;
   parentId: string | null;
@@ -12,8 +15,8 @@ export interface CanvasPosition {
 // Lay out each conversation subtree as one vertical block. Node heights come
 // from the stable measurement snapshot, not live token-by-token measurements.
 export function layoutTree(convs: LayoutConversation[], cardW: number, cardH: number, measuredHeights: Record<string, number>): Map<string, CanvasPosition> {
-  const pos = new Map<string, Pos>();
-  const byParent = new Map<string | null, Conversation[]>();
+  const pos = new Map<string, CanvasPosition>();
+  const byParent = new Map<string | null, LayoutConversation[]>();
   const byId = new Map(convs.map((conv) => [conv.id, conv]));
 
   for (const conv of convs) {
@@ -29,7 +32,7 @@ export function layoutTree(convs: LayoutConversation[], cardW: number, cardH: nu
   // 这样同一分支的后代会作为整体占位，不会被其他分支插入列间空隙。
   const subtreeHeights = new Map<string, number>();
   const ownHeights = new Map<string, number>();
-  const heightOf = (node: Conversation) => Math.max(
+  const heightOf = (node: LayoutConversation) => Math.max(
     1,
     measuredHeights[node.id] ?? cardH,
   );
