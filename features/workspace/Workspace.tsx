@@ -582,6 +582,20 @@ export default function App() {
     }
   };
 
+  const saveNodeKnowledge = useCallback(async (conv: Conversation, knowledge: NodeKnowledge) => {
+    const normalized: NodeKnowledge = {
+      ...knowledge,
+      summary: knowledge.summary.trim().slice(0, 1200),
+      conclusions: knowledge.conclusions.map((item) => item.trim()).filter(Boolean).slice(0, 5),
+      openQuestions: knowledge.openQuestions.map((item) => item.trim()).filter(Boolean).slice(0, 5),
+      concepts: knowledge.concepts.map((item) => item.trim()).filter(Boolean).slice(0, 8),
+      updatedAt: Date.now(),
+    };
+    await db.conversations.update(conv.id, { knowledge: normalized, updatedAt: Date.now() });
+    setConvs((current) => current.map((item) => item.id === conv.id ? { ...item, knowledge: normalized } : item));
+    setRoots((current) => current.map((item) => item.id === conv.id ? { ...item, knowledge: normalized } : item));
+  }, []);
+
   const activeConv = useMemo(() => convs.find((c) => c.id === activeId) ?? null, [convs, activeId]);
 
   const handleSaveConfig = (cfg: LLMConfig) => {
@@ -768,6 +782,7 @@ export default function App() {
           onDelete={deleteBranch}
           knowledgeGeneratingIds={knowledgeGeneratingIds}
           onGenerateKnowledge={generateNodeKnowledge}
+          onSaveKnowledge={saveNodeKnowledge}
           onRename={async (convId, title) => {
             const normalized = title.replace(/\s+/g, ' ').trim().slice(0, 48);
             if (!normalized) return;

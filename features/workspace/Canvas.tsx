@@ -51,6 +51,7 @@ interface Props {
   onRename: (convId: string, title: string) => void;
   knowledgeGeneratingIds: Record<string, boolean>;
   onGenerateKnowledge: (conv: Conversation) => void;
+  onSaveKnowledge: (conv: Conversation, knowledge: import('@/types').NodeKnowledge) => void;
 }
 
 type Pos = CanvasPosition;
@@ -85,6 +86,7 @@ interface CanvasNodeData {
   expanded: boolean;
   knowledgeGenerating: boolean;
   onGenerateKnowledge: () => void;
+  onSaveKnowledge: (knowledge: import('@/types').NodeKnowledge) => void;
 }
 
 type CanvasNode = Node<CanvasNodeData, 'conversation'>;
@@ -122,6 +124,7 @@ function ConversationNode({ data }: NodeProps<CanvasNode>) {
         expanded={data.expanded}
         knowledgeGenerating={data.knowledgeGenerating}
         onGenerateKnowledge={data.onGenerateKnowledge}
+        onSaveKnowledge={data.onSaveKnowledge}
       />
       <Handle type="source" position={Position.Right} className="canvas-handle" isConnectable={false} />
     </div>
@@ -222,6 +225,7 @@ export default function Canvas({
   onRename,
   knowledgeGeneratingIds,
   onGenerateKnowledge,
+  onSaveKnowledge,
 }: Props) {
   const { t } = useLocale();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -650,6 +654,7 @@ export default function Canvas({
     expanded: expandedNodeId === conv.id,
     knowledgeGenerating: Boolean(knowledgeGeneratingIds[conv.id]),
     onGenerateKnowledge: () => onGenerateKnowledge(conv),
+    onSaveKnowledge: (knowledge) => onSaveKnowledge(conv, knowledge),
     // The branch origin is a persisted, completed message. Read it from the
     // per-node store so streaming updates to the parent's unrelated messages
     // do not rebuild every node's data object.
@@ -682,7 +687,7 @@ export default function Canvas({
     activeId, streamingIds, editingId, focusMessage, seed, focusId, updateNodeHeight,
     collapsedNodeIds, descendantsById, activePathIds, toggleCollapse, zoomToNode, expandedNodeId,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
-    knowledgeGeneratingIds, onGenerateKnowledge,
+    knowledgeGeneratingIds, onGenerateKnowledge, onSaveKnowledge,
   ]);
 
   useEffect(() => {

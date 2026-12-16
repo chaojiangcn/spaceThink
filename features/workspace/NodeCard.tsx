@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
 import MarkdownContent from '@/features/workspace/MarkdownContent';
-import type { Conversation } from '@/types';
+import type { Conversation, NodeKnowledge } from '@/types';
 import { useLocale } from '@/lib/locale';
 
 interface Props {
@@ -34,6 +34,7 @@ interface Props {
   expanded: boolean;
   knowledgeGenerating: boolean;
   onGenerateKnowledge: () => void;
+  onSaveKnowledge: (knowledge: NodeKnowledge) => void;
 }
 
 function useNodeMessages(convId: string) {
@@ -165,6 +166,7 @@ function NodeCard({
   expanded,
   knowledgeGenerating,
   onGenerateKnowledge,
+  onSaveKnowledge,
 }: Props) {
   const { t } = useLocale();
   const [draft, setDraft] = useState('');
@@ -172,8 +174,14 @@ function NodeCard({
   const [titleDraft, setTitleDraft] = useState('');
   const [quote, setQuote] = useState('');
   const [knowledgeExpanded, setKnowledgeExpanded] = useState(true);
+  const [knowledgeEditing, setKnowledgeEditing] = useState(false);
+  const [knowledgeDraft, setKnowledgeDraft] = useState<NodeKnowledge | null>(conv.knowledge ?? null);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    setKnowledgeDraft(conv.knowledge ?? null);
+    setKnowledgeEditing(false);
+  }, [conv.knowledge]);
   const onHeightChangeRef = useRef(onHeightChange);
   onHeightChangeRef.current = onHeightChange;
   const entryInputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -384,11 +392,29 @@ function NodeCard({
               <ChevronDown size={14} className={knowledgeExpanded ? '' : 'is-collapsed'} />
             </button>
             {knowledgeExpanded && <div className="nc-knowledge-content">
-              <p className="nc-knowledge-summary">{conv.knowledge.summary}</p>
-              {conv.knowledge.conclusions.length > 0 && <div className="nc-knowledge-group"><strong>{t('核心结论')}</strong><ul>{conv.knowledge.conclusions.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
-              {conv.knowledge.openQuestions.length > 0 && <div className="nc-knowledge-group questions"><strong>{t('待探索问题')}</strong><ul>{conv.knowledge.openQuestions.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
-              {conv.knowledge.concepts.length > 0 && <div className="nc-knowledge-concepts">{conv.knowledge.concepts.map((item, index) => <span key={index}>{item}</span>)}</div>}
-              <button type="button" className="nc-knowledge-refresh nodrag" disabled={knowledgeGenerating || streaming} onClick={(event) => { event.stopPropagation(); onGenerateKnowledge(); }}>{knowledgeGenerating ? <LoaderCircle size={12} className="animate-spin" /> : <Sparkles size={12} />}{t('重新整理')}</button>
+              {knowledgeEditing && knowledgeDraft ? (
+                <div className="nc-knowledge-editor nodrag">
+                  <label>{t('摘要')}<textarea value={knowledgeDraft.summary} rows={3} onChange={(event) => setKnowledgeDraft((current) => current ? { ...current, summary: event.target.value } : current)} /></label>
+                  <label>{t('核心结论')}<textarea value={knowledgeDraft.conclusions.join('\n')} rows={3} placeholder={t('每行一条')} onChange={(event) => setKnowledgeDraft((current) => current ? { ...current, conclusions: event.target.value.split('\n').map((item) => item.trim()).filter(Boolean).slice(0, 5) } : current)} /></label>
+                  <label>{t('待探索问题')}<textarea value={knowledgeDraft.openQuestions.join('\n')} rows={3} placeholder={t('每行一条')} onChange={(event) => setKnowledgeDraft((current) => current ? { ...current, openQuestions: event.target.value.split('\n').map((item) => item.trim()).filter(Boolean).slice(0, 5) } : current)} /></label>
+                  <label>{t('关键概念')}<textarea value={knowledgeDraft.concepts.join('\n')} rows={2} placeholder={t('每行一条')} onChange={(event) => setKnowledgeDraft((current) => current ? { ...current, concepts: event.target.value.split('\n').map((item) => item.trim()).filter(Boolean).slice(0, 8) } : current)} /></label>
+                  <div className="nc-knowledge-editor-actions">
+                    <button type="button" onClick={() => { setKnowledgeDraft(conv.knowledge ?? null); setKnowledgeEditing(false); }}>{t('取消')}</button>
+                    <button type="button" disabled={!knowledgeDraft.summary.trim()} onClick={() => { onSaveKnowledge({ ...knowledgeDraft, updatedAt: Date.now() }); setKnowledgeEditing(false); }}>{t('保存')}</button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className="nc-knowledge-summary">{conv.knowledge.summary}</p>
+                  {conv.knowledge.conclusions.length > 0 && <div className="nc-knowledge-group"><strong>{t('核心结论')}</strong><ul>{conv.knowledge.conclusions.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
+                  {conv.knowledge.openQuestions.length > 0 && <div className="nc-knowledge-group questions"><strong>{t('待探索问题')}</strong><ul>{conv.knowledge.openQuestions.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
+                  {conv.knowledge.concepts.length > 0 && <div className="nc-knowledge-concepts">{conv.knowledge.concepts.map((item, index) => <span key={index}>{item}</span>)}</div>}
+                  <div className="nc-knowledge-actions">
+                    <button type="button" className="nc-knowledge-refresh nodrag" onClick={(event) => { event.stopPropagation(); setKnowledgeDraft(conv.knowledge ?? null); setKnowledgeEditing(true); }}>{<Pencil size={12} />}{t('编辑')}</button>
+                    <button type="button" className="nc-knowledge-refresh nodrag" disabled={knowledgeGenerating || streaming} onClick={(event) => { event.stopPropagation(); onGenerateKnowledge(); }}>{knowledgeGenerating ? <LoaderCircle size={12} className="animate-spin" /> : <Sparkles size={12} />}{t('重新整理')}</button>
+                  </div>
+                </>
+              )}
             </div>}
           </section>
         )}

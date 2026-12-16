@@ -2890,3 +2890,13 @@ button {
 .nc-knowledge-refresh { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 3px 0; border: 0; background: transparent; color: var(--st-color-accent); font-size: 10px; cursor: pointer; }
 .nc-knowledge-refresh:disabled, .nc-knowledge-action:disabled { opacity: .45; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .nc-knowledge-toggle > svg:last-child { transition: none; } }
+
+.nc-knowledge-actions { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.nc-knowledge-editor { display: grid; gap: 8px; }
+.nc-knowledge-editor label { display: grid; gap: 4px; color: var(--st-color-text-secondary); font-size: 10px; font-weight: 600; }
+.nc-knowledge-editor textarea { width: 100%; min-height: 48px; resize: vertical; padding: 7px 8px; border: 1px solid var(--st-color-border-secondary); border-radius: 7px; background: var(--panel); color: var(--st-color-text); font: inherit; font-size: 11px; line-height: 1.5; }
+.nc-knowledge-editor textarea:focus { outline: 2px solid var(--st-color-accent-soft); border-color: var(--st-color-accent); }
+.nc-knowledge-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.nc-knowledge-editor-actions button { padding: 4px 10px; border: 1px solid var(--st-color-border-secondary); border-radius: 7px; background: var(--panel); color: var(--st-color-text-secondary); font-size: 11px; cursor: pointer; }
+.nc-knowledge-editor-actions button:last-child { border-color: var(--st-color-accent); background: var(--st-color-accent); color: white; }
+.nc-knowledge-editor-actions button:disabled { opacity: .45; cursor: not-allowed; }
