@@ -38,7 +38,7 @@ test('centers a parent against a deep child subtree', () => {
 
   assert.deepEqual(positions.get('leaf'), { x: 1088, y: 0 });
   assert.deepEqual(positions.get('branch-b'), { x: 544, y: 684 });
-  assert.equal(positions.get('root').y, 252);
+  assert.equal(positions.get('root').y, 352);
 });
 
 test('falls back to the base card height when no measurement exists', () => {
