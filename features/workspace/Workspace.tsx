@@ -96,8 +96,23 @@ export default function App() {
     const list = await db.conversations.where('rootId').equals(rid).toArray();
     list.sort((a, b) => a.createdAt - b.createdAt);
     const messagesByConv: Record<string, Message[]> = {};
-    for (const c of list) {
-      messagesByConv[c.id] = await db.messages.where('convId').equals(c.id).sortBy('createdAt');
+    for (const conv of list) {
+      const storedMessages = await db.messages.where('convId').equals(conv.id).sortBy('createdAt');
+      messagesByConv[conv.id] = await Promise.all(storedMessages.map(async (message) => {
+        if (message.status !== 'streaming') return message;
+        const recovered: Message = {
+          ...message,
+          status: 'interrupted',
+          content: message.content
+            ? `${message.content}\\n\\n⚠️ 上次生成未完成。`
+            : '⚠️ 上次生成未完成，请重新提问。',
+        };
+        await db.messages.update(message.id, {
+          status: 'interrupted',
+          content: recovered.content,
+        });
+        return recovered;
+      }));
     }
     setConvs(list);
     setMsgs(messagesByConv);
