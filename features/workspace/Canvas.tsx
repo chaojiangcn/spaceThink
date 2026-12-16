@@ -505,6 +505,7 @@ export default function Canvas({
         positions: layoutTree(convs, cardW, cardH, restoredHeights),
       };
       setLayoutHeights(restoredHeights);
+      setNodeHeights(restoredHeights);
       const restoredCollapsed = (saved?.collapsedNodeIds ?? []).filter((id) => validIds.has(id));
       setCollapsedNodeIds(restoredCollapsed);
       const restoredViewport = saved?.viewport ? { rootId: fitKey, viewport: saved.viewport } : null;
