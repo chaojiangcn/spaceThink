@@ -35,7 +35,7 @@ interface Props {
   convs: Conversation[];
   msgs: Record<string, Message[]>;
   activeId: string | null;
-  streamingId: string | null;
+  streamingIds: Record<string, boolean>;
   fitKey: string | null;
   editingId: string | null;
   focusId: string | null;
@@ -313,7 +313,7 @@ export default function Canvas({
   // visible card may grow but sibling positions are not recalculated per chunk.
   const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({});
   const [layoutHeights, setLayoutHeights] = useState<Record<string, number>>({});
-  const previousStreamingIdRef = useRef<string | null>(streamingId);
+  const previousStreamingIdsRef = useRef<Record<string, boolean>>(streamingIds);
   const pendingHeightCommitRef = useRef<string | null>(null);
   const previousBaseLayoutRef = useRef<{ rootId: string | null; positions: Map<string, Pos> } | null>(null);
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
@@ -352,28 +352,28 @@ export default function Canvas({
     // content is committed once when generation ends, not on every token.
     // Expanded and inline-editing dimensions are temporary presentation states,
     // not the node's canonical tree-layout height.
-    if (id !== streamingId && id !== expandedNodeId && id !== editingId) {
+    if (!streamingIds[id] && id !== expandedNodeId && id !== editingId) {
       setLayoutHeights((current) => (
         Math.abs((current[id] ?? 0) - height) < 1
           ? current
           : { ...current, [id]: height }
       ));
     }
-  }, [streamingId, expandedNodeId, editingId]);
+  }, [streamingIds, expandedNodeId, editingId]);
   const basePos = useMemo(
     () => layoutTree(convs, cardW, cardH, layoutHeights),
     [convs, cardW, cardH, layoutHeights],
   );
 
   useEffect(() => {
-    const previousStreamingId = previousStreamingIdRef.current;
-    if (previousStreamingId && previousStreamingId !== streamingId) {
-      pendingHeightCommitRef.current = previousStreamingId;
+    const previousStreamingIds = previousStreamingIdsRef.current;
+    for (const [id, wasStreaming] of Object.entries(previousStreamingIds)) {
+      if (wasStreaming && !streamingIds[id]) pendingHeightCommitRef.current = id;
     }
-    previousStreamingIdRef.current = streamingId;
+    previousStreamingIdsRef.current = streamingIds;
 
     const pendingId = pendingHeightCommitRef.current;
-    if (!pendingId || pendingId === streamingId) return;
+    if (!pendingId || streamingIds[pendingId]) return;
     const measuredHeight = nodeHeights[pendingId];
     if (!measuredHeight) return;
 
@@ -383,7 +383,7 @@ export default function Canvas({
         : { ...current, [pendingId]: measuredHeight }
     ));
     pendingHeightCommitRef.current = null;
-  }, [streamingId, nodeHeights]);
+  }, [streamingIds, nodeHeights]);
 
   // Layout-height changes may move the canonical tree. Rebase saved drag
   // offsets before paint so manually positioned nodes keep their canvas
@@ -466,7 +466,7 @@ export default function Canvas({
     setLayoutHeights({});
     previousBaseLayoutRef.current = null;
     pendingHeightCommitRef.current = null;
-    previousStreamingIdRef.current = null;
+    previousStreamingIdsRef.current = streamingIds;
     setLayoutRootId(null);
     setNodeOffsets({});
     setCollapsedNodeIds([]);
@@ -708,7 +708,7 @@ export default function Canvas({
   const nodeData = useCallback((conv: Conversation): CanvasNodeData => ({
     conv,
     active: conv.id === activeId,
-    streaming: conv.id === streamingId,
+    streaming: Boolean(streamingIds[conv.id]),
     editing: conv.id === editingId,
     focusMessageId: focusMessage?.convId === conv.id ? focusMessage.msgId : null,
     pathActive: activePathIds.has(conv.id),
@@ -743,7 +743,7 @@ export default function Canvas({
     onDelete: () => onDelete(conv),
     onRename: (title) => onRename(conv.id, title),
   }), [
-    activeId, streamingId, editingId, focusMessage, seed, focusId, updateNodeHeight,
+    activeId, streamingIds, editingId, focusMessage, seed, focusId, updateNodeHeight,
     collapsedNodeIds, descendantsById, activePathIds, toggleCollapse, zoomToNode, expandedNodeId,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
   ]);
