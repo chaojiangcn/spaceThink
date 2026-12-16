@@ -472,7 +472,6 @@ export default function Canvas({
     setLayoutHeights({});
     previousBaseLayoutRef.current = null;
     pendingHeightCommitRef.current.clear();
-    previousStreamingIdsRef.current = streamingIds;
     setLayoutRootId(null);
     setNodeOffsets({});
     setCollapsedNodeIds([]);
