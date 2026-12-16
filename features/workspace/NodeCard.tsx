@@ -118,7 +118,7 @@ function NodeMessages({ convId, active, focusMessageId, onMouseUp, emptyLabel }:
         {messages.length === 0 && <p className="nc-empty">{emptyLabel}</p>}
         {messages.map((message) => (
           <div key={message.id}
-            className={`nc-msg ${message.role}${message.status === 'error' ? ' is-error' : ''}`}
+            className={`nc-msg ${message.role}${message.status === 'error' || message.status === 'interrupted' ? ' is-error' : ''}`}
             data-msg-id={message.id}>
             <div className="nc-bubble">
               {message.role === 'assistant' ? <MarkdownContent content={message.content} /> : message.content}
@@ -225,7 +225,8 @@ function NodeCard({
     const msgId = host?.getAttribute('data-msg-id') ?? null;
     // Streaming placeholders are temporary IDs and are not persisted yet.
     // A branch must only point to a message that already exists in IndexedDB.
-    if (!msgId || msgId.startsWith('tmp-')) {
+    const sourceMessage = msgId ? getNodeMessages(conv.id).find((message) => message.id === msgId) : undefined;
+    if (!msgId || !sourceMessage || sourceMessage.status) {
       setMenu(null);
       return;
     }
