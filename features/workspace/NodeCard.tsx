@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getNodeMessages, subscribeNodeMessages } from '@/features/workspace/nodeMessageStore';
-import { Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, Maximize2, Minimize2, Pencil, Send, Trash2, X } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, ChevronRight, CornerUpLeft, GitBranch, LoaderCircle, Maximize2, Minimize2, Pencil, Send, Sparkles, Trash2, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_TITLE } from '@/types';
@@ -32,6 +32,8 @@ interface Props {
   onToggleCollapse: () => void;
   onZoomToNode: () => void;
   expanded: boolean;
+  knowledgeGenerating: boolean;
+  onGenerateKnowledge: () => void;
 }
 
 function useNodeMessages(convId: string) {
@@ -161,12 +163,15 @@ function NodeCard({
   onToggleCollapse,
   onZoomToNode,
   expanded,
+  knowledgeGenerating,
+  onGenerateKnowledge,
 }: Props) {
   const { t } = useLocale();
   const [draft, setDraft] = useState('');
   const [renaming, setRenaming] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
   const [quote, setQuote] = useState('');
+  const [knowledgeExpanded, setKnowledgeExpanded] = useState(true);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const onHeightChangeRef = useRef(onHeightChange);
@@ -311,6 +316,7 @@ function NodeCard({
             </button>
           )}
           {active && <NodeBranchButton convId={conv.id} streaming={streaming} onBranch={onBranch} t={t} />}
+          {active && <button type="button" className="nc-branch nodrag nc-knowledge-action" disabled={knowledgeGenerating || streaming} onClick={(event) => { event.stopPropagation(); onGenerateKnowledge(); }} title={t('整理本节点知识')} aria-label={t('整理本节点知识')}>{knowledgeGenerating ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}</button>}
           <button
             type="button"
             className="nc-branch nodrag nc-zoom-node"
@@ -369,6 +375,23 @@ function NodeCard({
             </div>
           )}
         </div>
+
+        {conv.knowledge && (
+          <section className="nc-knowledge" aria-label={t('本节点知识')}>
+            <button type="button" className="nc-knowledge-toggle nodrag" aria-expanded={knowledgeExpanded} onClick={(event) => { event.stopPropagation(); setKnowledgeExpanded((value) => !value); }}>
+              <span className="nc-knowledge-heading"><BookOpen size={14} />{t('本节点知识')}</span>
+              <span className="nc-knowledge-meta">{t('已整理')} · {new Date(conv.knowledge.updatedAt).toLocaleDateString()}</span>
+              <ChevronDown size={14} className={knowledgeExpanded ? '' : 'is-collapsed'} />
+            </button>
+            {knowledgeExpanded && <div className="nc-knowledge-content">
+              <p className="nc-knowledge-summary">{conv.knowledge.summary}</p>
+              {conv.knowledge.conclusions.length > 0 && <div className="nc-knowledge-group"><strong>{t('核心结论')}</strong><ul>{conv.knowledge.conclusions.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
+              {conv.knowledge.openQuestions.length > 0 && <div className="nc-knowledge-group questions"><strong>{t('待探索问题')}</strong><ul>{conv.knowledge.openQuestions.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
+              {conv.knowledge.concepts.length > 0 && <div className="nc-knowledge-concepts">{conv.knowledge.concepts.map((item, index) => <span key={index}>{item}</span>)}</div>}
+              <button type="button" className="nc-knowledge-refresh nodrag" disabled={knowledgeGenerating || streaming} onClick={(event) => { event.stopPropagation(); onGenerateKnowledge(); }}>{knowledgeGenerating ? <LoaderCircle size={12} className="animate-spin" /> : <Sparkles size={12} />}{t('重新整理')}</button>
+            </div>}
+          </section>
+        )}
 
         {editing ? (
           <>

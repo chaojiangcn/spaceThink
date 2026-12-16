@@ -19,9 +19,10 @@ import {
 import Landing from '@/features/landing/Landing';
 import SettingsModal from '@/features/settings/SettingsModal';
 import { db } from '@/lib/db';
-import { DEFAULT_TITLE, uid, type Conversation, type Message } from '@/types';
+import { DEFAULT_TITLE, uid, type Conversation, type Message, type NodeKnowledge } from '@/types';
 import { buildContext } from '@/lib/context';
 import { DEFAULT_CONFIG, isConfigured, loadConfig, saveConfig, streamChat, type LLMConfig } from '@/lib/llm';
+import { parseNodeKnowledgeResponse } from '@/lib/knowledge';
 
 const ROOT_KEY = 'spaceLearn.rootId';
 
@@ -34,6 +35,7 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Record<string, Message[]>>({});
   const [streamingIds, setStreamingIds] = useState<Record<string, boolean>>({});
+  const [knowledgeGeneratingIds, setKnowledgeGeneratingIds] = useState<Record<string, boolean>>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<'model' | 'personalization'>('model');
   const [settingsMenuOpen, setSettingsMenuOpen] = useState(false);
@@ -278,6 +280,22 @@ export default function App() {
     [config],
   );
 
+  const generateNodeKnowledge = useCallback(async (conv: Conversation) => {
+    if (knowledgeGeneratingIds[conv.id] || streamingIds[conv.id]) return;
+    if (!isConfigured(config)) { setSettingsTab('model'); setSettingsOpen(true); return; }
+    setKnowledgeGeneratingIds((current) => ({ ...current, [conv.id]: true }));
+    try {
+      const context = await buildContext(conv);
+      const prompt = ['请根据下面这条探索分支的完整上下文，整理一份可长期回看的知识卡片。','只总结当前节点实际讨论过的内容，不要把未讨论的推测写成事实；保留必要的条件和不确定性。','请严格输出 JSON，不要使用 Markdown 代码围栏，字段为：','{"summary":"150字以内的摘要","conclusions":["核心结论，最多5条"],"openQuestions":["尚未解决、值得继续探索的问题，最多5条"],"concepts":["关键概念，最多8个"]}','使用与对话主要语言一致的语言。没有明确内容的数组返回空数组。'].join('\n');
+      let response = '';
+      await streamChat(config, [...context, { role: 'user', content: prompt }], (delta) => { response += delta; });
+      const knowledge: NodeKnowledge = { ...parseNodeKnowledgeResponse(response), updatedAt: Date.now() };
+      await db.conversations.update(conv.id, { knowledge, updatedAt: Date.now() });
+      setConvs((current) => current.map((item) => item.id === conv.id ? { ...item, knowledge } : item));
+      setRoots((current) => current.map((item) => item.id === conv.id ? { ...item, knowledge } : item));
+    } catch (error) { window.alert(t('整理知识失败：') + (error instanceof Error ? error.message : t('未知错误'))); }
+    finally { setKnowledgeGeneratingIds((current) => { const next = { ...current }; delete next[conv.id]; return next; }); }
+  }, [config, knowledgeGeneratingIds, streamingIds, t]);
   const createChild = async (parent: Conversation, branchMessageId: string | null) => {
     const id = uid();
     const child: Conversation = {
@@ -748,6 +766,8 @@ export default function App() {
           onCommitEdit={commitEdit}
           onCancelEdit={cancelEdit}
           onDelete={deleteBranch}
+          knowledgeGeneratingIds={knowledgeGeneratingIds}
+          onGenerateKnowledge={generateNodeKnowledge}
           onRename={async (convId, title) => {
             const normalized = title.replace(/\s+/g, ' ').trim().slice(0, 48);
             if (!normalized) return;

@@ -21,6 +21,8 @@ export interface CanvasLayout {
   updatedAt: number;
 }
 
+export interface NodeKnowledge { summary: string; conclusions: string[]; openQuestions: string[]; concepts: string[]; updatedAt: number; }
+
 export interface Conversation {
   id: string;
   rootId: string;
@@ -31,6 +33,7 @@ export interface Conversation {
   depth: number;
   title: string;
   model: string;
+  knowledge?: NodeKnowledge;
   createdAt: number;
   updatedAt: number;
 }

@@ -49,6 +49,8 @@ interface Props {
   onCancelEdit: () => void;
   onDelete: (conv: Conversation) => void;
   onRename: (convId: string, title: string) => void;
+  knowledgeGeneratingIds: Record<string, boolean>;
+  onGenerateKnowledge: (conv: Conversation) => void;
 }
 
 type Pos = CanvasPosition;
@@ -81,6 +83,8 @@ interface CanvasNodeData {
   pathActive: boolean;
   rootNode: boolean;
   expanded: boolean;
+  knowledgeGenerating: boolean;
+  onGenerateKnowledge: () => void;
 }
 
 type CanvasNode = Node<CanvasNodeData, 'conversation'>;
@@ -116,6 +120,8 @@ function ConversationNode({ data }: NodeProps<CanvasNode>) {
         onToggleCollapse={data.onToggleCollapse}
         onZoomToNode={data.onZoomToNode}
         expanded={data.expanded}
+        knowledgeGenerating={data.knowledgeGenerating}
+        onGenerateKnowledge={data.onGenerateKnowledge}
       />
       <Handle type="source" position={Position.Right} className="canvas-handle" isConnectable={false} />
     </div>
@@ -141,7 +147,8 @@ function sameNodeCardInputs(a: CanvasNodeData, b: CanvasNodeData) {
     && a.descendantCount === b.descendantCount
     && a.pathActive === b.pathActive
     && a.rootNode === b.rootNode
-    && a.expanded === b.expanded;
+    && a.expanded === b.expanded
+    && a.knowledgeGenerating === b.knowledgeGenerating;
 }
 
 function fuzzyTextScore(query: string, value: string): number {
@@ -212,6 +219,8 @@ export default function Canvas({
   onCancelEdit,
   onDelete,
   onRename,
+  knowledgeGeneratingIds,
+  onGenerateKnowledge,
 }: Props) {
   const { t } = useLocale();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -638,6 +647,8 @@ export default function Canvas({
     pathActive: activePathIds.has(conv.id),
     rootNode: conv.parentId === null,
     expanded: expandedNodeId === conv.id,
+    knowledgeGenerating: Boolean(knowledgeGeneratingIds[conv.id]),
+    onGenerateKnowledge: () => onGenerateKnowledge(conv),
     // The branch origin is a persisted, completed message. Read it from the
     // per-node store so streaming updates to the parent's unrelated messages
     // do not rebuild every node's data object.
@@ -670,6 +681,7 @@ export default function Canvas({
     activeId, streamingIds, editingId, focusMessage, seed, focusId, updateNodeHeight,
     collapsedNodeIds, descendantsById, activePathIds, toggleCollapse, zoomToNode, expandedNodeId,
     onSelect, onReturnToParent, onSend, onDiveIn, onBranch, onCommitEdit, onCancelEdit, onDelete, onRename,
+    knowledgeGeneratingIds, onGenerateKnowledge,
   ]);
 
   useEffect(() => {

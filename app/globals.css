@@ -2874,3 +2874,19 @@ button {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow) !important;
 }
+
+
+/* Node-level knowledge cards. */
+.nc-knowledge { flex: none; margin: 10px 14px 0; overflow: hidden; border: 1px solid var(--st-color-border-secondary); border-radius: 10px; background: var(--st-color-bg-elevated, var(--panel-2)); }
+.nc-knowledge-toggle { display: flex; width: 100%; min-height: 34px; align-items: center; gap: 8px; padding: 0 10px; border: 0; background: transparent; color: var(--st-color-text-secondary); cursor: pointer; text-align: left; }
+.nc-knowledge-heading { display: inline-flex; align-items: center; gap: 6px; color: var(--st-color-text); font-size: 12px; font-weight: 650; }
+.nc-knowledge-meta { margin-left: auto; color: var(--st-color-text-tertiary); font-size: 10px; }
+.nc-knowledge-toggle > svg:last-child { transition: transform 150ms ease; } .nc-knowledge-toggle > svg.is-collapsed { transform: rotate(-90deg); }
+.nc-knowledge-content { padding: 0 10px 9px; } .nc-knowledge-summary { margin: 0 0 8px; color: var(--st-color-text); font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
+.nc-knowledge-group { margin-top: 7px; } .nc-knowledge-group strong { color: var(--st-color-text-secondary); font-size: 10px; font-weight: 650; }
+.nc-knowledge-group ul { display: grid; gap: 4px; margin: 4px 0 0; padding-left: 16px; color: var(--st-color-text); font-size: 11px; line-height: 1.55; }
+.nc-knowledge-group.questions li::marker { color: var(--st-color-accent); }
+.nc-knowledge-concepts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; } .nc-knowledge-concepts span { padding: 2px 7px; border-radius: 999px; background: var(--st-color-fill-secondary); color: var(--st-color-text-secondary); font-size: 10px; line-height: 1.5; }
+.nc-knowledge-refresh { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 3px 0; border: 0; background: transparent; color: var(--st-color-accent); font-size: 10px; cursor: pointer; }
+.nc-knowledge-refresh:disabled, .nc-knowledge-action:disabled { opacity: .45; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .nc-knowledge-toggle > svg:last-child { transition: none; } }
