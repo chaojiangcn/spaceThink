@@ -396,7 +396,7 @@ export default function Canvas({
   // coordinates instead of jumping with the new tree geometry.
   useLayoutEffect(() => {
     const previous = previousBaseLayoutRef.current;
-    if (!previous || previous.rootId !== fitKey) {
+    if (!fitKey || !previous || previous.rootId !== fitKey) {
       previousBaseLayoutRef.current = { rootId: fitKey, positions: basePos };
       return;
     }
