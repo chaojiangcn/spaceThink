@@ -459,7 +459,7 @@ export default function Canvas({
     setLayoutHeights({});
     previousBaseLayoutRef.current = null;
     pendingHeightCommitRef.current = null;
-    previousStreamingIdRef.current = streamingId;
+    previousStreamingIdRef.current = null;
     setLayoutRootId(null);
     setNodeOffsets({});
     setCollapsedNodeIds([]);
@@ -489,6 +489,7 @@ export default function Canvas({
       );
       nodeOffsetsRef.current = restored;
       setNodeOffsets(restored);
+      setLayoutHeights(saved?.layoutHeights ?? {});
       const restoredCollapsed = (saved?.collapsedNodeIds ?? []).filter((id) => validIds.has(id));
       setCollapsedNodeIds(restoredCollapsed);
       const restoredViewport = saved?.viewport ? { rootId: fitKey, viewport: saved.viewport } : null;
@@ -502,6 +503,14 @@ export default function Canvas({
 
     return () => { cancelled = true; };
   }, [fitKey, convs, layoutRootId]);
+
+  useEffect(() => {
+    if (!fitKey || layoutRootId !== fitKey) return;
+    void db.canvasLayouts.update(fitKey, {
+      layoutHeights,
+      updatedAt: Date.now(),
+    }).catch((error) => console.error('Failed to persist measured canvas heights:', error));
+  }, [layoutHeights, fitKey, layoutRootId]);
 
   // New child nodes always appear directly to the parent's right, top-aligned.
   // Deliberately do not avoid collisions or move the viewport.
@@ -579,10 +588,11 @@ export default function Canvas({
       rootId: fitKey,
       nodeOffsets: nextOffsets,
       collapsedNodeIds,
+      layoutHeights,
       ...(viewportRef.current?.rootId === fitKey ? { viewport: viewportRef.current.viewport } : {}),
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save child node placement:', error));
-  }, [convs, nodes, fitKey, layoutRootId, basePos, cardW, collapsedNodeIds]);
+  }, [convs, nodes, fitKey, layoutRootId, basePos, cardW, collapsedNodeIds, layoutHeights]);
   const activePathIds = useMemo(() => {
     const path = new Set<string>();
     let current = convs.find((conv) => conv.id === activeId);
@@ -629,10 +639,11 @@ export default function Canvas({
       rootId: layoutRootId,
       nodeOffsets: nodeOffsetsRef.current,
       collapsedNodeIds: next,
+      layoutHeights,
       ...(viewportRef.current?.rootId === layoutRootId ? { viewport: viewportRef.current.viewport } : {}),
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save canvas collapse state:', error));
-  }, [layoutRootId, fitKey]);
+  }, [layoutRootId, fitKey, layoutHeights]);
 
   const toggleCollapse = useCallback((id: string) => {
     const next = collapsedNodeIds.includes(id)
@@ -850,10 +861,11 @@ export default function Canvas({
       rootId: layoutRootId,
       nodeOffsets: next,
       collapsedNodeIds,
+      layoutHeights,
       ...(viewportRef.current?.rootId === layoutRootId ? { viewport: viewportRef.current.viewport } : {}),
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save canvas layout:', error));
-  }, [layoutRootId, fitKey, basePos, collapsedNodeIds]);
+  }, [layoutRootId, fitKey, basePos, collapsedNodeIds, layoutHeights]);
 
   const fit = useCallback((animated = true) => {
     void flowRef.current?.fitView({
@@ -879,11 +891,12 @@ export default function Canvas({
       rootId: fitKey,
       nodeOffsets: {},
       collapsedNodeIds: [],
+      layoutHeights,
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save arranged canvas layout:', error));
 
     setArrangeVersion((version) => version + 1);
-  }, [fitKey]);
+  }, [fitKey, layoutHeights]);
 
   useEffect(() => {
     if (!arrangeVersion) return;
@@ -1049,10 +1062,11 @@ export default function Canvas({
       rootId: fitKey,
       nodeOffsets: nodeOffsetsRef.current,
       collapsedNodeIds,
+      layoutHeights,
       viewport,
       updatedAt: Date.now(),
     }).catch((error) => console.error('Failed to save canvas viewport:', error));
-  }, [fitKey, layoutRootId, collapsedNodeIds]);
+  }, [fitKey, layoutRootId, collapsedNodeIds, layoutHeights]);
 
   return (
     <div ref={hostRef} className="canvas">
