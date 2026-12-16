@@ -414,8 +414,13 @@ export default function Canvas({
     if (changed) {
       nodeOffsetsRef.current = nextOffsets;
       setNodeOffsets(nextOffsets);
+      void db.canvasLayouts.update(fitKey, {
+        nodeOffsets: nextOffsets,
+        layoutHeights,
+        updatedAt: Date.now(),
+      }).catch((error) => console.error('Failed to persist rebased canvas positions:', error));
     }
-  }, [basePos, fitKey]);
+  }, [basePos, fitKey, layoutHeights]);
 
   // Manual offsets are independent positions, not collision instructions.
   // Moving one node must never cause unrelated nodes to be repositioned.
@@ -489,7 +494,15 @@ export default function Canvas({
       );
       nodeOffsetsRef.current = restored;
       setNodeOffsets(restored);
-      setLayoutHeights(saved?.layoutHeights ?? {});
+      const restoredHeights = saved?.layoutHeights ?? {};
+      // Seed the rebase baseline with the exact geometry that these saved
+      // offsets were calculated against; otherwise restoring a layout would
+      // incorrectly shift manually positioned nodes on first load.
+      previousBaseLayoutRef.current = {
+        rootId: fitKey,
+        positions: layoutTree(convs, cardW, cardH, restoredHeights),
+      };
+      setLayoutHeights(restoredHeights);
       const restoredCollapsed = (saved?.collapsedNodeIds ?? []).filter((id) => validIds.has(id));
       setCollapsedNodeIds(restoredCollapsed);
       const restoredViewport = saved?.viewport ? { rootId: fitKey, viewport: saved.viewport } : null;
