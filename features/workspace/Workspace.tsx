@@ -104,7 +104,7 @@ export default function App() {
           ...message,
           status: 'interrupted',
           content: message.content
-            ? `${message.content}\\n\\n⚠️ 上次生成未完成。`
+            ? `${message.content}\n\n⚠️ 上次生成未完成。`
             : '⚠️ 上次生成未完成，请重新提问。',
         };
         await db.messages.update(message.id, {
@@ -246,8 +246,8 @@ export default function App() {
           const failed: Message = {
             ...placeholder,
             content: acc
-              ? `${acc}\\n\\n---\\n\\n⚠️ ${t('本次回复中断：')}${reason}`
-              : `⚠️ ${t('请求失败：')}${reason}\\n\\n${t('你可以检查模型接口配置后继续提问。')}`,
+              ? `${acc}\n\n---\n\n⚠️ ${t('本次回复中断：')}${reason}`
+              : `⚠️ ${t('请求失败：')}${reason}\n\n${t('你可以检查模型接口配置后继续提问。')}`,
             status: 'error',
             createdAt: Date.now(),
           };
