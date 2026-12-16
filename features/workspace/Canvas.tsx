@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   applyNodeChanges,
   Background,
@@ -196,7 +196,7 @@ function fuzzyTextScore(query: string, value: string): number {
 
 }
 
-function layoutTree(convs: Conversation[], cardW: number, cardH: number) {
+function layoutTree(convs: Conversation[], cardW: number, cardH: number, measuredHeights: Record<string, number>) {
   const pos = new Map<string, Pos>();
   const byParent = new Map<string | null, Conversation[]>();
   const byId = new Map(convs.map((conv) => [conv.id, conv]));
@@ -213,35 +213,43 @@ function layoutTree(convs: Conversation[], cardW: number, cardH: number) {
   // 先计算每棵子树占用的垂直空间，再把父节点放在所有子节点组的中心。
   // 这样同一分支的后代会作为整体占位，不会被其他分支插入列间空隙。
   const subtreeHeights = new Map<string, number>();
+  const ownHeights = new Map<string, number>();
+  const heightOf = (node: Conversation) => Math.max(
+    1,
+    measuredHeights[node.id] ?? cardH,
+  );
   const measure = (node: Conversation): number => {
+    const ownHeight = heightOf(node);
+    ownHeights.set(node.id, ownHeight);
     const children = byParent.get(node.id) ?? [];
     if (!children.length) {
-      subtreeHeights.set(node.id, cardH);
-      return cardH;
+      subtreeHeights.set(node.id, ownHeight);
+      return ownHeight;
     }
     const childrenHeight = children.reduce((total, child) => total + measure(child), 0)
       + GAP_Y * (children.length - 1);
-    const height = Math.max(cardH, childrenHeight);
+    const height = Math.max(ownHeight, childrenHeight);
     subtreeHeights.set(node.id, height);
     return height;
   };
 
   const place = (node: Conversation, depth: number, top: number) => {
-    const subtreeHeight = subtreeHeights.get(node.id) ?? cardH;
+    const subtreeHeight = subtreeHeights.get(node.id) ?? heightOf(node);
+    const ownHeight = ownHeights.get(node.id) ?? heightOf(node);
     pos.set(node.id, {
       x: depth * (cardW + GAP_X),
-      y: top + (subtreeHeight - cardH) / 2,
+      y: top + (subtreeHeight - ownHeight) / 2,
     });
 
     const children = byParent.get(node.id) ?? [];
     const childrenHeight = children.reduce(
-      (total, child) => total + (subtreeHeights.get(child.id) ?? cardH),
+      (total, child) => total + (subtreeHeights.get(child.id) ?? heightOf(child)),
       0,
     ) + GAP_Y * Math.max(0, children.length - 1);
     let childTop = top + (subtreeHeight - childrenHeight) / 2;
     for (const child of children) {
       place(child, depth + 1, childTop);
-      childTop += (subtreeHeights.get(child.id) ?? cardH) + GAP_Y;
+      childTop += (subtreeHeights.get(child.id) ?? heightOf(child)) + GAP_Y;
     }
   };
 
@@ -261,7 +269,7 @@ function layoutTree(convs: Conversation[], cardW: number, cardH: number) {
       x: parentPos ? parentPos.x + cardW + GAP_X : 0,
       y: rootTop,
     });
-    rootTop += cardH + GAP_Y;
+    rootTop += heightOf(conv) + GAP_Y;
   }
   return pos;
 }
@@ -300,7 +308,14 @@ export default function Canvas({
   const initializedPlacementRootRef = useRef<string | null>(null);
   const placementInitializedAtRef = useRef<number | null>(null);
   const autoPlacedChildIdsRef = useRef<Set<string>>(new Set());
+  // nodeHeights tracks the live DOM measurement used to size each React Flow
+  // node. layoutHeights is a stable layout snapshot: while a node streams, its
+  // visible card may grow but sibling positions are not recalculated per chunk.
   const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({});
+  const [layoutHeights, setLayoutHeights] = useState<Record<string, number>>({});
+  const previousStreamingIdRef = useRef<string | null>(streamingId);
+  const pendingHeightCommitRef = useRef<string | null>(null);
+  const previousBaseLayoutRef = useRef<{ rootId: string | null; positions: Map<string, Pos> } | null>(null);
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
   const [collapsedNodeIds, setCollapsedNodeIds] = useState<string[]>([]);
@@ -333,8 +348,74 @@ export default function Canvas({
         ? current
         : { ...current, [id]: height }
     ));
-  }, []);
-  const basePos = useMemo(() => layoutTree(convs, cardW, cardH), [convs, cardW, cardH]);
+    // Non-streaming content can update its layout slot immediately. Streaming
+    // content is committed once when generation ends, not on every token.
+    if (id !== streamingId) {
+      setLayoutHeights((current) => (
+        Math.abs((current[id] ?? 0) - height) < 1
+          ? current
+          : { ...current, [id]: height }
+      ));
+    }
+  }, [streamingId]);
+  const basePos = useMemo(
+    () => layoutTree(convs, cardW, cardH, layoutHeights),
+    [convs, cardW, cardH, layoutHeights],
+  );
+
+  useEffect(() => {
+    const previousStreamingId = previousStreamingIdRef.current;
+    if (previousStreamingId && previousStreamingId !== streamingId) {
+      pendingHeightCommitRef.current = previousStreamingId;
+    }
+    previousStreamingIdRef.current = streamingId;
+
+    const pendingId = pendingHeightCommitRef.current;
+    if (!pendingId || pendingId === streamingId) return;
+    const measuredHeight = nodeHeights[pendingId];
+    if (!measuredHeight) return;
+
+    setLayoutHeights((current) => (
+      Math.abs((current[pendingId] ?? 0) - measuredHeight) < 1
+        ? current
+        : { ...current, [pendingId]: measuredHeight }
+    ));
+    pendingHeightCommitRef.current = null;
+  }, [streamingId, nodeHeights]);
+
+  // Layout-height changes may move the canonical tree. Rebase saved drag
+  // offsets before paint so manually positioned nodes keep their canvas
+  // coordinates instead of jumping with the new tree geometry.
+  useLayoutEffect(() => {
+    const previous = previousBaseLayoutRef.current;
+    if (!previous || previous.rootId !== fitKey) {
+      previousBaseLayoutRef.current = { rootId: fitKey, positions: basePos };
+      return;
+    }
+    if (previous.positions === basePos) return;
+
+    const currentOffsets = nodeOffsetsRef.current;
+    let changed = false;
+    const nextOffsets = { ...currentOffsets };
+    for (const [id, offset] of Object.entries(currentOffsets)) {
+      const oldBase = previous.positions.get(id);
+      const nextBase = basePos.get(id);
+      if (!oldBase || !nextBase) continue;
+      const next = {
+        x: oldBase.x + offset.x - nextBase.x,
+        y: oldBase.y + offset.y - nextBase.y,
+      };
+      if (Math.abs(next.x - offset.x) > 0.01 || Math.abs(next.y - offset.y) > 0.01) {
+        nextOffsets[id] = next;
+        changed = true;
+      }
+    }
+    previousBaseLayoutRef.current = { rootId: fitKey, positions: basePos };
+    if (changed) {
+      nodeOffsetsRef.current = nextOffsets;
+      setNodeOffsets(nextOffsets);
+    }
+  }, [basePos, fitKey]);
 
   // Manual offsets are independent positions, not collision instructions.
   // Moving one node must never cause unrelated nodes to be repositioned.
@@ -375,6 +456,10 @@ export default function Canvas({
   useEffect(() => {
     setNodes([]);
     setNodeHeights({});
+    setLayoutHeights({});
+    previousBaseLayoutRef.current = null;
+    pendingHeightCommitRef.current = null;
+    previousStreamingIdRef.current = streamingId;
     setLayoutRootId(null);
     setNodeOffsets({});
     setCollapsedNodeIds([]);
