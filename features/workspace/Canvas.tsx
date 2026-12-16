@@ -314,7 +314,7 @@ export default function Canvas({
   const [nodeHeights, setNodeHeights] = useState<Record<string, number>>({});
   const [layoutHeights, setLayoutHeights] = useState<Record<string, number>>({});
   const previousStreamingIdsRef = useRef<Record<string, boolean>>(streamingIds);
-  const pendingHeightCommitRef = useRef<string | null>(null);
+  const pendingHeightCommitRef = useRef<Set<string>>(new Set());
   const previousBaseLayoutRef = useRef<{ rootId: string | null; positions: Map<string, Pos> } | null>(null);
   const [nodeOffsets, setNodeOffsets] = useState<Record<string, Pos>>({});
   const nodeOffsetsRef = useRef<Record<string, Pos>>({});
@@ -368,21 +368,27 @@ export default function Canvas({
   useEffect(() => {
     const previousStreamingIds = previousStreamingIdsRef.current;
     for (const [id, wasStreaming] of Object.entries(previousStreamingIds)) {
-      if (wasStreaming && !streamingIds[id]) pendingHeightCommitRef.current = id;
+      if (wasStreaming && !streamingIds[id]) pendingHeightCommitRef.current.add(id);
     }
     previousStreamingIdsRef.current = streamingIds;
 
-    const pendingId = pendingHeightCommitRef.current;
-    if (!pendingId || streamingIds[pendingId]) return;
-    const measuredHeight = nodeHeights[pendingId];
-    if (!measuredHeight) return;
+    const completedIds = [...pendingHeightCommitRef.current].filter(
+      (id) => !streamingIds[id] && nodeHeights[id] > 0,
+    );
+    if (!completedIds.length) return;
 
-    setLayoutHeights((current) => (
-      Math.abs((current[pendingId] ?? 0) - measuredHeight) < 1
-        ? current
-        : { ...current, [pendingId]: measuredHeight }
-    ));
-    pendingHeightCommitRef.current = null;
+    setLayoutHeights((current) => {
+      let changed = false;
+      const nextHeights = { ...current };
+      for (const id of completedIds) {
+        const height = nodeHeights[id];
+        if (Math.abs((current[id] ?? 0) - height) < 1) continue;
+        nextHeights[id] = height;
+        changed = true;
+      }
+      return changed ? nextHeights : current;
+    });
+    for (const id of completedIds) pendingHeightCommitRef.current.delete(id);
   }, [streamingIds, nodeHeights]);
 
   // Layout-height changes may move the canonical tree. Rebase saved drag
