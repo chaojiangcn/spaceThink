@@ -36,7 +36,7 @@ export function layoutTree(convs: LayoutConversation[], cardW: number, cardH: nu
     1,
     measuredHeights[node.id] ?? cardH,
   );
-  const measure = (node: Conversation): number => {
+  const measure = (node: LayoutConversation): number => {
     const ownHeight = heightOf(node);
     ownHeights.set(node.id, ownHeight);
     const children = byParent.get(node.id) ?? [];
@@ -51,7 +51,7 @@ export function layoutTree(convs: LayoutConversation[], cardW: number, cardH: nu
     return height;
   };
 
-  const place = (node: Conversation, depth: number, top: number) => {
+  const place = (node: LayoutConversation, depth: number, top: number) => {
     const subtreeHeight = subtreeHeights.get(node.id) ?? heightOf(node);
     const ownHeight = ownHeights.get(node.id) ?? heightOf(node);
     pos.set(node.id, {
