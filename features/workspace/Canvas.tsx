@@ -434,7 +434,14 @@ export default function Canvas({
       );
       nodeOffsetsRef.current = restored;
       setNodeOffsets(restored);
-      const restoredHeights = saved?.layoutHeights ?? {};
+      // Older canvas layouts may contain 150px measurements from the
+      // previous node-size fallback. The regular node frame is at least cardH,
+      // so clamp legacy values before restoring both geometry and node styles.
+      const restoredHeights = Object.fromEntries(
+        Object.entries(saved?.layoutHeights ?? {})
+          .filter(([id, height]) => validIds.has(id) && Number.isFinite(height))
+          .map(([id, height]) => [id, Math.max(cardH, height)]),
+      );
       // Seed the rebase baseline with the exact geometry that these saved
       // offsets were calculated against; otherwise restoring a layout would
       // incorrectly shift manually positioned nodes on first load.
@@ -710,7 +717,7 @@ export default function Canvas({
           : cardW;
         const height = expanded
           ? Math.max(320, canvasSize.height - 28)
-          : conv.id === editingId ? 68 : nodeHeights[conv.id] ?? 150;
+          : conv.id === editingId ? 68 : nodeHeights[conv.id] ?? cardH;
         const hidden = hiddenNodeIds.has(conv.id);
         const nextData = nodeData(conv);
         const data = existing && sameNodeCardInputs(existing.data, nextData)

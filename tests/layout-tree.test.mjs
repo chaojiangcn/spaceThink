@@ -17,9 +17,9 @@ test('uses measured heights to keep sibling nodes separated', () => {
   });
 
   assert.deepEqual(positions.get('child-a'), { x: 544, y: 0 });
-  assert.deepEqual(positions.get('child-b'), { x: 544, y: 404 });
-  assert.equal(positions.get('child-b').y - (positions.get('child-a').y + 320), 84);
-  assert.equal(positions.get('root').y, 172);
+  assert.deepEqual(positions.get('child-b'), { x: 544, y: 624 });
+  assert.equal(positions.get('child-b').y - (positions.get('child-a').y + 540), 84);
+  assert.equal(positions.get('root').y, 312);
 });
 
 test('centers a parent against a deep child subtree', () => {
@@ -38,7 +38,7 @@ test('centers a parent against a deep child subtree', () => {
 
   assert.deepEqual(positions.get('leaf'), { x: 1088, y: 0 });
   assert.deepEqual(positions.get('branch-b'), { x: 544, y: 684 });
-  assert.equal(positions.get('root').y, 352);
+  assert.equal(positions.get('root').y, 342);
 });
 
 test('falls back to the base card height when no measurement exists', () => {
@@ -62,7 +62,7 @@ test('keeps multiple roots in separate vertical blocks', () => {
   });
 
   assert.deepEqual(positions.get('root-a'), { x: 0, y: 0 });
-  assert.deepEqual(positions.get('root-b'), { x: 0, y: 384 });
+  assert.deepEqual(positions.get('root-b'), { x: 0, y: 624 });
 });
 
 test('places orphaned legacy conversations without dropping them', () => {
@@ -71,5 +71,22 @@ test('places orphaned legacy conversations without dropping them', () => {
 
   assert.ok(positions.has('root'));
   assert.ok(positions.has('orphan'));
-  assert.deepEqual(positions.get('orphan'), { x: 0, y: 384 });
+  assert.deepEqual(positions.get('orphan'), { x: 0, y: 624 });
+});
+
+test('clamps stale saved node heights to the rendered base card height', () => {
+  const convs = [
+    conversation('root'),
+    conversation('child-a', 'root', 2),
+    conversation('child-b', 'root', 3),
+  ];
+  const positions = layoutTree(convs, 440, 540, {
+    root: 150,
+    'child-a': 150,
+    'child-b': 220,
+  });
+
+  assert.deepEqual(positions.get('child-a'), { x: 544, y: 0 });
+  assert.deepEqual(positions.get('child-b'), { x: 544, y: 624 });
+  assert.equal(positions.get('root').y, 312);
 });
