@@ -43,7 +43,7 @@ interface Props {
   onSelect: (id: string) => void;
   onReturnToParent: (conv: Conversation) => void;
   onSend: (convId: string, text: string) => void;
-  onDiveIn: (conv: Conversation, msgId: string | null, text: string) => void;
+  onDiveIn: (conv: Conversation, msgId: string | null, text: string, branchQuote: string) => void;
   onBranch: (conv: Conversation) => void;
   onCommitEdit: (id: string, text: string, ask: boolean) => void;
   onCancelEdit: () => void;
@@ -75,7 +75,7 @@ interface CanvasNodeData {
   onReturnToParent: () => void;
   onSend: (text: string) => void;
   onHeightChange: (height: number) => void;
-  onDiveIn: (msgId: string | null, text: string) => void;
+  onDiveIn: (msgId: string | null, text: string, branchQuote: string) => void;
   onBranch: () => void;
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
@@ -665,9 +665,10 @@ export default function Canvas({
     // The branch origin is a persisted, completed message. Read it from the
     // per-node store so streaming updates to the parent's unrelated messages
     // do not rebuild every node's data object.
-    sourcePreview: conv.parentId && conv.branchMessageId
-      ? getNodeMessages(conv.parentId).find((message) => message.id === conv.branchMessageId)?.content?.replace(/\s+/g, ' ').trim().slice(0, 160)
-      : undefined,
+    sourcePreview: conv.branchQuote?.trim()
+      || (conv.parentId && conv.branchMessageId
+        ? getNodeMessages(conv.parentId).find((message) => message.id === conv.branchMessageId)?.content?.replace(/\s+/g, ' ').trim().slice(0, 160)
+        : undefined),
     pending: conv.id === editingId && !(seed && seed.id === conv.id),
     seed: seed?.id === conv.id ? seed.text : undefined,
     focusTarget: conv.id === focusId,
@@ -682,8 +683,8 @@ export default function Canvas({
       onSend(conv.id, text);
     },
     onHeightChange: (height) => updateNodeHeight(conv.id, height),
-    onDiveIn: (msgId, text) => {
-      onDiveIn(conv, msgId, text);
+    onDiveIn: (msgId, text, branchQuote) => {
+      onDiveIn(conv, msgId, text, branchQuote);
     },
     onBranch: () => onBranch(conv),
     onCommitEdit: (text) => onCommitEdit(conv.id, text, true),
