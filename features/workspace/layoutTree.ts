@@ -32,8 +32,11 @@ export function layoutTree(convs: LayoutConversation[], cardW: number, cardH: nu
   // 这样同一分支的后代会作为整体占位，不会被其他分支插入列间空隙。
   const subtreeHeights = new Map<string, number>();
   const ownHeights = new Map<string, number>();
+  // A regular node frame is never shorter than the base card height.
+  // Clamp stale measurements from older layouts so the reserved tree slot
+  // cannot be shorter than the node rendered by React Flow.
   const heightOf = (node: LayoutConversation) => Math.max(
-    1,
+    cardH,
     measuredHeights[node.id] ?? cardH,
   );
   const measure = (node: LayoutConversation): number => {
