@@ -296,13 +296,14 @@ export default function App() {
     } catch (error) { window.alert(t('整理知识失败：') + (error instanceof Error ? error.message : t('未知错误'))); }
     finally { setKnowledgeGeneratingIds((current) => { const next = { ...current }; delete next[conv.id]; return next; }); }
   }, [config, knowledgeGeneratingIds, streamingIds, t]);
-  const createChild = async (parent: Conversation, branchMessageId: string | null) => {
+  const createChild = async (parent: Conversation, branchMessageId: string | null, branchQuote?: string) => {
     const id = uid();
     const child: Conversation = {
       id,
       rootId: parent.rootId,
       parentId: parent.id,
       branchMessageId,
+      ...(branchQuote ? { branchQuote } : {}),
       depth: parent.depth + 1,
       title: DEFAULT_TITLE,
       model: config.model,
@@ -317,8 +318,8 @@ export default function App() {
   };
 
   /** 选中文字后「深入了解」：新建子节点，并在子节点里直接开始回答 */
-  const diveIn = async (parent: Conversation, msgId: string | null, prompt: string) => {
-    const child = await createChild(parent, msgId);
+  const diveIn = async (parent: Conversation, msgId: string | null, prompt: string, branchQuote: string) => {
+    const child = await createChild(parent, msgId, branchQuote);
     await send(child.id, prompt);
   };
 

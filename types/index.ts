@@ -29,6 +29,8 @@ export interface Conversation {
   parentId: string | null;
   /** 用父会话里的哪条消息作为分叉点；null 表示不设分叉点（继承父会话全部） */
   branchMessageId: string | null;
+  /** Exact selected passage that created this branch, when branching from a selection. */
+  branchQuote?: string;
   /** 分叉代数，仅用于展示 */
   depth: number;
   title: string;

@@ -21,7 +21,7 @@ interface Props {
   onReturnToParent: () => void;
   onSend: (text: string) => void;
   onHeightChange: (height: number) => void;
-  onDiveIn: (msgId: string | null, text: string) => void;
+  onDiveIn: (msgId: string | null, text: string, branchQuote: string) => void;
   onBranch: () => void;
   onCommitEdit: (text: string) => void;
   onCancelEdit: () => void;
@@ -246,7 +246,7 @@ function NodeCard({
 
     try {
       const rect = sel.getRangeAt(0).getBoundingClientRect();
-      setMenu({ x: rect.left + rect.width / 2, y: rect.top - 10, text, msgId });
+      setMenu({ x: Math.min(window.innerWidth - 150, Math.max(150, rect.left + rect.width / 2)), y: Math.max(86, rect.top - 12), text, msgId });
     } catch {
       setMenu(null);
     }
@@ -378,7 +378,7 @@ function NodeCard({
           )}
           {sourcePreview && (
             <div style={{ marginTop: 5, color: 'var(--muted)', fontSize: 11, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-              <span style={{ color: 'var(--accent)', fontWeight: 600 }}>{t('来源')}</span>
+              <span style={{ color: 'var(--accent)', fontWeight: 650 }}>{t('分支来源')}</span>
               {' · '}{sourcePreview}
             </div>
           )}
@@ -498,22 +498,16 @@ function NodeCard({
       {menu &&
         createPortal(
           <div className="sel-menu" style={{ left: menu.x, top: menu.y }}>
-            <button
-              onClick={() => {
-                setQuote(menu.text);
-                setMenu(null);
-              }}
-            >
-              {t('引用')}
+            <div className="sel-menu-heading"><span>{t('已选中知识点')}</span><span>{menu.text.length} / 800</span></div>
+            <button className="sel-menu-quote" onClick={() => { setQuote(menu.text); setMenu(null); }}>
+              <BookOpen size={15} /><span>{t('引用到输入框')}</span>
             </button>
-            <button
-              onClick={() => {
-                const payload = `${t('请就下面这段内容展开深入讲解，先说明它为什么重要，再讲清机制和边界：')}\n\n${menu.text}`;
-                setMenu(null);
-                onDiveIn(menu.msgId, payload);
-              }}
-            >
-              {t('深入了解')}
+            <button className="sel-menu-dive" onClick={() => {
+              const payload = `${t('请就下面这段内容展开深入讲解，先说明它为什么重要，再讲清机制和边界：')}\n\n${menu.text}`;
+              setMenu(null);
+              onDiveIn(menu.msgId, payload, menu.text);
+            }}>
+              <GitBranch size={15} /><span>{t('从这里继续探索')}</span><span className="sel-menu-arrow">↗</span>
             </button>
           </div>,
           document.body,
